@@ -1,0 +1,7 @@
+# ไม่ส่งไฟล์เหล่านี้เข้า build
+.git
+.env
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
