@@ -68,3 +68,10 @@
 ## ใบรับรอง
 
 - [CKA](https://www.cncf.io/training/certification/cka/) · [Terraform Associate 004](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004) · [AWS DOP-C02](https://docs.aws.amazon.com/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.html)
+
+## ตลาดงาน
+
+เว็บหางานและบริษัทเอกชน ใช้ดูแนวโน้มเท่านั้น
+
+- [InterviewStack](https://interviewstack.io/blog/devops-engineer-skills-companies-want-2026) · [Owlapply](https://owlapply.com/en/careers/devops-engineer) · [Career.now](https://career.now/resume-keywords/devops-engineer)
+- [JobsDB: DevOps Engineer](https://th.jobsdb.com/devops-engineer-jobs)
