@@ -13,8 +13,12 @@
 | ตัวอย่าง | การทดสอบ |
 |---|---|
 | Shell script (บท 1) | รันจริง และผ่าน ShellCheck |
-| Dockerfile (บท 4) | build และรันจริง ตอบ `/healthz` ได้ และไม่รันเป็น root |
-| GitHub Actions (บท 5) | ผ่าน actionlint แต่ยังไม่ได้รันบน GitHub |
+| แอป `labs/demo` | unit test 9 ข้อผ่าน, เปิดพร้อม Redis, smoke test ผ่าน, ข้อมูลอยู่ครบหลังลบ container |
+| `deploy.sh` (บท 5.4) | ทดสอบกับ registry ในเครื่อง: ขึ้นเวอร์ชันใหม่, ย้อนกลับเมื่อพัง และ tag ที่ไม่มีอยู่ |
+| อาการและ exit code (บท 4.4) | รันจริงเฉพาะ 126, 127, 137 และการดึงความลับจาก layer |
+| `demo-ci.yml` (บท 5.2) | รันผ่านบน GitHub จริง |
+| `release.yml` (บท 5.3, 5.4) | ผ่าน actionlint แต่ยังไม่ได้ push image หรือ deploy ผ่าน SSH จริง |
+| GitLab CI, Jenkins (บท 5.5) | ยังไม่ได้รัน |
 | Terraform backend (บท 7) | ผ่าน `fmt` และ `validate` ด้วย Terraform 1.17.3 แต่ไม่ได้ต่อ S3 จริง |
 | Kubernetes manifest (บท 8) | API server v1.34 รับแบบ server-side dry run แต่ยังไม่ได้รัน Pod จริง |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
@@ -37,6 +41,9 @@
 
 ## Container, CI/CD และ GitOps
 
+- Docker: [Port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Volume และ bind mount](https://docs.docker.com/learn/content/keep-data-with-volumes-and-bind-mounts/) · [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/) · [Build secrets](https://docs.docker.com/build/building/secrets/)
+- GitHub: [Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) · [Environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) · [Dependency caching](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching)
+- [GitLab: Migrate from GitHub Actions](https://docs.gitlab.com/ci/migration/github_actions/) · [Jenkins: Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)
 - [Docker: Building best practices](https://docs.docker.com/build/building/best-practices/) · [Lab](https://docs.docker.com/guides/lab-building-images/)
 - [GitHub Actions: Secure use](https://docs.github.com/en/actions/reference/security/secure-use) · [OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect) · [Artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 - [OpenGitOps](https://opengitops.dev/) · [Argo CD: Automated sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/) · [Argo Rollouts](https://argo-rollouts.readthedocs.io/en/stable/concepts/)

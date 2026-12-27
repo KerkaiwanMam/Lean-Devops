@@ -48,6 +48,7 @@ DORA อธิบายว่าเป็นการใช้ branch อาย�
 |---|---|
 | `GET /healthz` | `{"status":"ok"}` |
 | `GET /metrics` | metric แบบ Prometheus รวมถึง counter `http_requests_total` ที่มี label `path` และ `code` (ใช้ library `prometheus-client`) |
+| `GET /version` | เวอร์ชันจากตัวแปร `APP_VERSION` |
 | `POST /links`, `GET /links/<id>` | ย่อและเปิด URL เก็บใน memory ก่อน |
 
 ข้อกำหนด:
@@ -56,6 +57,8 @@ DORA อธิบายว่าเป็นการใช้ branch อาย�
 - label `path` ใช้รูปแบบ route เช่น `/links/<id>` **ไม่ใช่ URL จริง** มิฉะนั้นจำนวน time series จะโตไม่จำกัด
 - log ออก stdout
 - มี `requirements.txt` และ test อย่างน้อย 3 ตัว
+
+ติดตรงไหนให้ดูตัวอย่างที่ [`labs/demo`](../labs/demo) หลังลองเองแล้ว บท 4 และ 5 ใช้แอปนี้ต่อ
 
 แล้วส่งงานผ่าน pull request ใน repo ของตัวเอง โดยแยกอย่างน้อย 3 PR
 
@@ -80,4 +83,4 @@ DORA อธิบายว่าเป็นการใช้ branch อาย�
 - [MIT Missing Semester 2026](https://missing.csail.mit.edu/2026/): Version Control and Git
 - [Python Tutorial](https://docs.python.org/3/tutorial/)
 
-[← ก่อนหน้า](02-networking.md) · [ถัดไป: Container →](04-containers.md)
+[← ก่อนหน้า](02-networking.md) · [ถัดไป: Docker →](04-containers.md)

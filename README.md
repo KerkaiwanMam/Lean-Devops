@@ -3,6 +3,8 @@
 แผนนี้พาจากพื้นฐาน Linux ไปจนถึงการส่งแอปขึ้น Kubernetes อย่างอัตโนมัติ ปลอดภัย และวัดผลได้ มีทั้งหมด 12 บท ทุกบทต่อยอดจาก **แอปตัวเดียวกัน** เมื่อเรียนจบจะได้ระบบครบวงจรหนึ่งระบบไว้เป็น portfolio
 
 - เรียนเพื่อย้ายสายงาน: อ่าน [CAREER.md](CAREER.md) คู่กัน มีช่วงเวลาที่ควรเริ่มสมัคร, portfolio และคำถามสัมภาษณ์
+- เจอศัพท์ที่ไม่รู้จัก: เปิด [พจนานุกรมศัพท์ฉบับเข้าใจง่าย](GLOSSARY.md)
+- อยากลงมือเลย: เริ่มที่ [Docker](lessons/04-containers.md) และ [CI/CD](lessons/05-cicd.md) ซึ่งละเอียดที่สุด มี[แอปตัวอย่าง](labs/demo)ที่รันได้จริง
 - ข้อมูลตรวจสอบล่าสุด: 27 ธันวาคม 2026
 - แหล่งอ้างอิงทั้งหมด พร้อมข้อจำกัดในการตรวจสอบ: [RESOURCES.md](RESOURCES.md)
 
@@ -46,8 +48,8 @@ flowchart LR
 | ☐ | [1. Linux และ shell](lessons/01-linux.md) | 1–3 | service ที่รันด้วย systemd และ script ตรวจเครื่อง |
 | ☐ | [2. Networking](lessons/02-networking.md) | 4–5 | reverse proxy + HTTPS และบันทึกการไล่ปัญหา |
 | ☐ | [3. Git และ Python](lessons/03-git-python.md) | 6–7 | แอป `demo` พร้อม test และ pull request แรก |
-| ☐ | [4. Container](lessons/04-containers.md) | 8–9 | image ขนาดเล็กที่ไม่รันเป็น root |
-| ☐ | [5. CI/CD](lessons/05-cicd.md) | 10–11 | pipeline ที่ทดสอบ สร้าง และ push image เอง |
+| ☐ | **[4. Docker](lessons/04-containers.md)** (4 ตอน) | 8–9 | แอปพร้อม database ที่เปิดด้วยคำสั่งเดียว |
+| ☐ | **[5. CI/CD](lessons/05-cicd.md)** (5 ตอน) | 10–11 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
 | ☐ | [6. Cloud (AWS)](lessons/06-cloud.md) | 12–13 | แอปรันบน cloud ใน VPC ที่ออกแบบเอง |
 | ☐ | [7. Infrastructure as Code](lessons/07-iac.md) | 14–15 | ลบและสร้างระบบของบท 6 ใหม่ด้วยคำสั่งเดียว |
 | ☐ | [8. Kubernetes](lessons/08-kubernetes.md) | 16–19 | แอปบน cluster ที่ update โดยไม่ล่ม |

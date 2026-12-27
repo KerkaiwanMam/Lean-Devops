@@ -1,84 +1,57 @@
-# บทที่ 4: Container
+# บทที่ 4: Docker
 
-**เป้าหมาย:** สร้าง image ที่เล็ก ปลอดภัย และให้ผลเหมือนกันทุกเครื่อง
+**เป้าหมาย:** นำแอปหนึ่งตัวมาบรรจุ รัน ส่งต่อ และแก้ปัญหาด้วย Docker ได้เองโดยไม่ต้องลอกคำสั่ง
 
-## 4.1 Container ไม่ใช่ VM
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#docker)
 
-container คือ **process ธรรมดาบน Linux** ที่ถูกจำกัดด้วย kernel สองอย่าง:
+## Docker แก้ปัญหาอะไร
 
-- **namespace** จำกัดว่า *เห็น* อะไร เช่น process, network, filesystem
-- **cgroup** จำกัดว่า *ใช้* ได้เท่าไร เช่น CPU, memory
+แอปต้องการ Python 3.13 กับ library อีกสี่ตัว เครื่องเรามีครบจึงรันได้ พอย้ายไป server ที่มี Python 3.10 กลับพัง ปัญหานี้คือ "เครื่องฉันรันได้นะ"
 
-ทุก container ใช้ kernel ร่วมกับเครื่องแม่ จึงเปิดเร็ว แต่แยกจากกันน้อยกว่า VM การไม่รันเป็น root จึงสำคัญ
+Docker แก้โดย **แพ็กแอปไปพร้อมทุกอย่างที่แอปต้องใช้** เครื่องปลายทางมีแค่ Docker ก็พอ
 
-## 4.2 Image, layer และ cache
-
-- แต่ละคำสั่งที่เปลี่ยน filesystem สร้าง layer หนึ่งชั้น เมื่อชั้นหนึ่งเปลี่ยน ชั้นถัดไปต้องสร้างใหม่ทั้งหมด
-- จึงควร copy ไฟล์ dependency **ก่อน** โค้ด เพราะโค้ดเปลี่ยนบ่อยกว่า
-- secret ที่ copy เข้าไปแล้วลบในชั้นถัดไป **ยังดึงออกมาได้** ให้ใช้ build secret แทน
-
-## 4.3 Dockerfile ที่ดี
-
-```dockerfile
-# ---- stage 1: ติดตั้ง dependency ----
-FROM python:3.13-slim AS build
-WORKDIR /app
-RUN python -m venv /venv
-COPY requirements.txt .
-RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
-
-# ---- stage 2: image ที่ใช้จริง ----
-FROM python:3.13-slim
-WORKDIR /app
-COPY --from=build /venv /venv
-COPY app.py .
-USER 10001
-EXPOSE 8080
-CMD ["/venv/bin/python", "app.py"]
+```mermaid
+flowchart LR
+  A[Dockerfile<br/>สูตร] -- docker build --> B[Image<br/>แม่พิมพ์]
+  B -- docker push --> C[(Registry<br/>คลัง)]
+  C -- docker pull --> D[Image<br/>บน server]
+  D -- docker run --> E[Container<br/>ตัวที่ทำงาน]
 ```
 
-| เทคนิค | เหตุผล |
+ภาพนี้คือ Docker เกือบทั้งหมด แต่ละบทย่อยลงรายละเอียดทีละส่วน
+
+## บทย่อย
+
+เรียนตามลำดับ ตอนละประมาณ 1.5–3 ชั่วโมงรวม lab
+
+| ตอน | เรียนแล้วทำอะไรได้ |
 |---|---|
-| Multi-stage build | แยกเครื่องมือ build ออก image สุดท้ายจึงเล็กลง ([Docker](https://docs.docker.com/build/building/best-practices/)) |
-| Pin เวอร์ชัน base image | tag เดิมอาจชี้ไปคนละ image ในอีก 3 เดือน ([Docker](https://docs.docker.com/build/building/best-practices/)) งานจริงให้ pin ถึง digest `@sha256:...` |
-| `.dockerignore` | กัน `.git`, `.env`, `node_modules` ไม่ให้เข้า build |
-| `USER` ที่ไม่ใช่ root | ลดความเสียหายเมื่อแอปถูกเจาะ ใช้เลข UID เพื่อให้ Kubernetes ตรวจ `runAsNonRoot` ได้ |
-| `CMD` แบบ `[...]` | แอปรับ `SIGTERM` โดยตรง จึงปิดเรียบร้อย |
+| [4.1 รัน container](docker/1-run.md) | เปิด ปิด เข้าไปดู อ่าน log และเก็บกวาด |
+| [4.2 สร้าง image](docker/2-build.md) | เขียน Dockerfile ที่เร็ว เล็ก และเข้าใจทุกบรรทัด |
+| [4.3 ข้อมูล, network และ Compose](docker/3-compose.md) | เปิดแอปพร้อม database ด้วยคำสั่งเดียว |
+| [4.4 Registry, ความปลอดภัย และการแก้ปัญหา](docker/4-ship-debug.md) | ส่ง image ให้เครื่องอื่น และหาสาเหตุเมื่อพัง |
 
-ตัวอย่างนี้ใช้ Flask development server เพื่อให้สั้น ใช้งานจริงให้เปลี่ยนเป็น server สำหรับ production เช่น gunicorn
+## แอปที่ใช้ฝึก
 
-## 4.4 Network, volume และ Compose
+อยู่ที่ [`labs/demo`](../labs/demo) เป็นแอปย่อ URL ที่ใช้ Redis เก็บข้อมูล ทุกไฟล์รันได้จริง ถ้าเขียนแอปเองไว้แล้วในบท 3 จะใช้ของตัวเองก็ได้
 
-- container ใน network เดียวกันเรียกกันด้วย **ชื่อ service** เช่น `redis:6379` ไม่ใช่ `localhost`
-- ข้อมูลใน container หายเมื่อ container ถูกลบ ข้อมูลที่ต้องเก็บให้ใช้ volume
-- Docker Compose เหมาะกับการพัฒนาในเครื่องและระบบขนาดเล็กที่มีเครื่องเดียว
+```bash
+git clone https://github.com/KerkaiwanMam/Lean-Devops.git
+cd Lean-Devops/labs/demo
+docker compose up --build --detach --wait
+./smoke-test.sh
+```
 
-## Lab
+ติดตั้ง Docker ตาม [คู่มือทางการ](https://docs.docker.com/get-started/get-docker/) Windows และ Mac ใช้ Docker Desktop ส่วน Linux ใช้ Docker Engine
 
-1. สร้าง image ของแอป `demo` แล้วตรวจด้วย `docker exec <id> id` ว่าไม่ใช่ root
-2. ย้ายข้อมูล `/links` จาก memory ไป Redis แล้วเปิดทั้งสองตัวด้วย Compose
-3. ลบ container แล้วเปิดใหม่ ข้อมูลต้องยังอยู่
-4. แก้โค้ด 1 บรรทัดแล้ว build ใหม่ ขั้นติดตั้ง dependency ต้องขึ้น `CACHED`
-5. **ทำให้พัง:** จำกัด memory ด้วย `--memory 20m` แล้วดู exit code และ `docker inspect` ว่าบอกอะไร
+## สอบจบบท
 
-**ผ่านเมื่อ** เครื่องอื่นที่มีแค่ Docker รันระบบได้ด้วย `docker compose up`
+ทำโดยไม่เปิดบทเรียน ถ้าทำได้ครบแสดงว่าใช้งานเป็นแล้ว
 
-## เช็กความเข้าใจ
+- [ ] เขียน Dockerfile ให้แอปภาษาอื่นที่ไม่ใช่ Python ตั้งแต่ศูนย์
+- [ ] แก้โค้ดหนึ่งบรรทัดแล้ว build ใหม่ โดยขั้นติดตั้ง dependency ขึ้น `CACHED`
+- [ ] เปิดแอปกับ database ด้วย Compose ลบ container ทั้งหมด เปิดใหม่ แล้วข้อมูลยังอยู่
+- [ ] ให้เพื่อนทำ container พังแบบใดก็ได้ในตารางของตอน 4.4 แล้วหาสาเหตุภายใน 10 นาที
+- [ ] อธิบายให้คนนอกสาย IT ฟังว่า image กับ container ต่างกันอย่างไร
 
-1. namespace กับ cgroup ต่างกันอย่างไร
-2. ทำไม `COPY requirements.txt` ต้องมาก่อน `COPY app.py`
-3. แอปใน container A เรียก `localhost:6379` แต่ต่อ Redis ใน container B ไม่ได้ เพราะอะไร
-
-<details><summary>เฉลย</summary>
-
-1. namespace จำกัดสิ่งที่มองเห็น cgroup จำกัดปริมาณทรัพยากรที่ใช้
-2. เมื่อแก้แค่โค้ด Docker จะใช้ layer ของ dependency จาก cache ได้
-3. `localhost` คือ container A เอง ต้องใช้ชื่อ service ของ Redis
-</details>
-
-## แหล่งเรียน
-
-- [Docker: Get started](https://docs.docker.com/get-started/) และ [Building best practices](https://docs.docker.com/build/building/best-practices/)
-- [Docker lab: Building Container Images](https://docs.docker.com/guides/lab-building-images/): มีเรื่อง layer cache, non-root และ build secret
-
-[← ก่อนหน้า](03-git-python.md) · [ถัดไป: CI/CD →](05-cicd.md)
+[← ก่อนหน้า: Git และ Python](03-git-python.md) · [เริ่มตอน 4.1 →](docker/1-run.md)

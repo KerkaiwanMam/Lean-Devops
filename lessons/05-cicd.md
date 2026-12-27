@@ -1,110 +1,49 @@
 # บทที่ 5: CI/CD
 
-**เป้าหมาย:** ทุกการเปลี่ยนแปลงถูกทดสอบและกลายเป็น image ที่พร้อม deploy โดยไม่มีคนทำมือ
+**เป้าหมาย:** สร้างสายพานที่รับโค้ด ตรวจ แพ็กเป็น image และนำขึ้นเครื่องปลายทางเอง โดยเข้าใจทุกบรรทัดและแก้เองได้เมื่อพัง
 
-## 5.1 แยกคำให้ชัด
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#cicd)
 
-| คำ | ความหมาย |
-|---|---|
-| Continuous Integration | รวมโค้ดเข้า `main` บ่อย ๆ และทดสอบอัตโนมัติทุกครั้ง |
-| Continuous Delivery | ทุก build ที่ผ่าน **พร้อม** ขึ้น production คนเป็นผู้กดปล่อย |
-| Continuous Deployment | ทุก build ที่ผ่าน **ขึ้น** production เอง |
+## CI/CD แก้ปัญหาอะไร
 
-มี pipeline ไม่ได้แปลว่ามี CI ถ้า branch อยู่นานเป็นเดือน ก็ยังไม่ใช่การ integrate อย่างต่อเนื่อง
+ถ้าทำด้วยมือ ทุกครั้งที่แก้โค้ดต้องรัน test, build image, copy ขึ้น server และเปิดใหม่ ลืมหนึ่งขั้นก็พัง และแต่ละคนทำไม่เหมือนกัน
 
-## 5.2 หลักออกแบบ pipeline
+CI/CD คือ **ให้เครื่องทำขั้นตอนเดิม แบบเดิม ทุกครั้ง** คนเหลือหน้าที่เขียนโค้ดและตัดสินใจ
 
-1. **เร็วก่อนช้า** lint → unit test → build → integration test ให้รู้ผลเร็วที่สุด
-2. **Build ครั้งเดียว** แล้วนำ image เดิมไปทุก environment ต่างกันแค่ config
-3. **ติดป้ายด้วย commit SHA** ไม่ใช้ `latest` เพื่อย้อนรู้ว่าอะไรรันอยู่
-4. **Pipeline แดงคืองานด่วน** ถ้าปล่อยแดงค้างไว้ ทีมจะเลิกเชื่อ
-5. **Test ที่ผลไม่แน่นอนต้องแก้ที่สาเหตุ** อย่ากดรันซ้ำจนเขียว
-
-## 5.3 GitHub Actions
-
-โครงสร้าง: **event** ทำให้ **workflow** ทำงาน → workflow มีหลาย **job** (รันขนานกันถ้าไม่ใส่ `needs`) → job มีหลาย **step** และรันบน **runner**
-
-```yaml
-name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@<FULL_COMMIT_SHA>
-      - uses: actions/setup-python@<FULL_COMMIT_SHA>
-        with:
-          python-version: "3.13"
-          cache: pip
-      - run: pip install -r requirements.txt pytest ruff
-      - run: ruff check .
-      - run: pytest -q
-
-  image:
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: write
-    env:
-      IMAGE: ghcr.io/OWNER/demo
-    steps:
-      - uses: actions/checkout@<FULL_COMMIT_SHA>
-      - name: Login
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - run: docker build -t "$IMAGE:$GITHUB_SHA" .
-      - run: docker push "$IMAGE:$GITHUB_SHA"
+```mermaid
+flowchart LR
+  A[push โค้ด] --> B[Lint] --> C[Test] --> D[Build image] --> E[Smoke test]
+  E --> F[(Registry)] --> G[Deploy] --> H{Healthy?}
+  H -- ใช่ --> I[ใช้งาน]
+  H -- ไม่ --> J[Rollback]
 ```
 
-ก่อนใช้ ให้แทน `<FULL_COMMIT_SHA>` ด้วย SHA เต็มจากหน้า release ของ action นั้น และแทน `OWNER` ด้วยชื่อบัญชีตัวพิมพ์เล็ก
+ขั้น Lint ถึง Smoke test คือ **CI** หลังจากนั้นคือ **CD**
 
-## 5.4 ความปลอดภัยที่ต้องทำตั้งแต่วันแรก
+## บทย่อย
 
-จาก [GitHub: Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use):
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [5.1 แนวคิดและการออกแบบ pipeline](cicd/1-concepts.md) | อธิบายได้ว่าแต่ละขั้นมีไว้ทำไม และควรเรียงอย่างไร |
+| [5.2 GitHub Actions ทีละบรรทัด](cicd/2-github-actions.md) | เขียน workflow ที่ทดสอบโค้ดเองทุกครั้ง |
+| [5.3 สร้างและเผยแพร่ image](cicd/3-build-publish.md) | ได้ image ที่ทดสอบแล้วใน registry ทุกครั้งที่ merge |
+| [5.4 Deploy และ rollback](cicd/4-deploy.md) | ขึ้นเครื่องปลายทางเอง และย้อนกลับเมื่อพัง |
+| [5.5 แก้ปัญหา ความปลอดภัย และเครื่องมืออื่น](cicd/5-debug-security.md) | หาสาเหตุที่ pipeline แดง และอ่าน GitLab CI กับ Jenkins ออก |
 
-- **Pin action ด้วย commit SHA เต็ม** tag อย่าง `@v4` ถูกย้ายให้ชี้โค้ดอันตรายได้โดยที่ไฟล์ของเราไม่เปลี่ยน
-- **ให้สิทธิ์ `GITHUB_TOKEN` น้อยที่สุด** เริ่มที่ `contents: read` แล้วเพิ่มเฉพาะ job ที่ต้องใช้
-- **ใช้ OIDC แทน cloud key ระยะยาว** workflow จะขอ token อายุสั้นจาก cloud ด้วย `id-token: write` และฝั่ง cloud ต้องจำกัดว่า repo กับ branch ไหนขอได้ ([OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect))
-- **เลี่ยง `pull_request_target`** เพราะรันด้วยสิทธิ์สูง ใช้เมื่อจำเป็นจริงเท่านั้น
-- อย่าใส่ค่าจากผู้ใช้ เช่นชื่อ PR ลงใน `run:` ตรง ๆ ให้ส่งผ่าน `env:`
+## ของจริงให้ดูตั้งแต่ตอนนี้
 
-## Lab
+repo นี้มี pipeline ที่ใช้งานจริง
 
-1. ใส่ workflow ข้างต้นให้แอป `demo` แล้วเปิด branch protection ให้ต้องผ่าน job `test`
-2. ตรวจไฟล์ด้วย [actionlint](https://github.com/rhysd/actionlint)
-3. จับเวลา pipeline แล้วลดให้ได้โดยไม่ตัด test
-4. **ทำให้พัง:** เปิด PR ที่ test ไม่ผ่าน ต้อง merge ไม่ได้ และเอา `packages: write` ออกแล้วอ่าน error ว่าบอกอะไร
+- ไฟล์: [`.github/workflows/demo-ci.yml`](../.github/workflows/demo-ci.yml)
+- ผลการรัน: [แท็บ Actions](https://github.com/KerkaiwanMam/Lean-Devops/actions/workflows/demo-ci.yml) กดเข้าไปดู log ของแต่ละขั้นได้
 
-**ผ่านเมื่อ** merge แล้วมี image ใหม่ที่ tag ตรงกับ commit SHA
+## สอบจบบท
 
-## เช็กความเข้าใจ
+- [ ] เขียน workflow ให้แอปอื่นตั้งแต่ไฟล์เปล่า
+- [ ] PR ที่ test ไม่ผ่าน merge ไม่ได้
+- [ ] merge แล้วมี image ใหม่ที่ tag ตรงกับ commit SHA
+- [ ] deploy เวอร์ชันเสียแล้วระบบกลับไปเวอร์ชันเดิมเอง
+- [ ] แปลง workflow เดียวกันเป็น GitLab CI ได้
+- [ ] อธิบายได้ว่า pipeline ของตัวเองถือสิทธิ์อะไรบ้าง และทำไมต้องมี
 
-1. Continuous Delivery กับ Continuous Deployment ต่างกันตรงไหน
-2. ทำไมไม่ควร build image ใหม่แยกสำหรับ staging และ production
-3. OIDC ดีกว่าเก็บ access key ใน secret อย่างไร
-
-<details><summary>เฉลย</summary>
-
-1. Delivery พร้อมปล่อยแต่คนตัดสินใจ ส่วน Deployment ปล่อยเองทันทีที่ผ่าน
-2. สิ่งที่ทดสอบอาจไม่ใช่สิ่งที่ขึ้นจริง เพราะ dependency อาจเปลี่ยนระหว่างสอง build
-3. ไม่มี key ค้างให้หลุด token หมดอายุเอง และจำกัดได้ตาม repo กับ branch
-</details>
-
-## แหล่งเรียน
-
-- [Understanding GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions)
-- [DORA: Continuous integration](https://dora.dev/capabilities/continuous-integration/) และ [Continuous delivery](https://dora.dev/capabilities/continuous-delivery/)
-
-[← ก่อนหน้า](04-containers.md) · [ถัดไป: Cloud →](06-cloud.md)
+[← ก่อนหน้า: Docker](04-containers.md) · [เริ่มตอน 5.1 →](cicd/1-concepts.md)
