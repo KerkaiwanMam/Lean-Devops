@@ -1,0 +1,26 @@
+---
+// แหล่งเรียนต่อท้ายบทเรียน เรียงจากง่ายไปลึก
+import type { Resource } from '../lib/course';
+const { items } = Astro.props as { items: Resource[] };
+const levels = { start: 'เริ่มต้น', core: 'มาตรฐาน', deep: 'เชิงลึก' };
+const kinds = { book: 'หนังสือ', paper: 'งานวิจัย', docs: 'เอกสารทางการ', article: 'บทความ', course: 'คอร์ส' };
+const order = Object.keys(levels);
+const sorted = [...items].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+// บอกเรื่องฟรีเฉพาะหนังสือกับงานวิจัย อย่างอื่นเปิดอ่านได้อยู่แล้ว
+const access = (r: Resource) => (r.kind === 'book' ? (r.free ? 'อ่านฟรี' : 'ต้องซื้อ') : r.kind === 'paper' && !r.free ? 'ลิงก์นี้มีบทคัดย่อ' : '');
+---
+<section class="reading" aria-labelledby="reading">
+  <h2 id="reading">แหล่งเรียนต่อ</h2>
+  <ul>
+    {sorted.map((r) => (
+      <li>
+        <span class="level">{levels[r.level]}</span>
+        <div>
+          <a href={r.url} lang="en">{r.title}</a>
+          <p>{r.note}</p>
+          <p class="by">{[kinds[r.kind], r.by, r.year, access(r)].filter(Boolean).join(', ')}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,76 +1,471 @@
 # ข้อมูลประกอบของแต่ละบทเรียน (ชื่อและเป้าหมายอ่านจากไฟล์ใน lessons/ เอง)
 # requires: บทเรียนที่ต้องจบก่อน ใส่เฉพาะตัวที่ใกล้ที่สุด ตัวก่อนหน้านั้นนับต่อกันเอง
-# hours:    เวลารวมแบบฝึก คัดจากบรรทัด "เวลา" ในบทเรียน ไม่มีบรรทัดนั้นให้เว้นไว้ก่อน
+# hours:    เวลารวมแบบฝึก คัดจากบรรทัด "เวลา" ในบทเรียน บทที่ไม่มีบรรทัดนั้น
+#           แบ่งจากตารางเรียนใน README.md และรอบ 2–3 ของ CONTENT-PLAN.md (AWS 40 ชั่วโมง)
+# skills:   กลุ่มทักษะ ชื่อเต็มอยู่ใน chapters.yaml ตัวแรกคือกลุ่มหลัก
+# why:      ทำไมต้องเรียน ตอบจากสิ่งที่เจอในงาน ไม่ซ้ำกับเป้าหมาย
+# proof:    ผลงานที่ควรมีก่อนกดว่าเรียนจบ มาจากแบบฝึกในบทเรียน
+# read:     แหล่งเรียนต่อ 2–5 รายการ id อยู่ใน resources.yaml
 
-intro-devops: { requires: [] }
-00-foundations: { requires: [intro-devops] }
-01-linux: { requires: [00-foundations] }
-02-networking: { requires: [01-linux] }
+intro-devops:
+  requires: []
+  hours: 2
+  skills: [delivery]
+  why: ประกาศงานใช้ชื่อตำแหน่งปนกันมาก รู้ความต่างก่อนจะได้เลือกเรียนตรงกับงานที่อยากทำ
+  proof: คำอธิบาย DevOps ภายใน 1 นาทีที่ไม่มีชื่อเครื่องมือเลย
+  read: [phoenix-project, roadmap-devops, devops-handbook]
+00-foundations:
+  requires: [intro-devops]
+  hours: 2
+  skills: [delivery, reliability]
+  why: ถ้าไม่มีตัวเลข จะบอกไม่ได้ว่าเครื่องมือที่ใส่เข้าไปทำให้ทีมดีขึ้นหรือแค่ซับซ้อนขึ้น
+  proof: แผนผังจาก commit ถึงผู้ใช้ ที่มีเวลาทำจริงและเวลารอของทุกขั้น
+  read: [dora-metrics, accelerate, twelve-factor, dora-capabilities]
+01-linux:
+  requires: [00-foundations]
+  hours: 20
+  skills: [system]
+  why: container, เครื่องบน cloud และ node ของ Kubernetes คือ Linux ทั้งหมด พังเมื่อไรก็ต้องลงมาดูชั้นนี้
+  proof: service ที่กลับมาเองหลัง reboot และ script ตรวจเครื่องที่รันทุกชั่วโมง
+  read: [tlcl, missing-semester, how-linux-works, use-method]
+02-networking:
+  requires: [01-linux]
+  hours: 16
+  skills: [system]
+  why: "“เข้าไม่ได้” เป็นเรื่องที่ถูกแจ้งบ่อย และสาเหตุอยู่ได้ตั้งแต่ DNS ถึงตัวแอป ต้องแยกชั้นให้ออกก่อนแก้"
+  proof: reverse proxy ที่เปิด HTTPS และตาราง อาการ → สาเหตุ → คำสั่งยืนยัน อย่างน้อย 4 แถว
+  read: [cloudflare-learning, mdn-http, hpbn, paper-dns]
 
-git/1-internals: { requires: [01-linux] }
-git/2-branch-merge: { requires: [git/1-internals] }
-git/3-recover: { requires: [git/2-branch-merge] }
-03-git-python: { requires: [git/2-branch-merge, 02-networking] }
+git/1-internals:
+  requires: [01-linux]
+  hours: 2.5
+  skills: [system]
+  why: คนที่ท่องคำสั่งจะติดทันทีเมื่อ Git อยู่ในสภาพที่ไม่เคยเห็น คนที่รู้ว่าข้างในเก็บอะไรจะหาทางออกเองได้
+  proof: ภาพวาดจาก commit ถึงเนื้อหาไฟล์ ที่ไล่ด้วย `git cat-file` เอง
+  read: [pro-git, git-objects, git-reset, paper-git]
+git/2-branch-merge:
+  requires: [git/1-internals]
+  hours: 3
+  skills: [system, delivery]
+  why: ทั้งทีมแก้โค้ดชุดเดียวกันทุกวัน แก้ conflict ผิดครั้งเดียวอาจลบงานของเพื่อนโดยไม่มีใครรู้
+  proof: pull request ที่คนนอกอ่านคำอธิบายเข้าใจใน 1 นาที
+  read: [learn-git-branching, git-rebasing, trunk-based, paper-code-review]
+git/3-recover:
+  requires: [git/2-branch-merge]
+  hours: 3.5
+  skills: [system, security]
+  why: งานหายและความลับหลุดขึ้น repo เกิดได้กับทุกทีม ต่างกันที่ใครเคยซ้อมกู้มาก่อน
+  proof: repo ฝึกที่กู้งานได้ครบทุกโจทย์ และขั้นตอนรับมือเมื่อ key หลุดที่เขียนเอง
+  read: [git-reset, github-sensitive-data, paper-secret-leak]
+03-git-python:
+  requires: [git/2-branch-merge, 02-networking]
+  hours: 9
+  skills: [system, delivery]
+  why: แอป `demo` จากบทนี้จะถูกใส่ container, ทดสอบ, deploy และเฝ้าดูในทุกบทที่เหลือ
+  proof: แอป `demo` ที่มี test อย่างน้อย 3 ตัว และ pull request แรก
+  read: [automate-boring, python-tutorial, twelve-factor]
 
-docker/1-run: { requires: [01-linux], hours: 2.5 }
-docker/2-build: { requires: [docker/1-run], hours: 3 }
-docker/3-data: { requires: [docker/1-run], hours: 2 }
-docker/4-network: { requires: [docker/1-run, 02-networking], hours: 2 }
-docker/5-compose: { requires: [docker/3-data, docker/4-network], hours: 2.5 }
-docker/6-advanced-build: { requires: [docker/2-build], hours: 2.5 }
-docker/7-registry-security: { requires: [docker/2-build], hours: 2 }
-docker/8-internals: { requires: [docker/1-run], hours: 2.5 }
-docker/9-debug: { requires: [docker/2-build, docker/5-compose], hours: 3 }
-docker/10-production: { requires: [docker/5-compose, docker/7-registry-security], hours: 2.5 }
+docker/1-run:
+  requires: [01-linux]
+  hours: 2.5
+  skills: [delivery]
+  why: “ในเครื่องผมรันได้” เป็นปัญหาที่ container แก้ตรงจุด และทุกเครื่องมือในบทถัดไปเริ่มจาก container
+  proof: error วันแรกทั้งสี่แบบในบทเรียน ที่ทำให้เกิดและแก้เอง
+  read: [mooc-docker, docker-deep-dive, paper-containers-vms]
+docker/2-build:
+  requires: [docker/1-run]
+  hours: 3
+  skills: [delivery]
+  why: Dockerfile ที่แค่ใช้ได้จะทำให้ทีมรอ build นานทุกครั้ง และพาไฟล์ที่ไม่ควรมีขึ้น production ไปด้วย
+  proof: Dockerfile ของแอปตัวเอง พร้อมตารางเวลาและขนาดก่อนกับหลังแก้
+  read: [docker-best-practices, dockerfile-ref, docker-up-running, paper-docker-github]
+docker/3-data:
+  requires: [docker/1-run]
+  hours: 2
+  skills: [delivery, reliability]
+  why: ลบ container เก่าเป็นเรื่องปกติของการ deploy ถ้าวางข้อมูลผิดที่ ข้อมูลลูกค้าจะหายไปพร้อมกัน
+  proof: เวลาที่ใช้กู้ PostgreSQL กลับมาจากศูนย์ หลังลบทั้ง container และ volume
+  read: [docker-volumes, docker-up-running]
+docker/4-network:
+  requires: [docker/1-run, 02-networking]
+  hours: 2
+  skills: [delivery, system]
+  why: แอปต่อ database ไม่ติดมักไม่ได้เสียที่โค้ด แต่เพราะ `localhost` ใน container คือคนละเครื่อง
+  proof: แอปกับ Redis ที่คุยกันได้โดยไม่ publish port เลย
+  read: [docker-bridge, docker-ports, docker-up-running]
+docker/5-compose:
+  requires: [docker/3-data, docker/4-network]
+  hours: 2.5
+  skills: [delivery]
+  why: คนเข้าทีมใหม่ควรเปิดระบบได้ด้วยคำสั่งเดียว ไม่ใช่ทำตามเอกสารยาวที่ล้าสมัยแล้ว
+  proof: "`compose.yaml` ที่เขียนจากไฟล์เปล่า และ `up -d --wait` ผ่านบนเครื่องที่ไม่เคยมี image"
+  read: [compose-startup, compose-env, mooc-docker]
+docker/6-advanced-build:
+  requires: [docker/2-build]
+  hours: 2.5
+  skills: [delivery, security]
+  why: build ที่ช้าทำให้ทุก pull request ช้าตาม และความลับที่ใช้ตอน build อาจติดไปกับ image โดยไม่รู้ตัว
+  proof: เวลา build ก่อนและหลังใส่ cache mount และความลับที่เคยหลุดแล้วแก้จนกู้ออกมาไม่ได้
+  read: [docker-cache, docker-build-secrets, docker-multi-platform, paper-slacker]
+docker/7-registry-security:
+  requires: [docker/2-build]
+  hours: 2
+  skills: [security, delivery]
+  why: deploy ด้วย `latest` แล้วย้อนกลับไม่ได้ และสิทธิ์บางอย่างของ Docker เท่ากับยกเครื่องทั้งเครื่องให้คนอื่น
+  proof: แอปที่ดึงกลับมารันด้วย digest และรันได้หลังตัดสิทธิ์ที่ไม่ใช้
+  read: [docker-security, container-security]
+docker/8-internals:
+  requires: [docker/1-run]
+  hours: 2.5
+  skills: [system, delivery]
+  why: ปัญหาแปลก ๆ เช่น ถูกฆ่าเพราะ memory หรือหยุดไม่ลง จะเดาถูกเมื่อรู้ว่า container คือ process ธรรมดา
+  proof: container ที่สร้างเองด้วย `unshare` โดยไม่ใช้ Docker
+  read: [docker-storage-drivers, container-security, paper-firecracker]
+docker/9-debug:
+  requires: [docker/2-build, docker/5-compose]
+  hours: 3
+  skills: [delivery, reliability]
+  why: ตอนระบบล่มไม่มีเวลาลองสุ่ม ลำดับการตรวจที่ทำจนชินช่วยให้ไม่หลงทาง
+  proof: บันทึกสามบรรทัดของโจทย์ซ่อมทั้ง 6 ข้อ ข้อละไม่เกิน 10 นาที
+  read: [docker-up-running, docker-resources, paper-shipwright]
+docker/10-production:
+  requires: [docker/5-compose, docker/7-registry-security]
+  hours: 2.5
+  skills: [reliability, delivery]
+  why: ระบบเล็กจำนวนมากรันบนเครื่องเดียว และ log ที่ไม่ตั้งเพดานทำให้ disk เต็มจนล่มได้
+  proof: "`compose.prod.yaml` ที่ผ่าน checklist และช่วงที่เว็บใช้ไม่ได้ตอน deploy เป็นตัวเลข"
+  read: [docker-logging, docker-restart, docker-resources]
 
-cicd/1-concepts: { requires: [03-git-python, docker/2-build, docker/5-compose], hours: 3 }
-cicd/2-first-workflow: { requires: [cicd/1-concepts], hours: 3 }
-cicd/3-actions: { requires: [cicd/2-first-workflow], hours: 4.5 }
-cicd/4-testing: { requires: [cicd/3-actions], hours: 3.5 }
-cicd/5-build-publish: { requires: [cicd/3-actions, docker/6-advanced-build, docker/7-registry-security], hours: 3 }
-cicd/6-deploy: { requires: [cicd/5-build-publish], hours: 4.5 }
-cicd/7-security: { requires: [cicd/6-deploy], hours: 3.5 }
-cicd/8-debug: { requires: [cicd/4-testing, cicd/7-security], hours: 3 }
-cicd/9-gitlab: { requires: [cicd/4-testing, cicd/5-build-publish], hours: 3 }
-cicd/10-jenkins-start: { requires: [cicd/3-actions], hours: 3 }
-cicd/11-jenkinsfile: { requires: [cicd/10-jenkins-start], hours: 4 }
-cicd/12-jenkins-operate: { requires: [cicd/11-jenkinsfile], hours: 3.5 }
+cicd/1-concepts:
+  requires: [03-git-python, docker/2-build, docker/5-compose]
+  hours: 3
+  skills: [delivery]
+  why: ถ้าไม่รู้ว่าแต่ละขั้นมีไว้จับอะไร จะได้ pipeline ที่ช้าและเขียวทั้งที่แอปพัง
+  proof: เวลาของทุกขั้นที่รันในเครื่องตัวเอง และขั้นที่จับความผิดพลาดทั้งสามแบบได้
+  read: [fowler-ci, continuous-delivery, paper-fb-cd]
+cicd/2-first-workflow:
+  requires: [cicd/1-concepts]
+  hours: 3
+  skills: [delivery]
+  why: การอ่าน log ให้ออกเร็วเป็นทักษะที่ใช้ทุกวัน และเรียนง่ายที่สุดจาก workflow ที่เขียนเองทุกบรรทัด
+  proof: workflow ที่เขียนจากไฟล์เปล่าและรันผ่านใน repo ของตัวเอง
+  read: [learning-github-actions, gha-syntax, gha-events]
+cicd/3-actions:
+  requires: [cicd/2-first-workflow]
+  hours: 4.5
+  skills: [delivery]
+  why: workflow จริงมีหลาย job ที่ส่งของต่อกัน สะกดชื่อ output ผิดตัวเดียวอาจได้ค่าว่างโดยไม่มีใครเตือน
+  proof: workflow หลาย job ที่ส่งค่าและไฟล์ต่อกัน และหน้าสรุปผล test
+  read: [gha-contexts, gha-caching, gha-in-action, paper-gha-usage]
+cicd/4-testing:
+  requires: [cicd/3-actions]
+  hours: 3.5
+  skills: [delivery, reliability]
+  why: test ที่แดงบ้างเขียวบ้างทำให้คนเลิกเชื่อ CI แล้วกดรันซ้ำจนผ่าน ซึ่งเท่ากับไม่มี test
+  proof: pull request ที่ test แดงแล้ว merge ไม่ได้จริง
+  read: [gha-required-checks, paper-flaky, paper-simple-testing]
+cicd/5-build-publish:
+  requires: [cicd/3-actions, docker/6-advanced-build, docker/7-registry-security]
+  hours: 3
+  skills: [delivery, security]
+  why: ตอนเกิดเหตุต้องตอบได้ทันทีว่าของที่รันอยู่มาจาก commit ไหน
+  proof: image ใน registry ที่ `/version` ตรงกับ commit SHA บน GitHub
+  read: [ghcr, docker-cache, docker-multi-platform, attestations]
+cicd/6-deploy:
+  requires: [cicd/5-build-publish]
+  hours: 4.5
+  skills: [delivery, reliability]
+  why: deploy ที่ย้อนกลับเองไม่ได้ทำให้ทีมกลัวการปล่อยของ แล้วสะสมงานไว้ปล่อยทีเดียวจนพังหนักกว่าเดิม
+  proof: บันทึกการปล่อยเวอร์ชันเสียที่ระบบย้อนกลับเอง พร้อมช่วงเวลาที่เข้าไม่ได้
+  read: [bl-rollback, bl-hands-off, gha-environments]
+cicd/7-security:
+  requires: [cicd/6-deploy]
+  hours: 3.5
+  skills: [security, delivery]
+  why: pipeline ถือกุญแจของ production อยู่ เจาะที่นี่ได้ก็ไม่ต้องเจาะ server
+  proof: ผลตรวจ workflow ของตัวเองที่บอกว่าแต่ละ job ถือสิทธิ์อะไร และถ้าถูกเจาะจะเสียหายแค่ไหน
+  read: [gha-secure-use, gha-oidc, owasp-cicd, paper-gha-security]
+cicd/8-debug:
+  requires: [cicd/4-testing, cicd/7-security]
+  hours: 3
+  skills: [delivery]
+  why: การ push เดาไปเรื่อย ๆ ใช้เวลารอบละหลายนาที ส่วน pipeline ที่เขียวทั้งที่ไม่ควรอันตรายกว่าแดง
+  proof: สาเหตุของโจทย์ซ่อม 6 ข้อ หาจาก log จริงข้อละไม่เกิน 5 นาที
+  read: [gha-contexts, learning-github-actions, paper-travis]
+cicd/9-gitlab:
+  requires: [cicd/4-testing, cicd/5-build-publish]
+  hours: 3
+  skills: [delivery]
+  why: แต่ละบริษัทใช้เครื่องมือไม่เหมือนกัน แปลงไปมาได้แปลว่าเข้าใจหลัก ไม่ได้จำหน้าตาไฟล์
+  proof: "`.gitlab-ci.yml` ของ `demo` ที่ lint และ test ผ่านในเครื่องตัวเอง"
+  read: [gitlab-migrate, gitlab-yaml, gitlab-variables]
+cicd/10-jenkins-start:
+  requires: [cicd/3-actions]
+  hours: 3
+  skills: [delivery]
+  why: องค์กรที่มีระบบเดิมยังใช้ Jenkins อยู่มาก และต่างจาก GitHub Actions ตรงที่เราต้องดูแลเครื่องเอง
+  proof: pipeline ของ `demo` ที่ผ่านบน Jenkins และสาเหตุที่งานค้างในคิวเมื่อปิด agent
+  read: [jenkins-docker, jenkins-casc, jenkins-controller]
+cicd/11-jenkinsfile:
+  requires: [cicd/10-jenkins-start]
+  hours: 4
+  skills: [delivery, security]
+  why: workspace ที่ไม่ถูกล้างและเครื่องหมายคำพูดผิดแบบ ทำให้ build เพี้ยนหรือความลับหลุดโดยไม่มี error
+  proof: shared library ที่ `demo` เรียกใช้ และ log สองรอบที่ชี้ความต่างของ workspace ได้
+  read: [jenkinsfile, jenkins-syntax, jenkins-shared]
+cicd/12-jenkins-operate:
+  requires: [cicd/11-jenkinsfile]
+  hours: 3.5
+  skills: [reliability, delivery]
+  why: Jenkins ที่ไม่มีใครกล้าอัปเดตคือช่องโหว่ และ backup ที่ไม่เคยลองกู้ยังนับเป็น backup ไม่ได้
+  proof: Jenkins ที่กู้จาก backup แล้วเห็นประวัติ build เดิมครบ
+  read: [jenkins-backup, jenkins-controller, learning-ci-jenkins]
 
-aws/1-fundamentals: { requires: [01-linux] }
-aws/2-iam: { requires: [aws/1-fundamentals] }
-aws/3-vpc: { requires: [aws/1-fundamentals, 02-networking] }
-aws/4-ec2: { requires: [aws/2-iam, aws/3-vpc, docker/2-build] }
-aws/5-linux-troubleshoot: { requires: [aws/4-ec2] }
-aws/6-s3: { requires: [aws/2-iam] }
-aws/7-ebs-efs: { requires: [aws/4-ec2, aws/6-s3] }
-aws/8-database: { requires: [aws/3-vpc] }
-aws/9-load-balancing: { requires: [aws/4-ec2] }
-aws/10-auto-scaling: { requires: [aws/9-load-balancing] }
-aws/11-dns-cdn: { requires: [aws/6-s3, aws/9-load-balancing] }
+aws/1-fundamentals:
+  requires: [01-linux]
+  hours: 3
+  skills: [infrastructure, security]
+  why: เรื่องที่มือใหม่พลาดแล้วเจ็บที่สุดคือบัญชีถูกยึดและบิลที่ไม่ได้ตั้งใจ ต้องกันไว้ก่อนสร้างของชิ้นแรก
+  proof: บัญชีที่เปิด MFA และ budget แล้ว และ `leftovers.sh` ที่ไม่พบของค้าง
+  read: [aws-root-user, aws-regions, aws-free-tier, aws-in-action]
+aws/2-iam:
+  requires: [aws/1-fundamentals]
+  hours: 4
+  skills: [security, infrastructure]
+  why: ทุกคำสั่งใน AWS ผ่าน IAM อ่าน policy ไม่ออกก็แก้ `AccessDenied` ด้วยการเปิดสิทธิ์กว้างเกินไปเรื่อย ๆ
+  proof: workflow ที่เข้า AWS ได้โดยไม่มี key และเข้าไม่ได้จาก branch อื่น
+  read: [iam-evaluation, github-oidc-aws, iam-well-architected, paper-zelkova]
+aws/3-vpc:
+  requires: [aws/1-fundamentals, 02-networking]
+  hours: 4
+  skills: [infrastructure, system]
+  why: ช่วง IP ที่แบ่งผิดตั้งแต่วันแรกแก้ทีหลังยาก และ NAT Gateway ที่ไม่จำเป็นคิดเงินทุกชั่วโมง
+  proof: แผนภาพ VPC ที่วาดจากความจำ และสร้างด้วยมือครบทุกชิ้นหนึ่งครั้ง
+  read: [vpc-addressing, vpc-nacl, vpc-endpoint-s3, paper-jupiter]
+aws/4-ec2:
+  requires: [aws/2-iam, aws/3-vpc, docker/2-build]
+  hours: 4
+  skills: [infrastructure]
+  why: เครื่องที่ต้องเข้าไปตั้งค่าด้วยมือจะสร้างใหม่ให้เหมือนเดิมไม่ได้ในวันที่มันหายไป
+  proof: เครื่องที่ตั้งตัวเองจนเว็บตอบ โดยไม่เคยเปิด port 22
+  read: [aws-in-action, ec2-lifecycle, ssm-prereq]
+aws/5-linux-troubleshoot:
+  requires: [aws/4-ec2]
+  hours: 5
+  skills: [infrastructure, reliability]
+  why: งานจริงได้มาแค่คำว่า “เข้าไม่ได้” คนที่พิสูจน์ทีละชั้นหาเจอก่อนคนที่เริ่มด้วยการ restart
+  proof: runbook หนึ่งหน้า และบันทึกการซ่อมครบ 8 สาเหตุ
+  read: [ec2-connect, use-method, systems-performance]
+aws/6-s3:
+  requires: [aws/2-iam]
+  hours: 3
+  skills: [infrastructure, security]
+  why: bucket ที่เปิดสาธารณะโดยไม่ตั้งใจทำข้อมูลรั่วมาแล้วหลายบริษัท และไฟล์ที่ลบผิดกู้ได้เฉพาะเมื่อเตรียมไว้ก่อน
+  proof: ไฟล์ที่ถูกลบแล้วกู้กลับมาเองด้วย `VersionId`
+  read: [s3-classes, s3-lifecycle, aws-cookbook, paper-shardstore]
+aws/7-ebs-efs:
+  requires: [aws/4-ec2, aws/6-s3]
+  hours: 2.5
+  skills: [infrastructure, reliability]
+  why: เลือกที่เก็บผิดจะรู้ตัวตอน AZ ล่ม หรือตอนเพิ่มเครื่องที่สองแล้วมองไม่เห็นไฟล์เดียวกัน
+  proof: ไฟล์ที่กู้กลับจาก snapshot และคำอธิบายว่าทำไม attach ข้าม AZ ไม่ได้
+  read: [ebs-snapshots, efs-how, paper-azure-ec]
+aws/8-database:
+  requires: [aws/3-vpc]
+  hours: 4
+  skills: [reliability, infrastructure]
+  why: replica ไม่ช่วยเมื่อมีคนสั่งลบตาราง หลายทีมรู้ความต่างนี้ในวันที่ข้อมูลหายไปแล้ว
+  proof: ตารางที่ถูกลบแล้วกู้ย้อนเวลากลับมาครบ พร้อมเวลาที่ใช้ ซึ่งคือ RTO ของเรา
+  read: [rds-failover, rds-best-practices, ddia, paper-aurora]
+aws/9-load-balancing:
+  requires: [aws/4-ec2]
+  hours: 3
+  skills: [reliability, infrastructure]
+  why: มีสองเครื่องไม่ได้แปลว่าล่มแล้วรอด ถ้า health check ช้าหรือปิดเครื่องผิดลำดับ ผู้ใช้ก็ยังเจอ error
+  proof: จำนวน request ที่เสียจากการทดลองครบทั้ง 5 ข้อ เทียบกับที่ทายไว้
+  read: [bl-health-checks, alb-troubleshoot, bl-timeouts, paper-maglev]
+aws/10-auto-scaling:
+  requires: [aws/9-load-balancing]
+  hours: 4
+  skills: [reliability, infrastructure]
+  why: เครื่องเสียตอนตีสามไม่ควรต้องปลุกใคร และไม่ควรจ่ายค่าเครื่องช่วงคนเยอะตลอดทั้งวัน
+  proof: กลุ่มเครื่องที่เปลี่ยนเวอร์ชันระหว่างมี traffic พร้อมจำนวน request ที่เสีย
+  read: [asg-refresh, bl-static-stability, paper-metastable]
+aws/11-dns-cdn:
+  requires: [aws/6-s3, aws/9-load-balancing]
+  hours: 3.5
+  skills: [infrastructure, security]
+  why: ใบรับรองหมดอายุและ DNS ที่ชี้ผิดทำให้ล่มทั้งระบบ แม้ทุกเครื่องข้างหลังยังปกติดี
+  proof: เว็บ static ที่เปิดผ่าน CloudFront ได้ แต่เปิดจาก S3 ตรง ๆ ไม่ได้
+  read: [cloudflare-learning, r53-alias, cf-oac]
 
-iac/1-start: { requires: [aws/1-fundamentals, docker/1-run], hours: 2.5 }
-iac/2-language: { requires: [iac/1-start, aws/3-vpc], hours: 3 }
-iac/3-state: { requires: [iac/2-language, aws/6-s3], hours: 3 }
-iac/4-change: { requires: [iac/3-state], hours: 4 }
-iac/5-modules: { requires: [iac/4-change], hours: 2.5 }
-iac/6-aws-system: { requires: [iac/5-modules, aws/10-auto-scaling], hours: 3.5 }
-iac/7-test-ci: { requires: [iac/6-aws-system, cicd/7-security], hours: 3.5 }
-iac/8-debug: { requires: [iac/7-test-ci], hours: 4 }
-iac/9-cloudformation: { requires: [iac/6-aws-system], hours: 2.5 }
-iac/10-ansible: { requires: [01-linux], hours: 3.5 }
+iac/1-start:
+  requires: [aws/1-fundamentals, docker/1-run]
+  hours: 2.5
+  skills: [infrastructure]
+  why: ของที่สร้างด้วยการคลิกไม่มีใครจำได้ว่าตั้งอะไรไว้ โค้ดทำให้สร้างซ้ำ ตรวจ และย้อนดูได้
+  proof: ผลทายจำนวนใน plan ก่อนรัน เทียบกับที่ Terraform บอกจริง
+  read: [terraform-up-running, tf-style, tf-associate]
+iac/2-language:
+  requires: [iac/1-start, aws/3-vpc]
+  hours: 3
+  skills: [infrastructure]
+  why: ใช้ `count` ผิดที่ แล้วลบรายการกลางออกหนึ่งชิ้น Terraform อาจสร้างของที่เหลือใหม่ทั้งหมด
+  proof: subnet ใน AZ ที่สามที่เพิ่มแล้ว plan ขึ้น `2 to add` เท่านั้น
+  read: [tf-for-each, terraform-up-running, tf-style]
+iac/3-state:
+  requires: [iac/2-language, aws/6-s3]
+  hours: 3
+  skills: [infrastructure, security]
+  why: state หายคือ Terraform ลืมว่าเป็นเจ้าของอะไร และในไฟล์นั้นมีรหัสผ่านที่อ่านได้ตรง ๆ
+  proof: state ที่ลบแล้วกู้กลับได้ และ VPC ที่เกินมาที่หาเจอเอง
+  read: [tf-state, tf-s3-backend, tf-sensitive]
+iac/4-change:
+  requires: [iac/3-state]
+  hours: 4
+  skills: [infrastructure]
+  why: แค่เปลี่ยนชื่อในโค้ด Terraform ก็อาจลบ database จริงทิ้งแล้วสร้างใหม่ ถ้าไม่บอกว่าเป็นชิ้นเดิม
+  proof: ของที่สร้างด้วยมือซึ่งรับเข้ามาดูแลจน plan ว่าง
+  read: [tf-moved, tf-import, paper-iac-defects]
+iac/5-modules:
+  requires: [iac/4-change]
+  hours: 2.5
+  skills: [infrastructure]
+  why: dev กับ prod ที่ copy กันมาจะต่างกันขึ้นทุกเดือน จนทดสอบใน dev แล้วเชื่อไม่ได้ว่า prod จะผ่าน
+  proof: "`live/staging` ที่เพิ่มขึ้นมาโดยแก้ให้น้อยบรรทัดที่สุด"
+  read: [tf-composition, iac-book, terraform-up-running]
+iac/6-aws-system:
+  requires: [iac/5-modules, aws/10-auto-scaling]
+  hours: 3.5
+  skills: [infrastructure, reliability]
+  why: ระบบที่ลบแล้วสร้างใหม่ได้ด้วยคำสั่งเดียวคือแผนกู้คืนที่ทดสอบได้จริง ไม่ใช่เอกสารในลิ้นชัก
+  proof: ระบบของบท 6 ทั้งชุดที่สร้างและลบด้วยคำสั่งเดียว พร้อมคำอธิบายของทุกชิ้นใน state
+  read: [iac-book, bl-static-stability, asg-refresh]
+iac/7-test-ci:
+  requires: [iac/6-aws-system, cicd/7-security]
+  hours: 3.5
+  skills: [infrastructure, security, delivery]
+  why: apply จากเครื่องใครเครื่องมันไม่มีใครเห็น plan ก่อน และ key ถาวรใน CI คือสิทธิ์ทั้งบัญชี
+  proof: test ที่จับได้เมื่อมีคนปิดการเข้ารหัส และขั้นที่หยุด plan ซึ่งจะลบของ
+  read: [tf-tests, gha-oidc, paper-seven-sins]
+iac/8-debug:
+  requires: [iac/7-test-ci]
+  hours: 4
+  skills: [infrastructure]
+  why: apply ที่ล้มกลางทางเปลี่ยนของจริงไปแล้วบางส่วน แก้ตอนตกใจมักทำให้หนักกว่าเดิม
+  proof: บันทึกอาการ สาเหตุ และวิธีป้องกันของโจทย์ซ่อมทั้ง 10 ข้อ
+  read: [tf-state, tf-associate, paper-iac-defects]
+iac/9-cloudformation:
+  requires: [iac/6-aws-system]
+  hours: 2.5
+  skills: [infrastructure]
+  why: CDK, SAM และของที่ผู้ขายให้ติดตั้งสร้าง CloudFormation อยู่ข้างใต้ พังเมื่อไรต้องอ่านมันออก
+  proof: stack สองชุดจาก template เดียวที่ผ่าน `cfn-lint`
+  read: [cfn-best-practices, cfn-lint, aws-in-action]
+iac/10-ansible:
+  requires: [01-linux]
+  hours: 3.5
+  skills: [infrastructure, system]
+  why: องค์กรที่ยังมีเครื่องจำนวนมากต้องแก้ค่าทุกเครื่องให้เหมือนกัน โดยไม่ล่มพร้อมกันทั้งชุด
+  proof: playbook ที่รันรอบสองแล้วได้ `changed=0`
+  read: [ansible-playbooks, ansible-roles, ansible-for-devops, paper-ansible-smells]
 
-k8s/1-start: { requires: [docker/2-build, docker/5-compose], hours: 3.5 }
-k8s/2-workloads: { requires: [k8s/1-start], hours: 3 }
-k8s/3-network: { requires: [k8s/2-workloads, 02-networking], hours: 3.5 }
-k8s/4-release: { requires: [k8s/3-network], hours: 3.5 }
-k8s/5-config: { requires: [k8s/2-workloads], hours: 2.5 }
-k8s/6-storage-jobs: { requires: [k8s/2-workloads, docker/3-data], hours: 3.5 }
-k8s/7-scheduling: { requires: [k8s/4-release], hours: 3.5 }
-k8s/8-security: { requires: [k8s/3-network, k8s/5-config, docker/7-registry-security], hours: 3.5 }
-k8s/9-packaging: { requires: [k8s/4-release, k8s/5-config], hours: 3 }
-k8s/10-debug: { requires: [k8s/6-storage-jobs, k8s/7-scheduling, k8s/8-security], hours: 4 }
-k8s/11-operate: { requires: [k8s/7-scheduling], hours: 3.5 }
+k8s/1-start:
+  requires: [docker/2-build, docker/5-compose]
+  hours: 3.5
+  skills: [infrastructure]
+  why: ถ้าไม่เห็นว่าใครทำอะไรหลัง `kubectl apply` ทุกปัญหาใน Kubernetes จะดูเหมือนเวทมนตร์
+  proof: ลำดับสถานะของ Pod ตั้งแต่ถูกลบจนตัวใหม่พร้อม ที่จดจาก cluster ของตัวเอง
+  read: [k8s-basics, kind-quickstart, k8s-up-running, paper-borg-omega]
+k8s/2-workloads:
+  requires: [k8s/1-start]
+  hours: 3
+  skills: [infrastructure, delivery]
+  why: เปลี่ยนเวอร์ชันเป็นงานที่ทำบ่อยที่สุด และ `READY 3/3` ยังไม่ได้แปลว่าผู้ใช้ได้เวอร์ชันใหม่
+  proof: คำสั่งสามบรรทัดที่นำขึ้น รอผล และย้อนกลับเองเมื่อล้ม
+  read: [k8s-up-running, k8s-in-action, mooc-k8s]
+k8s/3-network:
+  requires: [k8s/2-workloads, 02-networking]
+  hours: 3.5
+  skills: [infrastructure, system]
+  why: Pod เปลี่ยน IP ทุกครั้งที่ deploy แอปเรียกหากันไม่เจอจึงเป็นอาการที่เจอบ่อย และต้องรู้ว่าติดชั้นไหน
+  proof: traffic ที่ปรับจาก 10% เป็น 100% ไปเวอร์ชันใหม่ระหว่างมีคนใช้
+  read: [gateway-api, ingress-nginx-retire, k8s-in-action]
+k8s/4-release:
+  requires: [k8s/3-network]
+  hours: 3.5
+  skills: [reliability, delivery]
+  why: ค่าเริ่มต้นของ rolling update ยังทำ request ตกทุกครั้งที่ deploy และ probe ที่ตั้งผิดทำให้ล่มทั้งชุด
+  proof: ตัวเลขก่อนและหลังตั้งค่า ที่จบด้วย request พลาด 0 ครั้ง
+  read: [k8s-probes, k8s-termination, bl-health-checks]
+k8s/5-config:
+  requires: [k8s/2-workloads]
+  hours: 2.5
+  skills: [infrastructure, security]
+  why: แก้ ConfigMap แล้วแอปไม่เปลี่ยนทำให้คนงงกันทุกทีม ส่วน Secret แค่แปลงรหัส ไม่ได้เข้ารหัสลับให้
+  proof: ค่าใหม่ที่เปลี่ยนโดยผู้ใช้ไม่เจอ error และเวลาที่ไฟล์ใน Pod ใช้กว่าจะเปลี่ยนตาม
+  read: [k8s-secrets, twelve-factor, paper-config-fb]
+k8s/6-storage-jobs:
+  requires: [k8s/2-workloads, docker/3-data]
+  hours: 3.5
+  skills: [infrastructure, reliability]
+  why: Pod ถูกแทนที่ได้ทุกเมื่อ แต่ข้อมูลต้องอยู่ต่อ และงานตามเวลาที่ซ้อนกันทำระบบล่มเองได้
+  proof: Redis ที่ข้อมูลยังอยู่หลังลบ Pod และ CronJob สำรองที่ซ้อมกู้แล้ว
+  read: [k8s-in-action, ddia, paper-raft]
+k8s/7-scheduling:
+  requires: [k8s/4-release]
+  hours: 3.5
+  skills: [infrastructure, reliability]
+  why: ค่า requests ที่เดาเอาทำให้จ่ายค่าเครื่องเปล่า ๆ หรือไม่ก็ถูกฆ่ากลางช่วงคนเยอะ
+  proof: ปิดเครื่องหนึ่งระหว่างมี traffic แล้ว request พลาด 0 ครั้ง
+  read: [k8s-resources, k8s-hpa, k8s-disruptions, paper-autopilot]
+k8s/8-security:
+  requires: [k8s/3-network, k8s/5-config, docker/7-registry-security]
+  hours: 3.5
+  skills: [security, infrastructure]
+  why: ค่าเริ่มต้นของ Kubernetes ให้ทุก Pod คุยกันได้หมด แอปเดียวถูกเจาะจึงไปถึง database ได้เลย
+  proof: คำสั่งที่พิสูจน์ว่า Redis ถูกกั้นจริงจาก namespace อื่น
+  read: [k8s-rbac, k8s-netpol, k8s-security-checklist, hacking-kubernetes]
+k8s/9-packaging:
+  requires: [k8s/4-release, k8s/5-config]
+  hours: 3
+  skills: [delivery, infrastructure]
+  why: ของที่ติดตั้งบน cluster ส่วนใหญ่มาเป็น Helm chart และไฟล์ dev กับ prod ที่ copy กันจะค่อย ๆ ต่างกันเอง
+  proof: "`staging` ที่เพิ่มจากชุดเดิม และสอง release จาก chart เดียวที่ไม่ชนกัน"
+  read: [helm-docs, k8s-up-running, mooc-k8s]
+k8s/10-debug:
+  requires: [k8s/6-storage-jobs, k8s/7-scheduling, k8s/8-security]
+  hours: 4
+  skills: [reliability, infrastructure]
+  why: “Pod เปิดไม่ขึ้น ไล่อย่างไร” เป็นทั้งคำถามสัมภาษณ์และงานจริง และ troubleshooting คือ 30% ของข้อสอบ CKA
+  proof: เวลาที่ใช้ซ่อมโจทย์ทั้ง 12 ข้อ และ runbook หนึ่งหน้าของ `demo`
+  read: [k8s-in-action, cka-study-guide, paper-gray-failure]
+k8s/11-operate:
+  requires: [k8s/7-scheduling]
+  hours: 3.5
+  skills: [infrastructure, reliability]
+  why: cluster ที่ไม่อัปเกรดจะตกรุ่นและต้องกระโดดหลายเวอร์ชันพร้อมกัน ส่วน etcd หายคือหายทั้ง cluster
+  proof: cluster ที่กู้จาก etcd backup และคะแนนโจทย์จับเวลา 60 นาที
+  read: [etcd-backup, k8s-version-skew, cka-curriculum, paper-borg]
 
-09-gitops: { requires: [k8s/9-packaging, cicd/6-deploy] }
-10-observability-sre: { requires: [k8s/4-release] }
-11-devsecops: { requires: [cicd/7-security, k8s/8-security] }
+09-gitops:
+  requires: [k8s/9-packaging, cicd/6-deploy]
+  hours: 9
+  skills: [delivery, reliability]
+  why: เมื่อใครก็แก้ cluster ตรง ๆ ได้ จะไม่มีใครรู้ว่าของจริงควรเป็นอย่างไร จนถึงวันที่ต้องสร้างใหม่
+  proof: เวลาที่ใช้ย้อนเวอร์ชันด้วย `git revert` อย่างเดียว
+  read: [opengitops, argocd-sync, argo-rollouts, argocd-up-running, paper-canary]
+10-observability-sre:
+  requires: [k8s/4-release]
+  hours: 16
+  skills: [reliability]
+  why: ถ้าผู้ใช้เป็นคนแจ้งก่อนเสมอ แปลว่าเราไม่เห็นระบบของตัวเอง ส่วน alert ที่ดังทั้งวันก็ไม่มีใครอ่าน
+  proof: เวลาตั้งแต่เริ่มพังจน alert ดัง และ postmortem จริงหนึ่งฉบับ
+  read: [prometheus-alerting, sre-book, sre-workbook, opentelemetry-docs, observability-engineering]
+11-devsecops:
+  requires: [cicd/7-security, k8s/8-security]
+  hours: 9
+  skills: [security, delivery]
+  why: การโจมตีผ่านเครื่องมือที่เราไว้ใจเกิดขึ้นจริงแล้ว ต้องพิสูจน์ได้ว่าของที่รันอยู่มาจากโค้ดของเรา
+  proof: cluster ที่ปฏิเสธ image ซึ่งไม่ได้เซ็นโดย workflow ของเรา
+  read: [owasp-cicd, slsa, sigstore-verify, secure-reliable-systems, paper-in-toto]

@@ -1,6 +1,16 @@
 import { getCollection } from 'astro:content';
-import { chapters as rawChapters, chapterUrl, lessonUrl, moduleData, stages } from './data.mjs';
+import { chapters as rawChapters, chapterUrl, lessonUrl, moduleData, resources, skills, stages } from './data.mjs';
 
+export interface Resource {
+  title: string;
+  by: string;
+  year?: number;
+  kind: 'book' | 'paper' | 'docs' | 'article' | 'course';
+  level: 'start' | 'core' | 'deep';
+  free?: boolean;
+  url: string;
+  note: string;
+}
 export interface Module {
   id: string;
   code: string;
@@ -9,11 +19,16 @@ export interface Module {
   label: string;
   goal: string;
   requires: string[];
-  hours?: number;
+  hours: number;
+  skills: string[];
+  why: string;
+  proof: string;
+  read: Resource[];
   url: string;
   chapter: Chapter;
   /** บทเรียนบอกสิ่งที่ต้องรู้ก่อนไว้ในเนื้อหาแล้ว */
   statesPrereqs: boolean;
+  statesHours: boolean;
 }
 export interface Chapter {
   no: number;
@@ -62,9 +77,14 @@ async function load() {
         goal: goalOf(text),
         requires: moduleData[id].requires,
         hours: moduleData[id].hours,
+        skills: moduleData[id].skills.map((s: string) => skills[s]),
+        why: moduleData[id].why,
+        proof: moduleData[id].proof,
+        read: moduleData[id].read.map((r: string) => resources[r]),
         url: lessonUrl(id),
         chapter,
         statesPrereqs: text.includes('**ต้องรู้ก่อน:**'),
+        statesHours: /\*\*เวลา/.test(text),
       };
       modules.set(id, m);
       return m;

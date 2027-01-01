@@ -11,8 +11,9 @@ export const GITHUB = 'https://github.com/KerkaiwanMam/Lean-Devops';
 
 const read = (name) => parse(readFileSync(resolve(siteDir, 'data', name), 'utf8'));
 
-export const { stages, chapters } = read('chapters.yaml');
+export const { stages, skills, chapters } = read('chapters.yaml');
 export const moduleData = read('modules.yaml');
+export const resources = read('resources.yaml');
 
 // เอกสารนอก lessons/ ที่มีหน้าในเว็บ
 export const docs = {

@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Inline from '../../components/Inline.astro';
+import Reading from '../../components/Reading.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
@@ -24,6 +26,7 @@ const next = lastPart
   ? { url: `${c.url}#สอบจบบท`, label: `สอบจบบท ${c.no}` }
   : following && { url: following.url, label: following.label };
 const multi = c.modules.length > 1;
+const toc = [...headings, { depth: 2, slug: 'reading', text: 'แหล่งเรียนต่อ' }];
 ---
 <Base title={m.label} description={m.goal} section="lessons">
   <div class="wrap read">
@@ -39,12 +42,19 @@ const multi = c.modules.length > 1;
       <header class="article-head">
         <p class="crumb">{multi ? <a href={c.url}>บท {c.no} {c.title}</a> : `บท ${c.no}`}</p>
         <h1>{m.title}</h1>
+        <p class="lead"><Inline text={m.why} /></p>
+        <p class="facts">
+          {!m.statesHours && <span>ราว {m.hours} ชั่วโมงรวมแบบฝึก</span>}
+          <span>ทักษะ: {m.skills.join(', ')}</span>
+        </p>
         {!m.statesPrereqs && m.requires.length > 0 && (
           <p class="prereq">ต้องรู้ก่อน: {m.requires.map((r, i) => <>{i > 0 && ', '}<a href={modules.get(r)!.url}>{modules.get(r)!.label}</a></>)}</p>
         )}
       </header>
       <div class="prose"><Content /></div>
+      <Reading items={m.read} />
       <footer class="article-foot">
+        <p class="proof"><strong>ผลงานที่ควรมีก่อนไปต่อ</strong> <Inline text={m.proof} /></p>
         <label class="mark"><input type="checkbox" data-mark={m.id} /><span>เรียนจบบทเรียนนี้แล้ว</span></label>
         <nav class="pager" aria-label="บทเรียนก่อนหน้าและถัดไป">
           {prev ? <a href={prev.url} rel="prev"><small>ก่อนหน้า</small>{prev.label}</a> : <span></span>}
@@ -53,7 +63,7 @@ const multi = c.modules.length > 1;
         <p class="source"><a href={`${GITHUB}/blob/HEAD/lessons/${m.id}.md`}>ดูหรือแก้หน้านี้บน GitHub</a></p>
       </footer>
     </article>
-    <Toc headings={headings} />
+    <Toc headings={toc} />
   </div>
 </Base>
 <script>

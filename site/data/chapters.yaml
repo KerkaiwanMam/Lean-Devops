@@ -10,6 +10,14 @@ stages:
   - id: operate
     title: ดูแลระบบจริง
 
+# กลุ่มทักษะห้ากลุ่มเดียวกับใน README.md
+skills:
+  system: พื้นฐานระบบ
+  delivery: ส่งมอบซอฟต์แวร์
+  infrastructure: โครงสร้างพื้นฐาน
+  reliability: ความเสถียร
+  security: ความปลอดภัย
+
 chapters:
   - { no: 0, id: foundations, stage: base, title: แนวคิดและตัวชี้วัด, modules: [intro-devops, 00-foundations] }
   - { no: 1, id: linux, stage: base, title: Linux และ shell, modules: [01-linux] }

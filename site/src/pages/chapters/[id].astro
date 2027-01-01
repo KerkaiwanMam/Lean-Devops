@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 const { chapters, modules } = await getCourse();
 const c = chapters.find((x) => x.id === Astro.params.id)!;
 const ids = c.modules.map((m) => m.id);
-const hours = c.modules.every((m) => m.hours) ? Math.round(c.modules.reduce((n, m) => n + m.hours!, 0)) : null;
+const hours = Math.round(c.modules.reduce((n, m) => n + m.hours, 0));
 const overview = c.overview ? await render((await getEntry('lessons', c.overview))!) : null;
 const next = chapters[c.no + 1];
 
@@ -40,7 +40,7 @@ const edges = c.modules.flatMap((m) => m.requires.map((r) => [r, m.id] as [strin
 <Base title={`บท ${c.no} ${c.title}`} description={c.goal} section="lessons">
   <div class="wrap chapter">
     <header class="chapter-head">
-      <p class="crumb">บท {c.no}, {c.modules.length} บทเรียน{hours && `, ราว ${hours} ชั่วโมงรวมแบบฝึก`}</p>
+      <p class="crumb">บท {c.no}, {c.modules.length} บทเรียน, ราว {hours} ชั่วโมงรวมแบบฝึก</p>
       <h1>{c.title}</h1>
       <p class="lead">{c.goal}</p>
       <div class="chapter-tools">
@@ -62,7 +62,7 @@ const edges = c.modules.flatMap((m) => m.requires.map((r) => [r, m.id] as [strin
             <a href={m.url}>{m.title}</a>
             <p>{m.goal}</p>
           </div>
-          <span class="hours">{m.hours && `${m.hours} ชม.`}</span>
+          <span class="hours">{m.hours} ชม.</span>
           <label class="check"><input type="checkbox" data-mark={m.id} /><span class="sr">เรียนจบ {m.title}</span></label>
         </li>
       ))}
