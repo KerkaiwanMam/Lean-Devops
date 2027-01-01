@@ -1,0 +1,10 @@
+name: drill
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' }} && ${{ github.event_name == 'push' }}
+    steps:
+      - run: echo "กำลัง deploy production จาก $GITHUB_REF"

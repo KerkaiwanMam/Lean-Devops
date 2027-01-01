@@ -45,6 +45,12 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/run/secrets/agent_key}"
+          # ค่าปลอมสำหรับฝึกใช้ credential ในบท 5.11
+          - usernamePassword:
+              scope: GLOBAL
+              id: fake-registry
+              username: robot
+              password: not-a-real-password
 
 jobs:
   - script: >
@@ -62,7 +68,32 @@ jobs:
           }
         }
       }
+  - script: >
+      pipelineJob('features') {
+        definition {
+          cpsScm {
+            lightweight(false)
+            scriptPath('labs/jenkins/features/Jenkinsfile')
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('refs/heads/${REPO_BRANCH}')
+              }
+            }
+          }
+        }
+      }
 
 unclassified:
+  globalLibraries:
+    libraries:
+      - name: lab
+        defaultVersion: ${REPO_BRANCH}
+        retriever:
+          modernSCM:
+            libraryPath: labs/jenkins/library/
+            scm:
+              git:
+                remote: ${REPO_URL}
   location:
     url: http://localhost:8081/

@@ -1,0 +1,48 @@
+name: cd-lab
+
+# build, push เข้า registry ในเครื่อง แล้ว deploy ผ่าน SSH ไปยัง server จำลอง
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "labs/cicd/server/**"
+      - "labs/demo/**"
+      - ".github/workflows/cd-lab.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: labs/cicd/server
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./up.sh
+      - name: Deploy this commit
+        run: ./release.sh "$GITHUB_SHA"
+      - name: The server runs this commit
+        run: docker compose exec -T server curl -fsS http://127.0.0.1:8080/version | grep "$GITHUB_SHA"
+      - name: Smoke test on the server
+        run: docker compose exec -T server /opt/demo/smoke-test.sh
+      - name: A broken version is refused and rolled back
+        run: |
+          if ./release.sh broken --broken; then exit 1; fi
+          docker compose exec -T server curl -fsS http://127.0.0.1:8080/version | grep "$GITHUB_SHA"
+      - name: The key cannot do anything else
+        run: |
+          try() { ssh -i keys/deploy_key -o UserKnownHostsFile=keys/known_hosts -p 2222 deploy@127.0.0.1 "$1"; }
+          if try id; then exit 1; fi
+          if try 'deploy v1; id'; then exit 1; fi
+          if try 'deploy no-such-tag'; then exit 1; fi
+          docker compose exec -T server curl -fsS http://127.0.0.1:8080/version | grep "$GITHUB_SHA"

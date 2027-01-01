@@ -1,0 +1,116 @@
+// ตัวอย่างประกอบบท 5.11 เปิดดู log คู่กับบทเรียน
+@Library('lab') _
+
+pipeline {
+  agent none
+
+  options {
+    timeout(time: 10, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+
+  parameters {
+    string(name: 'WHO', defaultValue: 'team', description: 'ทักทายใคร')
+  }
+
+  stages {
+    stage('Workspace') {
+      agent { label 'docker' }
+      steps {
+        sh 'pwd; mkdir -p tmp; cd tmp; pwd'
+        sh 'pwd'
+        dir('tmp') { sh 'pwd' }
+        // ไม่มีใครลบ จึงนับเพิ่มทุก build
+        sh 'echo x >> tmp/leftover; echo "leftover lines: $(wc -l < tmp/leftover)"'
+      }
+    }
+
+    stage('Values') {
+      agent { label 'docker' }
+      steps {
+        script {
+          env.VERSION = sh(script: 'echo "1.0.$BUILD_NUMBER"', returnStdout: true).trim()
+          def code = sh(script: 'exit 3', returnStatus: true)
+          echo "version=${env.VERSION} exit code=${code}"
+        }
+        sh 'echo "hello $WHO, version $VERSION"'
+      }
+    }
+
+    stage('Credentials') {
+      agent { label 'docker' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'fake-registry',
+                                          usernameVariable: 'REG_USER',
+                                          passwordVariable: 'REG_PASS')]) {
+          sh 'echo "single quote: $REG_USER $REG_PASS"'
+          sh "echo 'double quote: ${REG_PASS}'"
+          sh 'echo "base64: $(printf %s "$REG_PASS" | base64)"'
+        }
+      }
+    }
+
+    stage('Stash') {
+      agent { label 'docker' }
+      steps {
+        sh 'echo "42 passed" > report.txt'
+        stash name: 'report', includes: 'report.txt'
+      }
+    }
+
+    stage('Unstash') {
+      agent { label 'docker' }
+      steps {
+        dir('other') {
+          unstash 'report'
+          sh 'cat report.txt'
+        }
+      }
+    }
+
+    stage('Only on main') {
+      when { branch 'main' }
+      steps { echo 'ไม่ควรเห็นบรรทัดนี้' }
+    }
+
+    stage('Retry') {
+      agent { label 'docker' }
+      steps {
+        sh 'rm -f attempt'
+        retry(3) {
+          sh 'echo x >> attempt; n=$(wc -l < attempt); echo "attempt $n"; test "$n" -ge 3'
+        }
+      }
+    }
+
+    stage('Keep going') {
+      agent { label 'docker' }
+      steps {
+        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+          sh 'echo "ตรวจเสริมไม่ผ่าน"; exit 1'
+        }
+        echo 'มาถึงบรรทัดนี้ได้'
+      }
+    }
+
+    stage('Library') {
+      agent { label 'docker' }
+      steps { buildInfo 'demo' }
+    }
+
+    stage('Approve') {
+      input {
+        message 'ขึ้น production เลยไหม'
+        id 'release'
+      }
+      steps { echo 'อนุมัติแล้ว' }
+    }
+  }
+
+  post {
+    always { echo "always: ${currentBuild.currentResult}" }
+    success { echo 'success' }
+    failure { echo 'failure' }
+    cleanup { echo 'cleanup' }
+  }
+}

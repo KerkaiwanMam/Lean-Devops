@@ -1,0 +1,27 @@
+# registry และ server จำลองในวงเดียวกัน
+services:
+  registry:
+    image: registry:2
+    ports: ["127.0.0.1:5000:5000"]
+
+  server:
+    build:
+      context: ../../demo
+      dockerfile: ../cicd/server/Dockerfile
+      additional_contexts:
+        lab: .
+    privileged: true # dind ต้องใช้ จึงเหมาะกับเครื่องฝึกเท่านั้น
+    hostname: server
+    environment:
+      DEPLOY_IMAGE: registry:5000/demo
+      DEPLOY_PUBKEY: ${DEPLOY_PUBKEY:?รัน ./up.sh แทน}
+    ports: ["127.0.0.1:2222:22"]
+    volumes: [docker-data:/var/lib/docker]
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  docker-data:

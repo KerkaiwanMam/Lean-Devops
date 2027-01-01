@@ -1,0 +1,249 @@
+name: actions-lab
+
+# ตัวอย่างประกอบบท 5.3-5.8 เปิดดู log ของแต่ละ job คู่กับบทเรียน
+# step ที่ตั้งใจให้พังมี continue-on-error เพื่อให้ job ไปต่อได้
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "labs/demo/*.py"
+      - ".github/workflows/actions-lab.yml"
+      - ".github/workflows/python-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    name: 1. runner มีอะไร
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Empty workspace before checkout
+        run: pwd; ls -A | wc -l
+      - name: Machine
+        run: |
+          . /etc/os-release; echo "$PRETTY_NAME"
+          echo "cpu=$(nproc) memory=$(free -g | awk '/Mem/{print $2}')GB user=$(whoami)"
+          df -h / | tail -1
+      - name: Tools
+        run: |
+          docker --version; docker compose version; python3 --version
+          node --version; git --version; gh --version | head -1; aws --version
+      - name: Values from GitHub
+        run: printf '%s\n' "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_EVENT_NAME" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT"
+
+  produce:
+    name: 2. ส่งค่าและไฟล์ข้าม job
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - id: ver
+        run: echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: Set a variable for later steps
+        run: |
+          echo "COLOR=green" >> "$GITHUB_ENV"
+          echo "same step: COLOR=[${COLOR:-}]"
+      - run: echo "next step  COLOR=[$COLOR]"
+      - run: echo "42 passed" > report.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: report.txt
+          retention-days: 1
+          if-no-files-found: error
+
+  consume:
+    name: 2. รับค่าและไฟล์
+    needs: produce
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ needs.produce.outputs.version }}
+    steps:
+      - run: echo "version=$VERSION COLOR=[${COLOR:-}]"
+      - name: File from another job is missing
+        continue-on-error: true
+        run: cat report.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: report
+      - run: cat report.txt
+      - name: Write a summary
+        run: |
+          {
+            echo "### ผลทดสอบ"
+            echo "| version | ผล |"
+            echo "|---|---|"
+            echo "| $VERSION | $(cat report.txt) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  conditions:
+    name: 3. เงื่อนไข
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: bad
+        name: Fails on purpose
+        continue-on-error: true
+        run: exit 3
+      - name: outcome and conclusion differ
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+          CONCLUSION: ${{ steps.bad.conclusion }}
+        run: echo "outcome=$OUTCOME conclusion=$CONCLUSION"
+      - name: Only when that step failed
+        if: steps.bad.outcome == 'failure'
+        run: echo "รู้ว่าพัง แล้วทำต่อ"
+      - name: Never on a feature branch
+        if: github.ref == 'refs/heads/main'
+        run: echo "ไม่ควรเห็นบรรทัดนี้นอก main"
+      - name: Always, even if a step failed
+        if: ${{ !cancelled() }}
+        run: echo "ทำเสมอ เว้นแต่ถูกยกเลิก"
+
+  shell:
+    name: 4. pipe ซ่อนความผิดพลาด
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Default shell hides the failure
+        run: |
+          python3 -c 'print("1 failed"); raise SystemExit(1)' | tee report.txt
+          echo "มาถึงบรรทัดนี้ได้"
+      - name: With shell bash the pipe fails
+        id: strict
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 -c 'print("1 failed"); raise SystemExit(1)' | tee report.txt
+          echo "ไม่ควรมาถึง"
+      - name: Each run starts again at the workspace
+        run: cd /tmp && pwd
+      - run: pwd
+      - name: Script without the executable bit
+        continue-on-error: true
+        run: |
+          printf '#!/bin/sh\necho hi\n' > check.sh
+          ./check.sh
+
+  injection:
+    name: 5. script injection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        title: ['a"; echo "HACKED by $(whoami)"; echo "']
+    steps:
+      - name: Unsafe
+        run: echo "title is ${{ matrix.title }}"
+      - name: Safe
+        env:
+          TITLE: ${{ matrix.title }}
+        run: echo "title is $TITLE"
+
+  masking:
+    name: 6. การปิดความลับใน log
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Masked only when it matches exactly
+        run: |
+          value="not-a-real-secret-123"
+          echo "::add-mask::$value"
+          echo "plain:  $value"
+          echo "base64: $(printf %s "$value" | base64)"
+          echo "split:  ${value:0:10} ${value:10}"
+
+  token:
+    name: 7. สิทธิ์ของ GITHUB_TOKEN
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Reading is allowed
+        run: gh api "repos/$GITHUB_REPOSITORY" --jq .full_name
+      - name: Writing is refused
+        continue-on-error: true
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/labels" --field name=should-not-exist
+      - name: Pushing an image is refused
+        continue-on-error: true
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull --quiet alpine:3
+          docker tag alpine:3 "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/should-not-exist:1"
+          docker push --quiet "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/should-not-exist:1"
+
+  versions:
+    name: 8. matrix (${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    uses: ./.github/workflows/python-check.yml
+    with:
+      directory: labs/demo
+      python-version: ${{ matrix.python }}
+
+  integration:
+    name: 9. test กับ Redis จริง
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: labs/demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: labs/demo/requirements*.txt
+      - run: pip install --quiet -r requirements-dev.txt
+      - name: Without REDIS_URL the integration test is skipped
+        run: pytest -q -rs
+      - name: With Redis
+        env:
+          REDIS_URL: redis://localhost:6379/0
+        run: pytest -q -rs --junitxml=report.xml
+      - name: The service name does not work from the runner
+        continue-on-error: true
+        env:
+          REDIS_URL: redis://redis:6379/0
+        run: pytest -q test_integration.py 2>&1 | tail -3
+
+  layer-cache:
+    name: 10. cache ของ image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build without cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: labs/demo
+          no-cache: true
+      - name: Build with the GitHub cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: labs/demo
+          load: true
+          tags: demo:cached
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

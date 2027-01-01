@@ -1,6 +1,7 @@
 name: jenkins-lab
 
 on:
+  workflow_dispatch:
   push:
     paths: ["labs/jenkins/**", "labs/demo/Jenkinsfile", ".github/workflows/jenkins-lab.yml"]
 
@@ -15,6 +16,10 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [demo, features, operate]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +29,18 @@ jobs:
       - name: Start Jenkins
         run: docker compose up --build --detach --wait --wait-timeout 300
       - name: Run the demo pipeline in Jenkins
+        if: matrix.suite != 'features'
         run: ./run-job.sh demo
+      - name: Run the features pipeline twice
+        if: matrix.suite == 'features'
+        run: |
+          ./run-job.sh features Release
+          ./run-job.sh features Release
+      - name: Queue, backup and restore
+        if: matrix.suite == 'operate'
+        run: |
+          ./experiment.sh queue
+          ./experiment.sh backup
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --tail 150
