@@ -46,3 +46,14 @@ jobs:
           if try 'deploy v1; id'; then exit 1; fi
           if try 'deploy no-such-tag'; then exit 1; fi
           docker compose exec -T server curl -fsS http://127.0.0.1:8080/version | grep "$GITHUB_SHA"
+      - name: The deploy step from lesson 5.6
+        env:
+          TAG: ${{ github.sha }}
+          SSH_TARGET: ssh://deploy@127.0.0.1:2222
+        run: |
+          SSH_KEY="$(< keys/deploy_key)" KNOWN_HOSTS="$(< keys/known_hosts)"
+          install -m 700 -d ~/.ssh
+          echo "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$SSH_TARGET" "deploy $TAG"
