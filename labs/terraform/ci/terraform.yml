@@ -60,7 +60,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: production # คนอนุมัติอ่าน plan ของรอบนี้ก่อน
+    environment: production # รอคนกดอนุมัติ
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,4 +74,7 @@ jobs:
           role-to-assume: ${{ vars.TF_APPLY_ROLE }}
           aws-region: ap-southeast-1
       - run: terraform init -lockfile=readonly
-      - run: terraform apply -auto-approve
+      # วางแผนใหม่ เพราะของจริงอาจเปลี่ยนไปตั้งแต่ตอน review
+      - run: terraform plan -out=tfplan
+      - run: terraform show -json tfplan | ../../ci/guard.py
+      - run: terraform apply tfplan

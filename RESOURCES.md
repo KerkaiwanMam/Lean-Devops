@@ -31,7 +31,9 @@
 | คำสั่ง RDS และ snapshot (บท 6.7, 6.8) | คำสั่งสร้าง กู้ และลบ ผ่านกับ AWS จำลอง การ mount snapshot, EFS และ CloudFront (6.11) ยังไม่ได้รัน |
 | IAM quiz 15 ข้อ (บท 6.2) | เฉลย 13 ข้อตรงกับตัวประเมินของ moto อีก 2 ข้อที่มีเงื่อนไข Region ตรวจจากเอกสาร ยังไม่ได้ถาม AWS จริง รัน `quiz.sh --check` เพื่อเทียบได้ |
 | OIDC กับ GitHub, `aws login`, ขยาย disk, อาการในตาราง 8 สาเหตุ (บท 6) | มาจากเอกสารและหลักการ network ยังไม่ได้รันใน AWS จริง ยกเว้นข้อ 6 ที่ลองใน container |
-| Terraform backend (บท 7) | ผ่าน `fmt` และ `validate` ด้วย Terraform 1.17.3 แต่ไม่ได้ต่อ S3 จริง |
+| Terraform (บท 7.1–7.8) | รันจริงด้วย Terraform 1.17.3, AWS provider 6.75.0 กับ AWS จำลอง (moto 5.2.7) ในเครื่องและบน GitHub: สร้างและลบ dev กับ prod, lock, กู้ state, import, drift และโจทย์ซ่อม 10 ข้อ module ผ่าน test ด้วย OpenTofu 1.13.14 ด้วย **ยังไม่ได้รัน:** บัญชี AWS จริง, instance refresh และ pipeline ตัวอย่างที่ใช้ OIDC |
+| CloudFormation (บท 7.9) | สร้าง แก้ และลบ กับ AWS จำลอง ส่วน rollback, รายละเอียด change set และ drift มาจากเอกสาร |
+| Ansible (บท 7.10) | รันจริงกับ Ubuntu 24.04 สองเครื่องใน Docker ในเครื่องและบน GitHub ยังไม่ได้รันกับ EC2 |
 | Kubernetes (บท 8) | รันจริงด้วย kind v1.37 ทั้ง 3 เครื่อง เมื่อ 1 มกราคม 2027 บน GitHub มี 6 ชุด: อัปเดตระหว่างมี traffic, NetworkPolicy กับ Gateway, HPA, Kustomize กับ Helm, กู้ etcd และโจทย์ซ่อม 12 ข้อ **ยังไม่ได้รัน:** load balancer และ disk ของ cloud, HTTPS ที่ Gateway, encryption at rest, `kubeadm upgrade`, Cluster Autoscaler |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
 
@@ -77,8 +79,10 @@
 - HA: [ALB troubleshooting](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html) · [Instance refresh](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html) · [Target tracking](https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy_creating.html)
 - DNS และ CDN: [Alias เทียบ CNAME](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html) · [CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html) · [ACM](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html)
 - [Terraform: State](https://developer.hashicorp.com/terraform/language/state) · [ข้อมูลลับ](https://developer.hashicorp.com/terraform/language/manage-sensitive-data) · [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
+- Terraform ลงมือ: [for_each](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each) · [moved](https://developer.hashicorp.com/terraform/language/block/moved) · [Import](https://developer.hashicorp.com/terraform/language/import) · [Module composition](https://developer.hashicorp.com/terraform/language/modules/develop/composition) · [Workspaces](https://developer.hashicorp.com/terraform/cli/workspaces) · [Tests](https://developer.hashicorp.com/terraform/language/tests) · [Style guide](https://developer.hashicorp.com/terraform/language/style)
+- [CloudFormation best practices](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html) · [cfn-lint](https://github.com/aws-cloudformation/cfn-lint)
 - [OpenTofu: State encryption](https://opentofu.org/docs/language/state/encryption/)
-- [Ansible: Playbooks](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html)
+- [Ansible: Playbooks](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html) · [Variables](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html) · [Roles](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_reuse_roles.html)
 
 ## Kubernetes
 

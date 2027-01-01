@@ -16,13 +16,13 @@
 | AWS fundamentals, IAM, VPC, EC2 | ✅ [6.1–6.5](lessons/06-cloud.md) | – |
 | S3, EBS, EFS, database | ✅ [6.6–6.8](lessons/aws/6-s3.md) | – |
 | Load balancing, Auto Scaling, Route 53, CloudFront | ✅ [6.9–6.11](lessons/aws/9-load-balancing.md) | – |
-| Terraform | 🟡 [บท 7](lessons/07-iac.md) | 4 |
+| Terraform, CloudFormation, Ansible | ✅ [บท 7](lessons/07-iac.md) เขียนใหม่เป็น 10 ตอน | – |
 | Kubernetes, Kustomize, Helm | ✅ [บท 8](lessons/08-kubernetes.md) เขียนใหม่เป็น 11 ตอน | – |
 | EKS และ GitOps | 🟡 [บท 9](lessons/09-gitops.md) มีแต่หลัก | 6 |
 | AWS security และ monitoring | 🟡 [บท 10](lessons/10-observability-sre.md), [11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่ใช่บริการของ AWS | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม, [รอบ 5](interview/round-5.md) 14 คำถาม | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม, [รอบ 4](interview/round-4.md) 14 คำถาม, [รอบ 5](interview/round-5.md) 14 คำถาม | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -65,7 +65,7 @@ flowchart LR
 | 1 | 12 | pipeline ของ `demo` บน Jenkins |
 | 2 | 20 | แอปบน EC2 ใน VPC ที่ออกแบบเอง |
 | 3 | 20 | แอปหลายเครื่องหลัง load balancer ที่เครื่องหนึ่งล่มแล้วยังใช้ได้ |
-| 4 | 16 | ระบบของรอบ 2–3 ที่สร้างและลบได้ด้วยคำสั่งเดียว |
+| 4 | 32 | ระบบของรอบ 2–3 ที่สร้างและลบได้ด้วยคำสั่งเดียว |
 | 5 | 37 | แอปบน Kubernetes ที่ update โดยไม่ล่ม |
 | 6 | 16 | แอปบน EKS ที่ deploy ผ่าน Git |
 | 7 | 20 | dashboard, alert และรายงานตรวจความปลอดภัย |
@@ -73,7 +73,7 @@ flowchart LR
 | 9 | 24 | โปรเจกต์ครบวงจรสำหรับ portfolio |
 | 10 | 12 | คลังคำถามพร้อมคำตอบของตัวเอง |
 
-รวมประมาณ 189 ชั่วโมง หรือราว 21 สัปดาห์ที่ 9 ชั่วโมงต่อสัปดาห์ ไม่รวมบท Docker และ CI/CD **เริ่มสมัครงานได้หลังรอบ 6** ไม่ต้องรอจบรอบ 10
+รวมประมาณ 205 ชั่วโมง หรือราว 23 สัปดาห์ที่ 9 ชั่วโมงต่อสัปดาห์ ไม่รวมบท Docker และ CI/CD **เริ่มสมัครงานได้หลังรอบ 6** ไม่ต้องรอจบรอบ 10
 
 ---
 
@@ -114,7 +114,9 @@ flowchart LR
 
 **ลงลึก:** ปิดเครื่องทีละเครื่องระหว่างยิง request แล้ววัดว่ามี request เสียกี่ครั้ง
 
-## รอบ 4: Terraform และ IaC
+## รอบ 4: Terraform และ IaC ✅ เสร็จแล้ว
+
+เริ่มอ่านที่ [บท 7](lessons/07-iac.md) lab อยู่ใน [`labs/terraform`](labs/terraform/README.md), [`labs/cloudformation`](labs/cloudformation) และ [`labs/ansible`](labs/ansible) ทั้งหมดรันบน AWS จำลองหรือใน Docker ไม่ต้องมีบัญชี
 
 1. **ภาษา HCL:** resource, variable, output, data source, `for_each`
 2. **State:** remote state, locking, `import`, `moved`, แก้ drift และกู้ state
@@ -126,7 +128,7 @@ flowchart LR
 
 ## รอบ 5: Kubernetes แกนหลัก ✅ เสร็จแล้ว
 
-เริ่มอ่านที่ [บท 8](lessons/08-kubernetes.md) lab อยู่ใน [`labs/k8s`](labs/k8s/README.md) ทำก่อนรอบ 4 เพราะใช้ kind ในเครื่อง ไม่ต้องรอ AWS รวม Kustomize และ Helm จากรอบ 6 มาด้วย
+เริ่มอ่านที่ [บท 8](lessons/08-kubernetes.md) lab อยู่ใน [`labs/k8s`](labs/k8s/README.md) รวม Kustomize และ Helm จากรอบ 6 มาด้วย
 
 1. **สถาปัตยกรรม:** เกิดอะไรขึ้นหลัง `kubectl apply` ตั้งแต่ต้นจนจบ
 2. **Workload:** Pod, Deployment, StatefulSet, DaemonSet, Job
@@ -209,7 +211,7 @@ flowchart LR
 
 | เนื้อหา | วิธีทดสอบ | ข้อจำกัด |
 |---|---|---|
-| Terraform, IAM, VPC, S3 | รันกับ AWS จำลอง (moto) ลองสร้าง VPC, subnet, security group และ IAM role สำเร็จแล้ว | ไม่ได้พิสูจน์ว่า network หรือสิทธิ์ทำงานจริง และไม่เห็นค่าใช้จ่าย |
+| Terraform, IAM, VPC, S3 | รันกับ AWS จำลอง (moto) ทั้งในเครื่องและบน GitHub Actions ผ่านแล้ว สร้างและลบระบบ 30 ชิ้นครบทั้ง dev และ prod | ไม่ได้พิสูจน์ว่า network หรือสิทธิ์ทำงานจริง และไม่เห็นค่าใช้จ่าย |
 | Kubernetes, Helm | รัน kind ทั้งในเครื่องและบน GitHub Actions ผ่านแล้ว | ไม่มี load balancer และ disk ของ cloud จริง |
 | Argo CD | จะรันบน kind แบบเดียวกัน | ยังไม่ได้ลอง |
 | Jenkins | รันทั้งชุดบน GitHub Actions ผ่านแล้ว | ไม่ได้ทดสอบ webhook และ multibranch |

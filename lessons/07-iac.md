@@ -1,94 +1,90 @@
 # บทที่ 7: Infrastructure as Code
 
-**เป้าหมาย:** สร้าง แก้ และลบระบบทั้งชุดจากโค้ดที่ผ่าน review
+**เป้าหมาย:** สร้าง แก้ และลบระบบทั้งชุดจากโค้ดที่ผ่าน review และรู้ก่อนทุกครั้งว่าอะไรจะเกิดขึ้น
 
-## 7.1 เลือกเครื่องมือให้ตรงงาน
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#infrastructure-as-code)
 
-| งาน | เครื่องมือ | วิธีคิด |
+## แก้ปัญหาอะไร
+
+บท 6 สร้างระบบได้แล้วด้วย script แต่ตอบคำถามพวกนี้ไม่ได้: ของจริงตอนนี้ตรงกับใน script ไหม, แก้แค่ช่องเดียวทำอย่างไร, อยากได้อีกชุดไว้ทดสอบทำอย่างไร, และคำสั่งที่กำลังจะรันจะลบอะไรหรือเปล่า
+
+แนวคิดเดียวที่ใช้ทั้งบท: **เขียนสิ่งที่ต้องการ ให้เครื่องมือบอกว่าต่างจากของจริงตรงไหน คนอ่านก่อน แล้วค่อยทำ**
+
+```mermaid
+flowchart LR
+  C[โค้ดใน Git] --> P[plan<br/>จะเปลี่ยนอะไร]
+  A[(ของจริงใน AWS)] --> P
+  P --> H{คนอ่าน}
+  H -->|ใช่| D[apply] --> A
+  H -->|ไม่ใช่| C
+```
+
+### เครื่องมือไหนทำอะไร
+
+| งาน | เครื่องมือ | ตอน |
 |---|---|---|
-| สร้างทรัพยากร cloud | Terraform หรือ OpenTofu | บอกสภาพที่ต้องการ เครื่องมือคำนวณส่วนต่าง |
-| ตั้งค่าภายในเครื่อง | Ansible | รันงานตามลำดับผ่าน SSH ไม่ต้องลง agent |
+| สร้างทรัพยากร cloud | **Terraform** หรือ OpenTofu | 7.1–7.8 |
+| สร้างทรัพยากร โดยใช้บริการของ AWS เอง | CloudFormation | 7.9 |
+| ตั้งค่าข้างในเครื่อง | Ansible | 7.10 |
 
-**Terraform กับ OpenTofu:** OpenTofu แยกออกมาหลัง HashiCorp เปลี่ยน Terraform ไปใช้ license BUSL ปัจจุบันอยู่กับ Linux Foundation และเข้ารหัส state ในตัวได้ ([OpenTofu](https://opentofu.org/docs/language/state/encryption/)) แนวคิดพื้นฐานและภาษา HCL แทบเหมือนกัน เรียนตัวใดก็ได้ ถ้าจะสอบใบรับรองให้ใช้ Terraform
+บทนี้ลงลึกที่ Terraform เพราะพบในประกาศงานมากที่สุดในสามตัว ([CAREER.md](../CAREER.md)) OpenTofu แยกออกมาหลัง HashiCorp เปลี่ยน license เป็น BUSL ภาษาเกือบเหมือนกันทั้งหมด module ของบทนี้ทดสอบผ่านทั้งสองตัว
 
-## 7.2 วงจรการทำงาน
+## บทย่อย
 
-```bash
-terraform fmt -check
-terraform init
-terraform validate
-terraform plan -out=tfplan
-terraform apply tfplan
-```
+อ่านเรียงกัน ทุกตอนมีผลลัพธ์จากการรันจริง, แบบฝึก, โจทย์ทำให้พัง และคำถามพร้อมเฉลย รวมราว 32 ชั่วโมงเมื่อทำแบบฝึกครบ
 
-**อ่าน plan ทุกบรรทัดก่อน apply** โดยเฉพาะ `-/+` หรือ "must be replaced" ซึ่งหมายถึงลบแล้วสร้างใหม่ ถ้าเป็น database ข้อมูลอาจหาย
+**พื้นฐานถึงใช้งานได้จริง**
 
-## 7.3 State: เรื่องที่พลาดกันมากที่สุด
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [7.1 เริ่มต้น](iac/1-start.md) | สร้าง แก้ ลบ และอ่าน plan ว่าบรรทัดไหนอันตราย |
+| [7.2 ภาษา HCL](iac/2-language.md) | สร้างของหลายชิ้นจากข้อมูลชุดเดียว |
+| [7.3 State](iac/3-state.md) | ทำงานเป็นทีมโดยไม่ทับกัน ความลับไม่หลุด กู้ state ที่หายได้ |
+| [7.4 เปลี่ยนของที่มีอยู่แล้ว](iac/4-change.md) | จัดโค้ดใหม่โดยไม่ลบของจริง รับของที่สร้างด้วยมือเข้ามา |
+| [7.5 Module และหลาย environment](iac/5-modules.md) | dev กับ prod จากโค้ดเดียวกัน พลาดข้ามกันไม่ได้ |
 
-state เก็บความเชื่อมโยงระหว่างสิ่งที่เขียนในโค้ดกับของจริงบน cloud ([HashiCorp](https://developer.hashicorp.com/terraform/language/state))
+**ใช้กับงานจริงอย่างมั่นใจ**
 
-- **เก็บแบบ remote** พร้อม locking เพื่อไม่ให้สองคน apply ชนกัน
-- **ห้าม commit เข้า Git** state เก็บค่าลับเป็น plain text การใส่ `sensitive = true` แค่ซ่อนจากหน้าจอ
-- เข้ารหัส จำกัดคนเข้าถึง และเปิด versioning ของ bucket ไว้กู้คืน
-- ค่าที่ไม่ควรถูกบันทึกเลย ให้ใช้ ephemeral values ([คู่มือข้อมูลลับ](https://developer.hashicorp.com/terraform/language/manage-sensitive-data))
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [7.6 ทั้งระบบของบท 6](iac/6-aws-system.md) | VPC, load balancer, Auto Scaling 30 ชิ้นด้วยคำสั่งเดียว |
+| [7.7 ทดสอบและ CI](iac/7-test-ci.md) | test ที่ไม่ต้องต่อ AWS และ pipeline ที่แสดง plan ก่อน apply |
+| [7.8 ไล่ปัญหา](iac/8-debug.md) | หาสาเหตุเป็นลำดับ พร้อมโจทย์ซ่อม 10 ข้อ |
+| [7.9 CloudFormation](iac/9-cloudformation.md) | อ่าน แก้ และเทียบกับ Terraform ได้ |
+| [7.10 Ansible](iac/10-ansible.md) | ตั้งค่าหลายเครื่องแบบรันซ้ำได้ |
 
-```hcl
-terraform {
-  required_version = ">= 1.11"
-
-  backend "s3" {
-    bucket       = "my-tfstate-bucket"
-    key          = "devops-lab/terraform.tfstate"
-    region       = "ap-southeast-1"
-    encrypt      = true
-    use_lockfile = true
-  }
-}
-```
-
-บทความเก่ามักให้สร้าง DynamoDB table ไว้ทำ lock ปัจจุบันวิธีนั้น deprecated แล้ว ให้ใช้ `use_lockfile` ([S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3))
-
-## 7.4 เทคนิคที่ต้องทำเป็น
-
-- **Module** รวมสิ่งที่ใช้ซ้ำ แต่อย่ารีบสร้าง รอให้มีของซ้ำจริงสัก 2–3 ที่
-- **แยก state** ตาม environment และตามอัตราการเปลี่ยน เช่น network แยกจากแอป เพื่อจำกัดความเสียหาย
-- **Drift** คือของจริงไม่ตรงกับโค้ด มักเกิดจากมีคนแก้มือ ตรวจด้วย `plan` ตามเวลา
-- **Import** นำของที่มีอยู่แล้วเข้ามาดูแล
-- **ใน CI** ให้แสดง `plan` ใน PR และ `apply` หลัง merge เท่านั้น
-
-## 7.5 Ansible และ idempotency
-
-**Idempotent** คือรันกี่ครั้งก็ได้ผลเหมือนเดิม module ส่วนใหญ่ตรวจก่อนว่าอยู่ในสภาพที่ต้องการแล้วหรือยัง แต่ `command` และ `shell` จะรันซ้ำทุกครั้ง เว้นแต่กำหนดเงื่อนไข เช่น `creates` ([Ansible](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html))
-
-ถ้าใช้ container เป็นหลัก จะใช้ Ansible น้อยลง เรียนพอเขียน playbook ได้ก็พอ
+เวลาน้อย? ทำ 7.1–7.4 กับ 7.8 ก่อน
 
 ## Lab
 
-1. เขียนระบบของบท 6 ด้วย Terraform แล้ว `destroy` และ `apply` ใหม่ทั้งหมด
-2. ย้าย state ไป S3 พร้อม locking
-3. ให้ CI แสดง `plan` ใน PR ผ่าน OIDC
-4. เขียน Ansible playbook ติดตั้ง Docker บนเครื่องหนึ่ง รันครั้งที่สองต้องได้ `changed=0`
-5. **ทำให้พัง:** แก้ security group ผ่านหน้า console แล้วดูว่า `plan` แจ้งอะไร จากนั้น apply จากสอง terminal พร้อมกันเพื่อดู lock ทำงาน
+ใช้ AWS จำลองใน Docker **ไม่ต้องมีบัญชีและไม่มีค่าใช้จ่าย**
 
-**ผ่านเมื่อ** ลบทั้งหมดแล้วสร้างกลับได้โดยไม่แตะหน้า console
+```bash
+cd labs/terraform
+./emulator.sh start
+source env.sh
+```
 
-## เช็กความเข้าใจ
+ไฟล์อยู่ใน [`labs/terraform`](../labs/terraform/README.md), [`labs/cloudformation`](../labs/cloudformation) และ [`labs/ansible`](../labs/ansible) มี [`iac-lab.yml`](../.github/workflows/iac-lab.yml) รันซ้ำบน GitHub ทุกครั้งที่แก้
 
-1. ทำไมห้ามเก็บ state ใน Git
-2. plan แสดง `-/+` ที่ database ควรทำอะไร
-3. ทำไม `shell: echo x >> file` ใน Ansible จึงไม่ idempotent
+ตัวจำลองพิสูจน์ได้ว่าโค้ดถูกและคำสั่งครบ แต่ไม่มีเครื่องหรือ network จริง เมื่อทำบนตัวจำลองคล่องแล้ว ลองกับบัญชีจริงหนึ่งครั้งตาม[รายการตรวจใน 7.6](iac/6-aws-system.md#8-ก่อนใช้กับ-aws-จริง) แล้ว `destroy`
 
-<details><summary>เฉลย</summary>
+## สอบจบบท
 
-1. มีค่าลับเป็น plain text และ Git ไม่มี locking จึงเกิดการทับกันได้
-2. หยุดก่อน หาว่า argument ไหนบังคับให้สร้างใหม่ สำรองข้อมูล และหาวิธีที่ไม่ต้องลบ
-3. รันทุกครั้งก็เพิ่มบรรทัดทุกครั้ง ควรใช้ `lineinfile`
-</details>
+ทำโดยไม่เปิดบทเรียน เปิดเอกสารของ Terraform ได้
 
-## แหล่งเรียน
+1. จากโฟลเดอร์ว่าง เขียนระบบที่มี VPC, subnet สองชั้นสอง AZ และ security group สองชั้น ให้ผ่านทุกข้อนี้
+   - [ ] state อยู่ใน S3 และมี lock
+   - [ ] ใช้ `for_each` ไม่ใช่ copy
+   - [ ] ทุกชิ้นมี tag จากที่เดียว
+   - [ ] มี test อย่างน้อยสองข้อที่จับความผิดได้จริง พิสูจน์โดยแก้โค้ดให้พัง
+   - [ ] มีสอง environment ที่ `diff` แล้วต่างกันไม่เกิน 5 บรรทัด
+2. ย้ายทุกอย่างเข้า module โดย plan ต้องเป็น `0 to add, 0 to change, 0 to destroy`
+3. สร้าง security group หนึ่งอันด้วย AWS CLI แล้วรับเข้ามาดูแลโดยไม่เปลี่ยนอะไร
+4. ลบไฟล์ state แล้วกู้กลับ จับเวลา
+5. ให้เพื่อนสุ่มโจทย์ซ่อม 3 ข้อ ทำให้ได้ภายใน 30 นาที
+6. ตอบ[คำถามสัมภาษณ์รอบ 4](../interview/round-4.md) ได้ครบ
 
-- [Terraform tutorials สำหรับ Associate 004](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-study-004): เรียงตามหัวข้อสอบ
-- [Terraform style guide](https://developer.hashicorp.com/terraform/language/style)
-- [Ansible: Getting started](https://docs.ansible.com/projects/ansible/latest/getting_started/index.html)
+ผ่านแล้วใส่ใน README ของ portfolio พร้อมลิงก์ไปที่ CI ที่สร้างและลบระบบได้ครบ และบอกตรง ๆ ว่ารันบนตัวจำลองหรือบน AWS จริง
 
 [← ก่อนหน้า](06-cloud.md) · [ถัดไป: Kubernetes →](08-kubernetes.md)
