@@ -25,6 +25,10 @@
 | ตัวอย่าง Go และ Node (บท 4.6) | build และรันแบบจำกัดสิทธิ์ผ่านบน GitHub จริง เวลาและขนาดของ Go วัดในเครื่องทดสอบ |
 | Docker 4.5–4.8 | พฤติกรรมหลักรันจริง ได้แก่ capability, PID 1, network, สิทธิ์ไฟล์, สำรอง volume, หมุน log, restart และการรวมไฟล์ Compose ส่วนเว็บ static, `compose watch` และ PostgreSQL ยังไม่ได้รัน |
 | Git 5 โจทย์ (บท 3) | สร้าง repo แล้วแก้ครบทุกข้อ |
+| `labs/aws`: `up.sh`, `down.sh`, `fault.sh` (บท 6) | รันครบกับ AWS จำลอง (moto): สร้าง พัง 8 แบบ ซ่อมกลับเหมือนเดิม และลบไม่เหลือ **ไม่ได้พิสูจน์ network, สิทธิ์, Session Manager หรือค่าใช้จ่ายจริง** |
+| `user-data.sh` (บท 6.4) | รันผ่านใน container ของ Amazon Linux 2023 บน GitHub: ติดตั้ง Docker, build และแอปตอบ ยังไม่ได้รันผ่าน cloud-init บน EC2 จริง |
+| IAM quiz 15 ข้อ (บท 6.2) | เฉลย 13 ข้อตรงกับตัวประเมินของ moto อีก 2 ข้อที่มีเงื่อนไข Region ตรวจจากเอกสาร ยังไม่ได้ถาม AWS จริง รัน `quiz.sh --check` เพื่อเทียบได้ |
+| OIDC กับ GitHub, `aws login`, ขยาย disk, อาการในตาราง 8 สาเหตุ (บท 6) | มาจากเอกสารและหลักการ network ยังไม่ได้รันใน AWS จริง ยกเว้นข้อ 6 ที่ลองใน container |
 | Terraform backend (บท 7) | ผ่าน `fmt` และ `validate` ด้วย Terraform 1.17.3 แต่ไม่ได้ต่อ S3 จริง |
 | Kubernetes manifest (บท 8) | API server v1.34 รับแบบ server-side dry run แต่ยังไม่ได้รัน Pod จริง |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
@@ -60,6 +64,10 @@
 ## Cloud และ IaC
 
 - [AWS Well-Architected: IAM](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec-iam.html) · [Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/)
+- AWS พื้นฐาน: [Regions](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) · [CLI setup](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-quickstart.html) · [Root user](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html) · [Budgets FAQ](https://aws.amazon.com/aws-cost-management/aws-budgets/faqs/)
+- IAM: [Policy evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html) · [Policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html) · [GitHub OIDC ใน AWS](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)
+- VPC: [IP addressing](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html) · [Network ACL](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html) · [S3 gateway endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html) · [Regional NAT gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html)
+- EC2: [Lifecycle](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) · [Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-prerequisites.html) · [แก้ปัญหาการเชื่อมต่อ](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html)
 - [Terraform: State](https://developer.hashicorp.com/terraform/language/state) · [ข้อมูลลับ](https://developer.hashicorp.com/terraform/language/manage-sensitive-data) · [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
 - [OpenTofu: State encryption](https://opentofu.org/docs/language/state/encryption/)
 - [Ansible: Playbooks](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html)

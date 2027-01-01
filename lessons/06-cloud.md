@@ -1,75 +1,78 @@
 # บทที่ 6: Cloud (AWS)
 
-**เป้าหมาย:** ออกแบบ network และสิทธิ์บน cloud ได้อย่างปลอดภัย และคุมค่าใช้จ่ายได้
+**เป้าหมาย:** ออกแบบ network และสิทธิ์บน AWS เอง รันแอปบน EC2 อย่างปลอดภัย และแก้ได้เมื่อเข้าไม่ได้ โดยไม่โดนบิลที่ไม่ได้ตั้งใจ
 
-แผนนี้ใช้ AWS เพราะ [roadmap.sh](https://roadmap.sh/devops/how-to-become-devops-engineer) แนะนำให้ผู้เริ่มต้นใช้ โดยให้เหตุผลว่ามีผู้ใช้มากที่สุด ถ้าที่ทำงานใช้ Azure หรือ Google Cloud ให้เรียนตัวนั้นแทน แนวคิดเหมือนกัน
+แผนนี้ใช้ AWS เพราะ [roadmap.sh](https://roadmap.sh/devops/how-to-become-devops-engineer) แนะนำให้ผู้เริ่มต้นใช้ โดยให้เหตุผลว่ามีผู้ใช้มากที่สุด ถ้าที่ทำงานใช้ Azure หรือ Google Cloud แนวคิดเหมือนกัน ต่างที่ชื่อ
 
-## 6.1 ทำก่อนอย่างอื่น: กันเงินรั่ว
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#aws)
 
-บัญชีใหม่ได้เครดิตสูงสุด $200 (ได้ทันที $100 และทำกิจกรรมเพิ่มได้อีกสูงสุด $100) Free plan จบเมื่อครบ 6 เดือนหรือเครดิตหมด แล้วแต่อะไรถึงก่อน ([AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/)) บทความเก่าที่พูดถึง "ฟรี 12 เดือน" ใช้กับบัญชีที่เปิดก่อน 15 กรกฎาคม 2025
+## ภาพรวมสิ่งที่จะสร้าง
 
-- [ ] เปิด MFA ให้ root user และไม่สร้าง access key ให้ root
-- [ ] ตั้ง AWS Budgets ให้แจ้งเตือนทางอีเมล **Budgets แจ้งเตือน แต่ไม่ได้หยุดการใช้งานให้เอง**
-- [ ] ลบทรัพยากรทุกครั้งที่เลิกเรียน ตัวที่คนมักลืม: NAT Gateway, load balancer, EKS cluster, disk และ public IP ที่ไม่ได้ใช้
-
-## 6.2 Shared responsibility
-
-AWS ดูแลโครงสร้างที่อยู่ใต้บริการ ส่วนเราดูแลการตั้งค่า ข้อมูล และสิทธิ์ เช่น ถ้าตั้ง S3 bucket เป็นสาธารณะแล้วข้อมูลหลุด เป็นความรับผิดชอบของเรา
-
-## 6.3 IAM: หัวใจของความปลอดภัย
-
-- **คน** เข้าผ่าน IAM Identity Center หรือ federation พร้อม MFA
-- **โปรแกรม** ใช้ IAM role ซึ่งให้ credential ชั่วคราว หมดอายุเอง ถ้าหลุดก็เสียหายน้อยกว่า
-- access key ระยะยาวเป็นข้อยกเว้นที่ต้องมีเหตุผลบันทึกไว้ ([Well-Architected: IAM](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec-iam.html))
-- ให้สิทธิ์น้อยที่สุด เลี่ยง `"Action": "*"` คู่กับ `"Resource": "*"`
-
-## 6.4 VPC
-
-```text
-VPC 10.0.0.0/16
-├── public subnet  10.0.1.0/24  (AZ a)   route → Internet Gateway   : load balancer
-├── public subnet  10.0.2.0/24  (AZ b)
-├── private subnet 10.0.11.0/24 (AZ a)   ไม่มีทางเข้าตรงจากภายนอก     : แอป, database
-└── private subnet 10.0.12.0/24 (AZ b)
+```mermaid
+flowchart LR
+  U[เรา] -- port 80 เฉพาะ IP เรา --> SG
+  U -- IAM + MFA --> SSM[Session Manager]
+  subgraph VPC
+    SG[Security group] --> EC2[EC2: demo ใน Docker]
+  end
+  EC2 -- โทรออก 443 --> SSM
+  EC2 -. สวม .-> R[IAM role]
 ```
 
-- subnet เป็น public เพราะ **route table** มีเส้นทางไป Internet Gateway ไม่ใช่เพราะชื่อ
-- **Security group** ผูกกับทรัพยากร จำสถานะการเชื่อมต่อได้ และอ้างถึง security group อื่นเป็นต้นทางได้ เช่น database รับเฉพาะจากกลุ่มของแอป
-- กระจายอย่างน้อย 2 Availability Zone เพื่อทนต่อการล่มของ zone เดียว
+## บทย่อย
 
-## 6.5 บริการที่ควรรู้
-
-| ต้องการ | บริการ | เลือกเมื่อ |
+| ตอน | เรียนแล้วทำอะไรได้ | ชั่วโมง |
 |---|---|---|
-| รันเครื่อง | EC2 | ต้องคุม OS เอง |
-| รัน container | ECS บน Fargate | ไม่อยากดูแล server หรือ cluster |
-| รัน container | EKS | ต้องใช้ความสามารถของ Kubernetes จริง |
-| รัน function | Lambda | งานสั้น เกิดเป็นครั้งคราว |
-| เก็บไฟล์ | S3 | ไฟล์, backup, Terraform state |
-| Database | RDS | ให้ AWS ดูแล backup และ patch |
+| [6.1 พื้นฐาน บัญชี และค่าใช้จ่าย](aws/1-fundamentals.md) | เปิดบัญชีปลอดภัย ใช้ CLI โดยไม่มี key ถาวร | 3 |
+| [6.2 IAM](aws/2-iam.md) | อ่าน policy ออก แก้ `AccessDenied` ให้ CI เข้า AWS ด้วย OIDC | 5 |
+| [6.3 VPC](aws/3-vpc.md) | แบ่ง subnet และอธิบายทางเดินของ packet | 4 |
+| [6.4 EC2](aws/4-ec2.md) | เปิดเครื่องที่ตั้งค่าตัวเอง เข้าโดยไม่เปิด SSH | 3 |
+| [6.5 Linux และ "เข้าไม่ได้" 8 สาเหตุ](aws/5-linux-troubleshoot.md) | ไล่ปัญหาเป็นชั้นและพิสูจน์ทุกขั้น | 5 |
 
-ใช้ [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) ทั้ง 6 ด้านเป็น checklist ตอนออกแบบ: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability
+## กันเงินรั่ว อ่านก่อนสร้างอะไร
 
-## Lab
+- ใช้ **Free plan** ตอนเรียน และตั้ง Budgets ให้เตือน **มันเตือน แต่ไม่ได้ปิดให้**
+- บทความที่พูดถึง "ฟรี 12 เดือน" ใช้กับบัญชีที่เปิดก่อน 15 กรกฎาคม 2025
+- จบทุกครั้งด้วย `./down.sh` และ `./leftovers.sh`
+- ตัวที่คนมักลืม: NAT Gateway, load balancer, EKS, disk, snapshot และ Elastic IP
 
-1. ทำ checklist ในหัวข้อ 6.1 ให้ครบก่อน
-2. สร้าง VPC ตามแผนผังด้วยหน้า console **ทำมือหนึ่งครั้งให้เข้าใจ** บทหน้าจะเขียนเป็นโค้ด
-3. รัน image ของ `demo` บน EC2 หนึ่งเครื่อง เข้าเครื่องผ่าน Session Manager โดยไม่เปิด port 22
-4. ให้ CI จากบท 5 เข้าถึง AWS ด้วย OIDC โดย role รับเฉพาะ repo และ branch ของเรา
-5. **ทำให้พัง:** ลบ route ไป Internet Gateway แล้วลบ rule ใน security group ทีละอย่าง เทียบอาการกับตารางในบท 2
-6. ลบทุกอย่าง แล้วเปิดหน้า Billing ตรวจในวันถัดไป
+## ไฟล์ของ lab
 
-## เช็กความเข้าใจ
+อยู่ใน [`labs/aws`](../labs/aws)
 
-1. อะไรทำให้ subnet หนึ่งเป็น public
-2. ทำไม IAM role ดีกว่า access key สำหรับโปรแกรม
-3. database ควรตั้ง security group อย่างไร
+| ไฟล์ | ทำอะไร |
+|---|---|
+| `up.sh` / `down.sh` | สร้างและลบ VPC กับ EC2 ทั้งชุด ลบเฉพาะของที่มี tag ของ lab |
+| `leftovers.sh` | แสดงของที่คิดเงินทั้ง Region ไม่ลบอะไร |
+| `fault.sh` | ทำให้พัง 8 แบบ และซ่อมคืน |
+| `iam/quiz.sh` | ทายผล IAM policy 15 ข้อ |
 
-<details><summary>เฉลย</summary>
+ต้องรันบน Linux, macOS ที่มี bash 4 ขึ้นไป หรือ WSL **ใช้กับบัญชีสำหรับเรียนเท่านั้น ห้ามใช้บัญชีของบริษัท**
 
-1. route table ของ subnet มีเส้นทางไป Internet Gateway
-2. credential เป็นแบบชั่วคราว หมดอายุและหมุนเวียนเอง ไม่ต้องเก็บ secret ในเครื่อง
-3. รับเฉพาะ port ของ database และเฉพาะจาก security group ของแอป
-</details>
+**สถานะการทดสอบ:** script ทั้งหมดผ่านกับ AWS จำลอง และ user data รันผ่านใน container ของ Amazon Linux 2023 แต่ **ยังไม่ได้รันในบัญชี AWS จริง** ถ้าเจอปัญหา ให้ส่ง error มาได้ รายละเอียดใน [RESOURCES.md](../RESOURCES.md)
 
-[← ก่อนหน้า](05-cicd.md) · [ถัดไป: Infrastructure as Code →](07-iac.md)
+## บริการที่จะเจอต่อไป
+
+| ต้องการ | บริการ | เลือกเมื่อ | รอบ |
+|---|---|---|---|
+| เก็บไฟล์ | S3 | ไฟล์, backup, Terraform state | 3 |
+| Database | RDS | ให้ AWS ดูแล backup และ patch | 3 |
+| กระจายโหลด | ALB + Auto Scaling | มีมากกว่าหนึ่งเครื่อง | 3 |
+| รัน container | ECS บน Fargate | ไม่อยากดูแล server หรือ cluster | 6 |
+| รัน container | EKS | ต้องใช้ความสามารถของ Kubernetes จริง | 6 |
+| รัน function | Lambda | งานสั้น เกิดเป็นครั้งคราว | 8 |
+
+ตอนออกแบบ ใช้ [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) ทั้ง 6 ด้านเป็น checklist: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability
+
+## สอบจบบท
+
+- [ ] root มี MFA และไม่มี access key ทั้งบัญชีไม่มี key ที่ไม่รู้ว่าใช้ทำอะไร
+- [ ] ได้ IAM quiz อย่างน้อย 13 จาก 15 และอธิบายข้อที่ผิดได้
+- [ ] วาด VPC สอง AZ จากความจำ พร้อม route table และ security group
+- [ ] แอปรันบน EC2 โดยไม่มี port 22 เปิด
+- [ ] workflow บน GitHub เข้า AWS ได้โดยไม่มี key และ branch อื่นเข้าไม่ได้
+- [ ] แก้ครบ 8 สาเหตุ ข้อละไม่เกิน 5 นาที พร้อมบันทึกหลักฐาน
+- [ ] `leftovers.sh` ว่าง และหน้า Billing ไม่มีรายการที่อธิบายไม่ได้
+- [ ] ตอบ[คำถามสัมภาษณ์รอบ 2](../interview/round-2.md) ได้ระดับ 2 ขึ้นไปทุกข้อ
+
+[← ก่อนหน้า: CI/CD](05-cicd.md) · [เริ่มตอน 6.1 →](aws/1-fundamentals.md)

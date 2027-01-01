@@ -13,8 +13,7 @@
 | Docker | ✅ [บท 4](lessons/04-containers.md) ขยายเป็น 8 ตอน | – |
 | Git | ✅ [บท 3](lessons/03-git-python.md) | – |
 | Jenkins | ✅ [5.6–5.8](lessons/cicd/6-jenkins-start.md) | – |
-| AWS fundamentals, IAM, VPC | 🟡 [บท 6](lessons/06-cloud.md) | 2 |
-| EC2 | ❌ | 2 |
+| AWS fundamentals, IAM, VPC, EC2 | ✅ [บท 6](lessons/06-cloud.md) 5 ตอน | – |
 | S3, EBS, EFS | ❌ | 3 |
 | Load balancing, Auto Scaling | ❌ | 3 |
 | Route 53 | ❌ | 3 |
@@ -23,7 +22,7 @@
 | AWS security และ monitoring | 🟡 [บท 10](lessons/10-observability-sre.md), [11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่ใช่บริการของ AWS | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -90,7 +89,9 @@ flowchart LR
 
 **ลงลึก:** สร้าง pipeline ของ `demo` ทั้งบน Jenkins และ GitHub Actions แล้วเทียบเวลา ความยาก และภาระดูแล
 
-## รอบ 2: AWS แกนหลัก
+## รอบ 2: AWS แกนหลัก ✅ เสร็จแล้ว
+
+เริ่มอ่านที่ [บท 6](lessons/06-cloud.md) lab อยู่ใน [`labs/aws`](labs/aws)
 
 1. **Fundamentals:** Region, Availability Zone, shared responsibility, CLI, ตั้งงบและแจ้งเตือน
 2. **IAM:** user, group, role, policy, ลำดับการตัดสินสิทธิ์, อ่าน policy ทีละบรรทัด, แก้ `AccessDenied`
@@ -220,4 +221,4 @@ flowchart LR
 | [NAT Gateway](https://aws.amazon.com/vpc/pricing/) (ยังไม่รวมค่าข้อมูล) | $0.045 | ประมาณ $33 |
 | [Public IPv4](https://aws.amazon.com/vpc/pricing/) ต่อหนึ่ง IP | $0.005 | ประมาณ $4 |
 
-บัญชีใหม่ได้เครดิตสูงสุด $200 และ Free plan อยู่ได้ไม่เกิน 6 เดือน **จึงควรเปิดบัญชี AWS ตอนเริ่มรอบ 2 ไม่ใช่วันนี้** และตรวจก่อนว่า Free plan ใช้บริการที่ต้องการได้ เพราะเปิดให้ใช้เพียงบางบริการ
+บัญชีใหม่ได้เครดิตสูงสุด $200 และ Free plan อยู่ได้ไม่เกิน 6 เดือน **จึงควรเปิดบัญชีเมื่อพร้อมเริ่มบท 6 จริง ๆ** และตรวจก่อนว่า Free plan ใช้บริการที่ต้องการได้ เพราะเปิดให้ใช้เพียงบางบริการ
