@@ -8,15 +8,19 @@ why() { api "$base/queue/api/json" | python3 -c '
 import json, sys
 for i in json.load(sys.stdin)["items"]: print("  ", i["task"].get("name") or "ขั้นใน pipeline", "->", i.get("why"))'; }
 
-# สร้าง job จาก pipeline ที่ส่งมาตรง ๆ
+# สร้าง job จาก pipeline ที่ส่งมาตรง ๆ  (stdin ใช้ส่งรหัสผ่านไปแล้ว จึงส่ง XML ผ่านไฟล์)
 make_job() {
-  python3 - "$2" <<'PY' | post --header "Content-Type: application/xml; charset=utf-8" --data-binary @- "$base/createItem?name=$1"
+  local xml
+  xml="$(mktemp)"
+  python3 - "$2" > "$xml" <<'PY'
 import sys
 from xml.sax.saxutils import escape
 print(f'''<?xml version="1.1" encoding="UTF-8"?>
 <flow-definition><definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition">
 <script>{escape(sys.argv[1])}</script><sandbox>true</sandbox></definition></flow-definition>''')
 PY
+  post --header "Content-Type: application/xml; charset=utf-8" --data-binary "@$xml" "$base/createItem?name=$1"
+  rm -f "$xml"
 }
 
 builds() { api "$base/job/demo/api/json?tree=builds%5Bnumber,result%5D" \
