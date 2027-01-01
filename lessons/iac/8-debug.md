@@ -58,7 +58,8 @@ Error: creating IAM Role (drill-app): operation error IAM: CreateRole,
 
 ```bash
 TF_LOG=DEBUG TF_LOG_PATH=debug.log terraform plan
-grep -n "http.request.method\|StatusCode" debug.log | tail
+grep "HTTP Response Received" debug.log \
+  | grep -oE 'rpc.method="?[A-Za-z0-9]+[/ ][A-Za-z]+|http.response.status_code=[0-9]+' | tail
 ```
 
 **log มี header และข้อมูลที่เป็นความลับ** อย่าแปะทั้งไฟล์ลงใน issue หรือ chat
@@ -165,13 +166,15 @@ cd labs/terraform && ./emulator.sh start && source env.sh && cd drills
 
 1. ทำโจทย์ครบ 10 ข้อ
 2. ทำซ้ำข้อที่เกินเวลาในอีกหนึ่งสัปดาห์
-3. เปิด `TF_LOG=DEBUG` กับ `examples/first` แล้วนับว่า plan เรียก API กี่ครั้ง
+3. เปิด `TF_LOG=DEBUG` กับ `examples/first` หลัง apply แล้ว แล้วนับว่า plan ของ bucket ใบเดียวเรียก API กี่ครั้ง ใบ้: นับบรรทัด `HTTP Request Sent`
 4. **ทำให้พัง:** สร้างโจทย์ข้อ 11 จากปัญหาที่เคยเจอเอง ใส่ `broken.tf` กับ `fixed.tf` แล้วรัน `drill.sh`
 5. **โจทย์ซ่อม:** CI ขึ้น `Error acquiring the state lock` ทุกเช้าวันจันทร์ ไล่อย่างไร
 
-<details><summary>แนวตอบข้อ 5</summary>
+<details><summary>แนวตอบข้อ 3 และ 5</summary>
 
-ดู `Who` และ `Created` ว่าเป็นงานเดิมทุกครั้งไหม ถ้าเป็นงานสุดสัปดาห์ที่ถูกตัดเพราะหมดเวลา ให้ดู `timeout-minutes` และ `cancel-in-progress` ต้นเหตุคืองานที่ถูกฆ่า ไม่ใช่ lock การตั้ง `force-unlock` อัตโนมัติคือการซ่อนปัญหา
+ข้อ 3: ของเราได้ 16 ครั้ง นี่คือเหตุผลที่ plan ของ state ใหญ่ช้า และเป็นอีกเหตุผลที่แบ่ง state ให้เล็ก
+
+ข้อ 5: ดู `Who` และ `Created` ว่าเป็นงานเดิมทุกครั้งไหม ถ้าเป็นงานสุดสัปดาห์ที่ถูกตัดเพราะหมดเวลา ให้ดู `timeout-minutes` และ `cancel-in-progress` ต้นเหตุคืองานที่ถูกฆ่า ไม่ใช่ lock การตั้ง `force-unlock` อัตโนมัติคือการซ่อนปัญหา
 </details>
 
 ## เช็กความเข้าใจ
