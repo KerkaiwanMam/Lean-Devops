@@ -18,7 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - run: labs/docker/drills/check.sh
-      - name: Check limits shown in lesson 4.5 (cgroup v2)
+      - name: Check limits shown in lesson 4.8 (cgroup v2)
         run: |
           docker info --format 'cgroup v{{.CgroupVersion}}'
           docker run --rm --memory 64m --cpus 0.5 alpine:3 \

@@ -15,7 +15,6 @@
 | Shell script (บท 1) | รันจริง และผ่าน ShellCheck |
 | แอป `labs/demo` | unit test 9 ข้อผ่าน, เปิดพร้อม Redis, smoke test ผ่าน, ข้อมูลอยู่ครบหลังลบ container |
 | `deploy.sh` (บท 5.4) | ทดสอบกับ registry ในเครื่อง: ขึ้นเวอร์ชันใหม่, ย้อนกลับเมื่อพัง และ tag ที่ไม่มีอยู่ |
-| อาการและ exit code (บท 4.4) | รันจริงเฉพาะ 126, 127, 137 และการดึงความลับจาก layer |
 | `demo-ci.yml` (บท 5.2) | รันผ่านบน GitHub จริง |
 | `release.yml` (บท 5.3, 5.4) | ผ่าน actionlint แต่ยังไม่ได้ push image หรือ deploy ผ่าน SSH จริง |
 | ตัวอย่างสั้นของ GitLab CI และ Jenkins ใน 5.5 | ยังไม่ได้รัน |
@@ -23,7 +22,7 @@
 | ตัวอย่างใน 5.7 เรื่อง `when`, `input`, credentials, trigger, shared library และคำสั่งสำรองใน 5.8 | ยังไม่ได้รัน |
 | โจทย์ container พัง 6 ข้อ | รันจริงทั้งแบบพังและแบบเฉลย มี CI ตรวจ |
 | ตัวอย่าง Go และ Node (บท 4.6) | build และรันแบบจำกัดสิทธิ์ผ่านบน GitHub จริง เวลาและขนาดของ Go วัดในเครื่องทดสอบ |
-| Docker 4.5–4.8 | พฤติกรรมหลักรันจริง ได้แก่ capability, PID 1, network, สิทธิ์ไฟล์, สำรอง volume, หมุน log, restart และการรวมไฟล์ Compose ส่วนเว็บ static, `compose watch` และ PostgreSQL ยังไม่ได้รัน |
+| คู่มือ Docker (บท 4.1–4.10) | ผลลัพธ์ เวลา และขนาดที่แสดงมาจากการรันจริงด้วย Docker 29.10.2 และ Compose 5.8.1 บน Linux เมื่อ 1 มกราคม 2027 (บางบรรทัดตัดให้สั้น) **ยังไม่ได้รัน:** เว็บ static, cache บน registry, Docker Desktop, SELinux, ufw, rootless, `live-restore`, การ reboot จริง และการเปลี่ยนช่วง IP ใน `daemon.json` |
 | Git 5 โจทย์ (บท 3) | สร้าง repo แล้วแก้ครบทุกข้อ |
 | `labs/aws`: `up.sh`, `down.sh`, `fault.sh` (บท 6) | รันครบกับ AWS จำลอง (moto): สร้าง พัง 8 แบบ ซ่อมกลับเหมือนเดิม และลบไม่เหลือ **ไม่ได้พิสูจน์ network, สิทธิ์, Session Manager หรือค่าใช้จ่ายจริง** |
 | `user-data.sh` (บท 6.4) | รันผ่านใน container ของ Amazon Linux 2023 บน GitHub: ติดตั้ง Docker, build และแอปตอบ ยังไม่ได้รันผ่าน cloud-init บน EC2 จริง |
@@ -56,6 +55,7 @@
 ## Container, CI/CD และ GitOps
 
 - Git: [Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects) · [Reset Demystified](https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified) · [Rebasing](https://git-scm.com/book/en/v2/Git-Branching-Rebasing) · [GitHub: Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) · [DORA: Trunk-based development](https://dora.dev/capabilities/trunk-based-development/)
+- Docker: [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) · [Security](https://docs.docker.com/engine/security/) · [Volumes](https://docs.docker.com/engine/storage/volumes/) · [Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/) · [Restart policies](https://docs.docker.com/engine/containers/start-containers-automatically/) · [Compose ตัวแปร](https://docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/)
 - Docker เชิงลึก: [Storage drivers](https://docs.docker.com/engine/storage/drivers/select-storage-driver/) · [Bridge network](https://docs.docker.com/engine/network/drivers/bridge/) · [Cache](https://docs.docker.com/build/cache/optimize/) · [Multi-platform](https://docs.docker.com/build/building/multi-platform/) · [Logging](https://docs.docker.com/engine/logging/configure/) · [Merge Compose files](https://docs.docker.com/reference/compose-file/merge/)
 - Jenkins: [ติดตั้งด้วย Docker](https://www.jenkins.io/doc/book/installing/docker/) · [Controller isolation](https://www.jenkins.io/doc/book/security/controller-isolation/) · [Using a Jenkinsfile](https://www.jenkins.io/doc/book/pipeline/jenkinsfile/) · [Shared libraries](https://www.jenkins.io/doc/book/pipeline/shared-libraries/) · [Configuration as Code](https://www.jenkins.io/doc/book/managing/casc/) · [Backup](https://www.jenkins.io/doc/book/system-administration/backing-up/)
 - Docker: [Port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Volume และ bind mount](https://docs.docker.com/learn/content/keep-data-with-volumes-and-bind-mounts/) · [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/) · [Build secrets](https://docs.docker.com/build/building/secrets/)
