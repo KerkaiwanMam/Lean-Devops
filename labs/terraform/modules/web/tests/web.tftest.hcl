@@ -2,6 +2,19 @@ mock_provider "aws" {
   mock_data "aws_iam_policy_document" {
     defaults = { json = "{}" }
   }
+
+  # OpenTofu สุ่มค่าปลอมตั้งแต่ plan ค่าที่ provider ตรวจรูปแบบจึงต้องกำหนดเอง
+  mock_resource "aws_lb" {
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:loadbalancer/app/test/1" }
+  }
+
+  mock_resource "aws_lb_target_group" {
+    defaults = { arn = "arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/test/1" }
+  }
+
+  mock_resource "aws_launch_template" {
+    defaults = { id = "lt-12345678" }
+  }
 }
 
 variables {
