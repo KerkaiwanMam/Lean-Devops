@@ -1,0 +1,76 @@
+# ข้อมูลประกอบของแต่ละบทเรียน (ชื่อและเป้าหมายอ่านจากไฟล์ใน lessons/ เอง)
+# requires: บทเรียนที่ต้องจบก่อน ใส่เฉพาะตัวที่ใกล้ที่สุด ตัวก่อนหน้านั้นนับต่อกันเอง
+# hours:    เวลารวมแบบฝึก คัดจากบรรทัด "เวลา" ในบทเรียน ไม่มีบรรทัดนั้นให้เว้นไว้ก่อน
+
+intro-devops: { requires: [] }
+00-foundations: { requires: [intro-devops] }
+01-linux: { requires: [00-foundations] }
+02-networking: { requires: [01-linux] }
+
+git/1-internals: { requires: [01-linux] }
+git/2-branch-merge: { requires: [git/1-internals] }
+git/3-recover: { requires: [git/2-branch-merge] }
+03-git-python: { requires: [git/2-branch-merge, 02-networking] }
+
+docker/1-run: { requires: [01-linux], hours: 2.5 }
+docker/2-build: { requires: [docker/1-run], hours: 3 }
+docker/3-data: { requires: [docker/1-run], hours: 2 }
+docker/4-network: { requires: [docker/1-run, 02-networking], hours: 2 }
+docker/5-compose: { requires: [docker/3-data, docker/4-network], hours: 2.5 }
+docker/6-advanced-build: { requires: [docker/2-build], hours: 2.5 }
+docker/7-registry-security: { requires: [docker/2-build], hours: 2 }
+docker/8-internals: { requires: [docker/1-run], hours: 2.5 }
+docker/9-debug: { requires: [docker/2-build, docker/5-compose], hours: 3 }
+docker/10-production: { requires: [docker/5-compose, docker/7-registry-security], hours: 2.5 }
+
+cicd/1-concepts: { requires: [03-git-python, docker/2-build, docker/5-compose], hours: 3 }
+cicd/2-first-workflow: { requires: [cicd/1-concepts], hours: 3 }
+cicd/3-actions: { requires: [cicd/2-first-workflow], hours: 4.5 }
+cicd/4-testing: { requires: [cicd/3-actions], hours: 3.5 }
+cicd/5-build-publish: { requires: [cicd/3-actions, docker/6-advanced-build, docker/7-registry-security], hours: 3 }
+cicd/6-deploy: { requires: [cicd/5-build-publish], hours: 4.5 }
+cicd/7-security: { requires: [cicd/6-deploy], hours: 3.5 }
+cicd/8-debug: { requires: [cicd/4-testing, cicd/7-security], hours: 3 }
+cicd/9-gitlab: { requires: [cicd/4-testing, cicd/5-build-publish], hours: 3 }
+cicd/10-jenkins-start: { requires: [cicd/3-actions], hours: 3 }
+cicd/11-jenkinsfile: { requires: [cicd/10-jenkins-start], hours: 4 }
+cicd/12-jenkins-operate: { requires: [cicd/11-jenkinsfile], hours: 3.5 }
+
+aws/1-fundamentals: { requires: [01-linux] }
+aws/2-iam: { requires: [aws/1-fundamentals] }
+aws/3-vpc: { requires: [aws/1-fundamentals, 02-networking] }
+aws/4-ec2: { requires: [aws/2-iam, aws/3-vpc, docker/2-build] }
+aws/5-linux-troubleshoot: { requires: [aws/4-ec2] }
+aws/6-s3: { requires: [aws/2-iam] }
+aws/7-ebs-efs: { requires: [aws/4-ec2, aws/6-s3] }
+aws/8-database: { requires: [aws/3-vpc] }
+aws/9-load-balancing: { requires: [aws/4-ec2] }
+aws/10-auto-scaling: { requires: [aws/9-load-balancing] }
+aws/11-dns-cdn: { requires: [aws/6-s3, aws/9-load-balancing] }
+
+iac/1-start: { requires: [aws/1-fundamentals, docker/1-run], hours: 2.5 }
+iac/2-language: { requires: [iac/1-start, aws/3-vpc], hours: 3 }
+iac/3-state: { requires: [iac/2-language, aws/6-s3], hours: 3 }
+iac/4-change: { requires: [iac/3-state], hours: 4 }
+iac/5-modules: { requires: [iac/4-change], hours: 2.5 }
+iac/6-aws-system: { requires: [iac/5-modules, aws/10-auto-scaling], hours: 3.5 }
+iac/7-test-ci: { requires: [iac/6-aws-system, cicd/7-security], hours: 3.5 }
+iac/8-debug: { requires: [iac/7-test-ci], hours: 4 }
+iac/9-cloudformation: { requires: [iac/6-aws-system], hours: 2.5 }
+iac/10-ansible: { requires: [01-linux], hours: 3.5 }
+
+k8s/1-start: { requires: [docker/2-build, docker/5-compose], hours: 3.5 }
+k8s/2-workloads: { requires: [k8s/1-start], hours: 3 }
+k8s/3-network: { requires: [k8s/2-workloads, 02-networking], hours: 3.5 }
+k8s/4-release: { requires: [k8s/3-network], hours: 3.5 }
+k8s/5-config: { requires: [k8s/2-workloads], hours: 2.5 }
+k8s/6-storage-jobs: { requires: [k8s/2-workloads, docker/3-data], hours: 3.5 }
+k8s/7-scheduling: { requires: [k8s/4-release], hours: 3.5 }
+k8s/8-security: { requires: [k8s/3-network, k8s/5-config, docker/7-registry-security], hours: 3.5 }
+k8s/9-packaging: { requires: [k8s/4-release, k8s/5-config], hours: 3 }
+k8s/10-debug: { requires: [k8s/6-storage-jobs, k8s/7-scheduling, k8s/8-security], hours: 4 }
+k8s/11-operate: { requires: [k8s/7-scheduling], hours: 3.5 }
+
+09-gitops: { requires: [k8s/9-packaging, cicd/6-deploy] }
+10-observability-sre: { requires: [k8s/4-release] }
+11-devsecops: { requires: [cicd/7-security, k8s/8-security] }

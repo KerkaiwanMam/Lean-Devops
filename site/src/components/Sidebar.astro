@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string; href?: string; current: string;
+  items: { id: string; code?: string; title: string; url: string; track?: boolean }[];
+}
+const { title, href, current, items } = Astro.props;
+---
+<aside class="side">
+  <details class="side-box" open>
+    <summary>{title}</summary>
+    {href && <a class="side-home" href={href}>ภาพรวมบท</a>}
+    <ol>
+      {items.map((i) => (
+        <li>
+          <a href={i.url} aria-current={i.id === current ? 'page' : undefined} data-track={i.track ? i.id : undefined} class:list={{ tick: i.track }}>
+            {i.code && <span class="num">{i.code}</span>}<span>{i.title}{i.track && <span class="sr" data-done-label={i.id}></span>}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </details>
+</aside>
+<script>
+  // จอแคบเริ่มแบบพับ จะได้เห็นเนื้อหาก่อน
+  if (matchMedia('(max-width: 899px)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('.side-box').forEach((d) => (d.open = false));
+  }
+</script>

@@ -1,0 +1,26 @@
+---
+interface Props { headings: { depth: number; slug: string; text: string }[] }
+const items = Astro.props.headings.filter((h) => h.depth === 2);
+---
+<nav class="toc" aria-label="ในหน้านี้">
+  {items.length > 1 && (
+    <>
+      <p>ในหน้านี้</p>
+      <ul>{items.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+    </>
+  )}
+</nav>
+<script>
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const heads = [...links.keys()].map((id) => document.getElementById(id)!).filter(Boolean);
+  let queued = false;
+  const spy = () => {
+    queued = false;
+    const at = heads.filter((el) => el.getBoundingClientRect().top < 140).at(-1);
+    links.forEach((a, id) => a.toggleAttribute('data-here', id === at?.id));
+  };
+  if (heads.length) {
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+    spy();
+  }
+</script>

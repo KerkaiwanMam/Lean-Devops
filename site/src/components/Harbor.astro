@@ -1,0 +1,62 @@
+---
+// ภาพท่าเรือ: ตู้บนเรือหนึ่งใบคือหนึ่งบท เรียงจากพื้นฐานที่ชั้นล่างขึ้นไป และสว่างเมื่อเรียนจบ
+interface Props { chapters: { no: number; modules: { id: string }[] }[] }
+const { chapters } = Astro.props;
+// ตำแหน่งดาวคงที่ทุกครั้งที่ build
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 70 }, () => ({ x: rnd() * 1200, y: rnd() * 330, r: 0.5 + rnd() * 1.1, o: 0.25 + rnd() * 0.6 }))
+  .filter((s) => s.x > 560 || s.y < 90); // เว้นที่ให้ข้อความ
+const glints = Array.from({ length: 26 }, (_, i) => {
+  const y = 458 + i * 5.6;
+  const w = 10 + rnd() * (16 + i * 2.2);
+  return { x: 1104 - w / 2 + (rnd() - 0.5) * (12 + i * 2), y, w };
+});
+const W = 92, H = 46, X = 622, DECK = 424;
+---
+<svg class="harbor" viewBox="0 0 1200 620" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-a" /><stop offset="1" class="sky-b" /></linearGradient>
+    <linearGradient id="h-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sea-a" /><stop offset="1" class="sea-b" /></linearGradient>
+    <linearGradient id="h-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd58a" stop-opacity=".6" /><stop offset=".25" stop-color="#ffc766" stop-opacity=".22" /><stop offset="1" stop-color="#ffc766" stop-opacity="0" /></linearGradient>
+    <radialGradient id="h-glow"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".95" /><stop offset=".3" stop-color="#f2ab45" stop-opacity=".4" /><stop offset="1" stop-color="#f2ab45" stop-opacity="0" /></radialGradient>
+    <pattern id="h-ribs" width="9" height="46" patternUnits="userSpaceOnUse"><path d="M4.5 5v36" class="rib" /></pattern>
+  </defs>
+  <rect width="1200" height="620" fill="url(#h-sky)" />
+  <g class="stars">{stars.map((s) => <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} opacity={s.o.toFixed(2)} />)}</g>
+  <path class="hills" d="M0 448V418c90-20 150-34 240-26s140 26 230 20 130-44 230-40 150 36 250 30 160-46 250-40v86z" />
+  <!-- เครนท่าเรือ -->
+  <g class="crane" transform="translate(250 -76)">
+    <path d="M486 448V296M530 448V296M478 296h60M486 372h44M486 372l44 76M530 372l-44 76M508 296v-62M386 290h250M508 234L396 290M508 234l118 56M420 290v34" />
+    <path d="M404 324h32v14h-32z" />
+  </g>
+  <rect y="446" width="1200" height="174" fill="url(#h-sea)" />
+  <!-- ประภาคาร -->
+  <g class="beam"><path d="M1104 172L330 20v230z" fill="url(#h-beam)" /></g>
+  <path class="rock" d="M1014 470c14-26 44-32 62-42 22-12 52-8 74 4 22 10 40 22 50 20v40H1004z" />
+  <path class="tower" d="M1085 196h38l15 238h-68z" />
+  <path class="band" d="M1081.600 250h44.800l3.400 54h-51.600zM1074.800 358h58.400l3.400 54h-65.200z" />
+  <path class="tower" d="M1078 186h52v10h-52zM1086 156l18-20 18 20z" />
+  <rect class="lamp" x="1090" y="156" width="28" height="30" />
+  <circle class="glow" cx="1104" cy="172" r="92" fill="url(#h-glow)" />
+  <!-- เรือ -->
+  <g class="ship">
+    <path class="tower" d="M566 356h40v68h-40zM572 334h34v22h-34z" />
+    <path class="window" d="M572 364h28v7h-28zM572 380h28v7h-28zM576 341h26v7h-26z" />
+    <path class="mast" d="M588 334v-34M580 310h16" />
+    {chapters.map((c, i) => {
+      const x = X + (i % 4) * W, y = DECK - H * (Math.floor(i / 4) + 1);
+      return (
+        <g class="box" data-track={c.modules.map((m) => m.id).join(' ')}>
+          <rect x={x + 1} y={y + 1} width={W - 2} height={H - 2} rx="2" />
+          <rect x={x + 5} y={y} width={W - 10} height={H} fill="url(#h-ribs)" />
+          <text x={x + W / 2} y={y + H / 2 + 7} text-anchor="middle">{c.no}</text>
+        </g>
+      );
+    })}
+    <path class="hull" d="M548 424h478l-34 58H572z" />
+    <path class="hull-line" d="M559 452h450" />
+  </g>
+  <g class="glints">{glints.map((g, i) => <path d={`M${g.x.toFixed(1)} ${g.y.toFixed(1)}h${g.w.toFixed(1)}`} style={`animation-delay:${(-i * 0.37).toFixed(2)}s`} />)}</g>
+  <g class="waves"><path d="M120 566h90M380 590h130M610 512h120M790 540h100M660 580h150M900 600h120M540 556h60M30 604h80" /></g>
+</svg>

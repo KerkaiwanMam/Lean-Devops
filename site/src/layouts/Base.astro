@@ -1,0 +1,83 @@
+---
+import '@fontsource/trirong/500.css';
+import '@fontsource/trirong/600.css';
+import '@fontsource/ibm-plex-sans-thai-looped/400.css';
+import '@fontsource/ibm-plex-sans-thai-looped/600.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '../styles/site.css';
+import Prefs from '../components/Prefs.astro';
+import { getCourse } from '../lib/course';
+import { BASE, docUrl, GITHUB } from '../lib/data.mjs';
+
+interface Props { title: string; description?: string; section?: string }
+const { title, description = 'บทเรียน DevOps ภาษาไทย ตั้งแต่ Linux จนถึงส่งแอปขึ้น Kubernetes', section } = Astro.props;
+const { stages, chapters } = await getCourse();
+const nav = [
+  { id: 'map', label: 'แผนที่', href: `${BASE}/#map` },
+  { id: 'interview', label: 'ซ้อมสัมภาษณ์', href: docUrl('interview-1') },
+  { id: 'glossary', label: 'ศัพท์', href: docUrl('glossary') },
+  { id: 'career', label: 'หางาน', href: docUrl('career') },
+];
+---
+<!doctype html>
+<html lang="th" data-theme="night">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Lean DevOps' ? title : `${title} | Lean DevOps`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
+    <script is:inline>
+      // ใส่ค่าที่เลือกไว้ก่อนวาดหน้า กันจอกะพริบ
+      try {
+        const d = document.documentElement;
+        const theme = localStorage.getItem('lean-devops-theme');
+        const size = localStorage.getItem('lean-devops-size');
+        if (theme === 'day') d.dataset.theme = 'day';
+        if (size === 'lg' || size === 'xl') d.dataset.size = size;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="brand" href={`${BASE}/`}>Lean DevOps</a>
+        <nav aria-label="หลัก">
+          <details class="menu" id="menu">
+            <summary class:list={{ on: section === 'lessons' }}><span class="wide">บทเรียน</span><span class="narrow">เมนู</span></summary>
+            <div class="menu-panel">
+              {stages.map((s: any) => (
+                <div>
+                  <p class="menu-title">{s.title}</p>
+                  <ul>
+                    {chapters.filter((c) => c.stage === s.id).map((c) => (
+                      <li><a href={c.url}><span class="num">{c.no}</span>{c.title}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div class="menu-more">
+                <p class="menu-title">อื่น ๆ</p>
+                <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+                <Prefs />
+              </div>
+            </div>
+          </details>
+          {nav.map((n) => <a class:list={['nav-link', { on: section === n.id }]} href={n.href}>{n.label}</a>)}
+        </nav>
+        <Prefs />
+      </div>
+    </header>
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>เนื้อหาทั้งหมดมาจากไฟล์ใน <a href={GITHUB}>repo บน GitHub</a> พบจุดผิดแจ้งหรือแก้ที่นั่นได้</p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/prefs';
+      import '../scripts/progress';
+    </script>
+  </body>
+</html>

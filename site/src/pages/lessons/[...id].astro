@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import Sidebar from '../../components/Sidebar.astro';
+import Toc from '../../components/Toc.astro';
+import Base from '../../layouts/Base.astro';
+import { getCourse } from '../../lib/course';
+import { GITHUB } from '../../lib/data.mjs';
+
+export async function getStaticPaths() {
+  const { modules } = await getCourse();
+  return (await getCollection('lessons')).filter((e) => modules.has(e.id)).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { modules, order, chapters } = await getCourse();
+const m = modules.get(entry.id)!;
+const c = m.chapter;
+const { Content, headings } = await render(entry);
+const at = order.indexOf(m);
+const prev = order[at - 1];
+// จบตอนสุดท้ายของบทที่มีภาพรวม ให้ไปสอบจบบทก่อนขึ้นบทใหม่
+const lastPart = c.overview && c.modules.at(-1) === m;
+const following = order[at + 1];
+const next = lastPart
+  ? { url: `${c.url}#สอบจบบท`, label: `สอบจบบท ${c.no}` }
+  : following && { url: following.url, label: following.label };
+const multi = c.modules.length > 1;
+---
+<Base title={m.label} description={m.goal} section="lessons">
+  <div class="wrap read">
+    <Sidebar
+      title={multi ? `บท ${c.no} ${c.title}` : 'บทในช่วงเดียวกัน'}
+      href={c.overview ? c.url : undefined}
+      current={multi ? m.id : c.id}
+      items={multi
+        ? c.modules.map((x) => ({ id: x.id, code: x.code, title: x.title, url: x.url, track: true }))
+        : chapters.filter((x) => x.stage === c.stage).map((x) => ({ id: x.id, code: String(x.no), title: x.title, url: x.url }))}
+    />
+    <article class="article" data-lesson={m.id} data-label={m.label}>
+      <header class="article-head">
+        <p class="crumb">{multi ? <a href={c.url}>บท {c.no} {c.title}</a> : `บท ${c.no}`}</p>
+        <h1>{m.title}</h1>
+        {!m.statesPrereqs && m.requires.length > 0 && (
+          <p class="prereq">ต้องรู้ก่อน: {m.requires.map((r, i) => <>{i > 0 && ', '}<a href={modules.get(r)!.url}>{modules.get(r)!.label}</a></>)}</p>
+        )}
+      </header>
+      <div class="prose"><Content /></div>
+      <footer class="article-foot">
+        <label class="mark"><input type="checkbox" data-mark={m.id} /><span>เรียนจบบทเรียนนี้แล้ว</span></label>
+        <nav class="pager" aria-label="บทเรียนก่อนหน้าและถัดไป">
+          {prev ? <a href={prev.url} rel="prev"><small>ก่อนหน้า</small>{prev.label}</a> : <span></span>}
+          {next && <a href={next.url} rel="next"><small>ถัดไป</small>{next.label}</a>}
+        </nav>
+        <p class="source"><a href={`${GITHUB}/blob/HEAD/lessons/${m.id}.md`}>ดูหรือแก้หน้านี้บน GitHub</a></p>
+      </footer>
+    </article>
+    <Toc headings={headings} />
+  </div>
+</Base>
+<script>
+  import '../../scripts/article';
+  import { read, write } from '../../scripts/progress';
+  const el = document.querySelector<HTMLElement>('[data-lesson]')!;
+  write({ ...read(), last: { id: el.dataset.lesson!, url: location.pathname, label: el.dataset.label! } });
+</script>
