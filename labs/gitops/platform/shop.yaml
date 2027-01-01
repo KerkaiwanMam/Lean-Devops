@@ -1,0 +1,34 @@
+# หนึ่ง Application ต่อหนึ่งโฟลเดอร์ใน shop/ เพิ่ม environment ใหม่ด้วยการเพิ่มโฟลเดอร์
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: shop
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  generators:
+    - git:
+        repoURL: http://gitea:3000/dev/config.git
+        revision: main
+        directories:
+          - path: shop/*
+          - { path: shop/base, exclude: true }
+  syncPolicy:
+    # ลบ ApplicationSet แล้วของจริงยังอยู่
+    preserveResourcesOnDeletion: true
+  template:
+    metadata:
+      name: "shop-{{ .path.basename }}"
+    spec:
+      project: shop
+      source:
+        repoURL: http://gitea:3000/dev/config.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .path.basename }}"
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        # ระหว่างรอลองใหม่ ถ้ามี commit ใหม่ให้ใช้ตัวใหม่ (ตอน 9.9)
+        retry: { limit: 5, refresh: true }

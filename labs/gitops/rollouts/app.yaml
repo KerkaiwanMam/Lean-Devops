@@ -1,0 +1,18 @@
+# ใช้: sed s/NAME/canary/g app.yaml | kubectl apply -f -
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: NAME
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea:3000/dev/config.git
+    targetRevision: main
+    path: NAME
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: NAME
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

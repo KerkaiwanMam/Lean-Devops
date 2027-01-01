@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prepare
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prepare
+          image: demo:1
+          env: [{ name: TARGET_DB, value: shop }]
+          command: [/venv/bin/python, -c]
+          args:
+            - |
+              import os
+              print("เตรียมข้อมูลใน", os.environ["TARGET_DB"])

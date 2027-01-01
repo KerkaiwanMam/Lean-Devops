@@ -1,0 +1,18 @@
+# แม่แบบของทุกข้อ drill.sh แทน ID ด้วยหมายเลข ข้อที่พังตรงนี้มี app.yaml ของตัวเอง
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drill-ID
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea:3000/dev/config.git
+    targetRevision: master
+    path: drills/ID
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gdrill-ID
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

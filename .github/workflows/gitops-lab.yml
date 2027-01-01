@@ -1,0 +1,89 @@
+name: gitops-lab
+
+# รันตัวอย่างของบท 9: Git server, Argo CD และ Argo Rollouts บน cluster จริงที่สร้างด้วย kind
+on:
+  push:
+    paths: ["labs/gitops/**", "labs/k8s/**", "labs/demo/**", ".github/workflows/gitops-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitops-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [sync, release, migrate, platform, secrets, rollout, drills]
+    defaults:
+      run:
+        working-directory: labs/gitops
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the command line tools
+        env:
+          KIND_VERSION: v0.33.0
+          KUBECTL_VERSION: v1.37.4
+          ARGOCD_VERSION: v3.6.7
+          KUBESEAL_VERSION: 0.41.2
+          KUBECONFORM_VERSION: v0.8.0
+        run: |
+          gh=https://github.com
+          get() { curl -fsSL --retry 3 "$@"; }
+          get -o kind "$gh/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64"
+          get -o kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+          get -o argocd "$gh/argoproj/argo-cd/releases/download/$ARGOCD_VERSION/argocd-linux-amd64"
+          get -o kubeseal.tgz "$gh/bitnami-labs/sealed-secrets/releases/download/v$KUBESEAL_VERSION/kubeseal-$KUBESEAL_VERSION-linux-amd64.tar.gz"
+          get -o kubeconform.tgz "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/kubeconform-linux-amd64.tar.gz"
+          {
+            echo "$(get "$gh/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64.sha256sum" | cut -d' ' -f1)  kind"
+            echo "$(get "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl"
+            echo "$(get "$gh/argoproj/argo-cd/releases/download/$ARGOCD_VERSION/cli_checksums.txt" | grep 'argocd-linux-amd64$' | cut -d' ' -f1)  argocd"
+            echo "$(get "$gh/bitnami-labs/sealed-secrets/releases/download/v$KUBESEAL_VERSION/sealed-secrets_${KUBESEAL_VERSION}_checksums.txt" | grep "kubeseal-$KUBESEAL_VERSION-linux-amd64.tar.gz\$" | cut -d' ' -f1)  kubeseal.tgz"
+            echo "$(get "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/CHECKSUMS" | grep 'kubeconform-linux-amd64.tar.gz$' | cut -d' ' -f1)  kubeconform.tgz"
+          } | sha256sum --check
+          tar xzf kubeseal.tgz kubeseal
+          tar xzf kubeconform.tgz kubeconform
+          sudo install -m 0755 kind kubectl argocd kubeseal kubeconform /usr/local/bin/
+          rm kind kubectl argocd kubeseal* kubeconform*
+      - run: ./up.sh
+      - name: Run the lesson examples
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: if [ "$SUITE" = drills ]; then drills/all.sh; else ./test.sh "$SUITE"; fi
+      - name: Show cluster state
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces --output wide
+          kubectl -n argocd get applications --output wide
+          kubectl -n argocd get applications --output jsonpath='{range .items[*]}{.metadata.name}: {.status.conditions[*].message} {.status.operationState.message}{"\n"}{end}'
+          kubectl get events --all-namespaces --sort-by=.lastTimestamp | tail -40
+
+  check:
+    name: config repo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install kubeconform
+        run: |
+          base=https://github.com/yannh/kubeconform/releases/download/v0.8.0
+          curl -fsSLo k.tgz "$base/kubeconform-linux-amd64.tar.gz"
+          echo "$(curl -fsSL "$base/CHECKSUMS" | grep 'kubeconform-linux-amd64.tar.gz$' | cut -d' ' -f1)  k.tgz" | sha256sum --check
+          sudo tar xzf k.tgz -C /usr/local/bin kubeconform
+      - name: Manifests are valid
+        run: |
+          labs/gitops/check.sh labs/gitops/rollouts
+          # ตัวอย่างตั้งต้นมีรหัสผ่านใน Git โดยตั้งใจ ตัวตรวจต้องจับได้
+          if labs/gitops/check.sh labs/gitops/config; then exit 1; fi

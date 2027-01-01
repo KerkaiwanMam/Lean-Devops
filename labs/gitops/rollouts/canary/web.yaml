@@ -1,0 +1,84 @@
+# ปล่อยทีละส่วน และให้ตัวเลขจาก Prometheus ตัดสินว่าไปต่อหรือถอย (ตอน 9.8)
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: web
+spec:
+  replicas: 5
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web, metrics: demo } }
+    spec:
+      containers:
+        - name: demo
+          image: web # kustomization.yaml บอกว่าคือ image ไหน
+          ports: [{ name: http, containerPort: 8080 }]
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2 }
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - analysis:
+            templates: [{ templateName: success-rate }]
+            args:
+              - name: hash
+                valueFrom: { podTemplateHashValue: Latest }
+        - setWeight: 60
+        - pause: { duration: 10s }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: success-rate
+spec:
+  args: [{ name: hash }]
+  metrics:
+    - name: success-rate
+      initialDelay: 20s # รอให้มีข้อมูลก่อน
+      interval: 5s
+      count: 5
+      failureLimit: 1
+      successCondition: len(result) > 0 && result[0] >= 0.95
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{namespace="canary", hash="{{args.hash}}", path="/version", code!~"5.."}[20s]))
+            /
+            sum(rate(http_requests_total{namespace="canary", hash="{{args.hash}}", path="/version"}[20s]))
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: http }]
+---
+# ผู้ใช้จำลอง ถ้าไม่มีคนใช้ ก็ไม่มีตัวเลขให้ตัดสิน
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users
+spec:
+  selector: { matchLabels: { app: users } }
+  template:
+    metadata: { labels: { app: users } }
+    spec:
+      containers:
+        - name: users
+          image: demo:1
+          command: [/venv/bin/python, -uc]
+          args:
+            - |
+              import json, time, urllib.request, urllib.error
+              while True:
+                  try:
+                      with urllib.request.urlopen("http://web/version", timeout=3) as r:
+                          print(json.load(r)["version"])
+                  except Exception as e:
+                      print("FAIL", e)
+                  time.sleep(0.03)
