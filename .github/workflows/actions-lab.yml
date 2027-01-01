@@ -226,24 +226,24 @@ jobs:
         run: pytest -q test_integration.py 2>&1 | tail -3
 
   layer-cache:
-    name: 10. cache ของ image
+    name: 10. cache ของ image (${{ matrix.app }}, ${{ matrix.cache }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [demo, docker/go]
+        cache: ["no", gha]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build without cache
+      - name: Build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: labs/demo
-          no-cache: true
-      - name: Build with the GitHub cache
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: labs/demo
+          context: labs/${{ matrix.app }}
           load: true
-          tags: demo:cached
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: lab:${{ github.sha }}
+          cache-from: ${{ matrix.cache == 'gha' && format('type=gha,scope={0}', matrix.app) || '' }}
+          cache-to: ${{ matrix.cache == 'gha' && format('type=gha,mode=max,scope={0}', matrix.app) || '' }}

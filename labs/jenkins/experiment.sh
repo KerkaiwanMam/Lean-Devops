@@ -6,14 +6,15 @@ source ./lib.sh
 
 why() { api "$base/queue/api/json" | python3 -c '
 import json, sys
-for i in json.load(sys.stdin)["items"]: print("  ", i["task"].get("name"), "->", i.get("why"))'; }
+for i in json.load(sys.stdin)["items"]: print("  ", i["task"].get("name") or "ขั้นใน pipeline", "->", i.get("why"))'; }
 
 # สร้าง job จาก pipeline ที่ส่งมาตรง ๆ
 make_job() {
-  python3 - "$2" <<'PY' | post --header "Content-Type: application/xml" --data-binary @- "$base/createItem?name=$1"
+  python3 - "$2" <<'PY' | post --header "Content-Type: application/xml; charset=utf-8" --data-binary @- "$base/createItem?name=$1"
 import sys
 from xml.sax.saxutils import escape
-print(f'''<flow-definition><definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition">
+print(f'''<?xml version="1.1" encoding="UTF-8"?>
+<flow-definition><definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition">
 <script>{escape(sys.argv[1])}</script><sandbox>true</sandbox></definition></flow-definition>''')
 PY
 }

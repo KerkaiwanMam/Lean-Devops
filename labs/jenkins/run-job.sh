@@ -8,7 +8,10 @@ source ./lib.sh
 job="${1:-demo}"
 approve="${2:-}"
 number="$(api "$base/job/$job/api/json" | field nextBuildNumber)"
-post "$base/job/$job/build"
+# job ที่มี parameter ต้องสั่งผ่านอีกที่อยู่หนึ่ง ไม่อย่างนั้นได้ 400
+endpoint=build
+api "$base/job/$job/api/json" | grep -q ParametersDefinitionProperty && endpoint=buildWithParameters
+post "$base/job/$job/$endpoint"
 echo "สั่งรัน $job #$number"
 
 result=None

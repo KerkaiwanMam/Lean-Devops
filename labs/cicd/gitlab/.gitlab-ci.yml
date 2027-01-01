@@ -1,0 +1,52 @@
+# pipeline ของ labs/demo แบบ GitLab CI  คัดลอกไปไว้ที่ root ของ repo ที่มีแอปอยู่
+stages: [check, build]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+default:
+  image: python:3.13-slim
+
+.python: # ชื่อขึ้นต้นด้วยจุด = แม่แบบ ไม่ถูกรันเอง
+  variables:
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+  cache:
+    key:
+      files: [requirements.txt, requirements-dev.txt]
+    paths: [.cache/pip]
+  before_script:
+    - pip install --quiet --root-user-action=ignore -r requirements-dev.txt
+
+lint:
+  extends: .python
+  stage: check
+  script:
+    - ruff check .
+
+test:
+  extends: .python
+  stage: check
+  services:
+    - redis:8-alpine
+  variables:
+    REDIS_URL: redis://redis:6379/0
+  script:
+    - pytest -q --junitxml=report.xml
+  artifacts:
+    when: always
+    expire_in: 1 week
+    reports:
+      junit: report.xml
+
+build-image:
+  stage: build
+  image: docker:29
+  services: ["docker:29-dind"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build --build-arg APP_VERSION="$CI_COMMIT_SHA" -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
