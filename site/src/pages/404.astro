@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { BASE } from '../lib/data.mjs';
+---
+<Base title="ไม่พบหน้านี้">
+  <div class="wrap missing">
+    <h1>ไม่พบหน้านี้</h1>
+    <p>ลิงก์อาจเก่าหรือพิมพ์ผิด ลองหาบทเรียนจาก<a href={`${BASE}/#map`}>แผนที่</a></p>
+  </div>
+</Base>

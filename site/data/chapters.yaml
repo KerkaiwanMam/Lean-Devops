@@ -1,0 +1,108 @@
+# ลำดับบท และช่วงของแผนที่หน้าแรก
+# overview: ไฟล์ภาพรวมของบทที่แบ่งเป็นหลายตอน บทที่ไม่มีคือบทที่อ่านจบในหน้าเดียว
+stages:
+  - id: base
+    title: พื้นฐาน
+  - id: deliver
+    title: ส่งมอบซอฟต์แวร์
+  - id: platform
+    title: โครงสร้างพื้นฐาน
+  - id: operate
+    title: ดูแลระบบจริง
+
+chapters:
+  - { no: 0, id: foundations, stage: base, title: แนวคิดและตัวชี้วัด, modules: [intro-devops, 00-foundations] }
+  - { no: 1, id: linux, stage: base, title: Linux และ shell, modules: [01-linux] }
+  - { no: 2, id: networking, stage: base, title: Networking, modules: [02-networking] }
+  - no: 3
+    id: git-python
+    stage: base
+    title: Git และ Python
+    modules: [git/1-internals, git/2-branch-merge, git/3-recover, 03-git-python]
+  - no: 4
+    id: docker
+    stage: deliver
+    title: Docker
+    overview: 04-containers
+    modules:
+      - docker/1-run
+      - docker/2-build
+      - docker/3-data
+      - docker/4-network
+      - docker/5-compose
+      - docker/6-advanced-build
+      - docker/7-registry-security
+      - docker/8-internals
+      - docker/9-debug
+      - docker/10-production
+  - no: 5
+    id: cicd
+    stage: deliver
+    title: CI/CD
+    overview: 05-cicd
+    modules:
+      - cicd/1-concepts
+      - cicd/2-first-workflow
+      - cicd/3-actions
+      - cicd/4-testing
+      - cicd/5-build-publish
+      - cicd/6-deploy
+      - cicd/7-security
+      - cicd/8-debug
+      - cicd/9-gitlab
+      - cicd/10-jenkins-start
+      - cicd/11-jenkinsfile
+      - cicd/12-jenkins-operate
+  - no: 6
+    id: aws
+    stage: platform
+    title: Cloud (AWS)
+    overview: 06-cloud
+    modules:
+      - aws/1-fundamentals
+      - aws/2-iam
+      - aws/3-vpc
+      - aws/4-ec2
+      - aws/5-linux-troubleshoot
+      - aws/6-s3
+      - aws/7-ebs-efs
+      - aws/8-database
+      - aws/9-load-balancing
+      - aws/10-auto-scaling
+      - aws/11-dns-cdn
+  - no: 7
+    id: iac
+    stage: platform
+    title: Infrastructure as Code
+    overview: 07-iac
+    modules:
+      - iac/1-start
+      - iac/2-language
+      - iac/3-state
+      - iac/4-change
+      - iac/5-modules
+      - iac/6-aws-system
+      - iac/7-test-ci
+      - iac/8-debug
+      - iac/9-cloudformation
+      - iac/10-ansible
+  - no: 8
+    id: kubernetes
+    stage: platform
+    title: Kubernetes
+    overview: 08-kubernetes
+    modules:
+      - k8s/1-start
+      - k8s/2-workloads
+      - k8s/3-network
+      - k8s/4-release
+      - k8s/5-config
+      - k8s/6-storage-jobs
+      - k8s/7-scheduling
+      - k8s/8-security
+      - k8s/9-packaging
+      - k8s/10-debug
+      - k8s/11-operate
+  - { no: 9, id: gitops, stage: operate, title: GitOps และการปล่อยเวอร์ชัน, modules: [09-gitops] }
+  - { no: 10, id: observability, stage: operate, title: Observability และ SRE, modules: [10-observability-sre] }
+  - { no: 11, id: devsecops, stage: operate, title: DevSecOps, modules: [11-devsecops] }
