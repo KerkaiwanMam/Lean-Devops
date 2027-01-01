@@ -116,7 +116,8 @@ Y
     ./orders-steps/apply.sh reset
     step "SealedSecret"
     kubectl -n orders create secret generic orders-db --from-literal=password=lab-only --dry-run=client -o yaml \
-      | kubeseal -o yaml > "$repo/orders/secret.yaml"
+      | kubeseal -o yaml \
+      | kubectl annotate --local -f - argocd.argoproj.io/sync-wave=-2 -o yaml > "$repo/orders/secret.yaml"
     sed -i.bak '/^secretGenerator:/,$d; s/^  - db.yaml/  - secret.yaml\n&/' "$repo/orders/kustomization.yaml" && rm "$repo/orders/kustomization.yaml.bak"
     push "orders: SealedSecret"
     until_ok 60 kubectl -n orders get sealedsecret orders-db
