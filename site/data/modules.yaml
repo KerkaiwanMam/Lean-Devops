@@ -71,6 +71,15 @@ k8s/9-packaging: { requires: [k8s/4-release, k8s/5-config], hours: 3 }
 k8s/10-debug: { requires: [k8s/6-storage-jobs, k8s/7-scheduling, k8s/8-security], hours: 4 }
 k8s/11-operate: { requires: [k8s/7-scheduling], hours: 3.5 }
 
-09-gitops: { requires: [k8s/9-packaging, cicd/6-deploy] }
+gitops/1-start: { requires: [k8s/9-packaging, cicd/6-deploy], hours: 2.5 }
+gitops/2-sync: { requires: [gitops/1-start], hours: 3 }
+gitops/3-repo: { requires: [gitops/2-sync, cicd/5-build-publish], hours: 3 }
+gitops/4-rollback: { requires: [gitops/3-repo], hours: 2 }
+gitops/5-database: { requires: [gitops/4-rollback, k8s/6-storage-jobs], hours: 4 }
+gitops/6-platform: { requires: [gitops/5-database, k8s/8-security], hours: 3 }
+gitops/7-secrets: { requires: [gitops/6-platform], hours: 3 }
+gitops/8-progressive: { requires: [gitops/4-rollback], hours: 4 }
+gitops/9-debug: { requires: [gitops/5-database, k8s/10-debug], hours: 3 }
+gitops/10-operate: { requires: [gitops/7-secrets], hours: 3 }
 10-observability-sre: { requires: [k8s/4-release] }
 11-devsecops: { requires: [cicd/7-security, k8s/8-security] }
