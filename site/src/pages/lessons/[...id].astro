@@ -26,7 +26,7 @@ const next = lastPart
   ? { url: `${c.url}#สอบจบบท`, label: `สอบจบบท ${c.no}` }
   : following && { url: following.url, label: following.label };
 const multi = c.modules.length > 1;
-const toc = [...headings, { depth: 2, slug: 'reading', text: 'แหล่งเรียนต่อ' }];
+const toc = m.reading.hasOwn ? headings : [...headings, { depth: 2, slug: 'อ่านต่อ', text: 'อ่านต่อ' }];
 ---
 <Base title={m.label} description={m.goal} section="lessons">
   <div class="wrap read">
@@ -52,7 +52,7 @@ const toc = [...headings, { depth: 2, slug: 'reading', text: 'แหล่งเ
         )}
       </header>
       <div class="prose"><Content /></div>
-      <Reading items={m.read} />
+      {m.reading.items.length > 0 && <Reading items={m.reading.items} heading={!m.reading.hasOwn} />}
       <footer class="article-foot">
         <p class="proof"><strong>ผลงานที่ควรมีก่อนไปต่อ</strong> <Inline text={m.proof} /></p>
         <label class="mark"><input type="checkbox" data-mark={m.id} /><span>เรียนจบบทเรียนนี้แล้ว</span></label>

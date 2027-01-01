@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - "site/data/resources.yaml"
+      - "RESOURCES.md"
       - "site/scripts/check-refs.mjs"
       - ".github/workflows/refs.yml"
   schedule:

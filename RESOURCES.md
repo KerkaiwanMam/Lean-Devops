@@ -69,7 +69,7 @@
 
 ## Cloud และ IaC
 
-- [AWS Well-Architected: IAM](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec-iam.html) · [Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/)
+- [AWS Well-Architected: IAM](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/identity-and-access-management.html) · [Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/)
 - AWS พื้นฐาน: [Regions](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) · [CLI setup](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-quickstart.html) · [Root user](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html) · [Budgets FAQ](https://aws.amazon.com/aws-cost-management/aws-budgets/faqs/)
 - IAM: [Policy evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html) · [Policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies_policy-simulator-how-to.html) · [GitHub OIDC ใน AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 - VPC: [IP addressing](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html) · [Network ACL](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html) · [S3 gateway endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html) · [Regional NAT gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html)

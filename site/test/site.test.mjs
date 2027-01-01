@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { BASE, chapters, siteDir } from '../src/lib/data.mjs';
+import { BASE, chapters, moduleData, readingFor, repoDir, siteDir } from '../src/lib/data.mjs';
 
 const dist = resolve(siteDir, 'dist');
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -47,6 +47,17 @@ async function everyPage() {
       await page
         .waitForFunction((n) => document.querySelectorAll('.diagram[data-drawn] svg').length === n, count, { timeout: 15000 })
         .catch(() => problems.push(`${path} วาดแผนภาพไม่ครบ ${count} รูป`));
+      const id = path.match(/^\/lessons\/(.+)\/$/)?.[1];
+      const lesson = moduleData[id];
+      if (lesson) {
+        const plain = (s) => s.replace(/[`\s]+/g, '');
+        if (plain(await page.textContent('.article-head .lead')) !== plain(lesson.why)) problems.push(`${path} เหตุผลไม่ตรงกับข้อมูล`);
+        if (!plain(await page.textContent('.proof')).endsWith(plain(lesson.proof))) problems.push(`${path} ผลงานไม่ตรงกับข้อมูล`);
+        const links = await page.locator('.reading li a').count();
+        const { items } = readingFor(id, readFileSync(resolve(repoDir, 'lessons', `${id}.md`), 'utf8'));
+        if (links !== items.length) problems.push(`${path} มีแหล่งเรียน ${links} จาก ${items.length} รายการ`);
+        if ((await page.locator('h2:text-is("อ่านต่อ")').count()) !== 1) problems.push(`${path} ต้องมีหัวข้ออ่านต่ออันเดียว`);
+      }
       for (const width of [1000, 390, 320]) {
         await page.setViewportSize({ width, height: 800 });
         const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

@@ -15,6 +15,12 @@ export const { stages, skills, chapters } = read('chapters.yaml');
 export const moduleData = read('modules.yaml');
 export const resources = read('resources.yaml');
 
+// บทเรียนที่มีหัวข้อ "อ่านต่อ" ของตัวเอง แสดงรายการต่อท้ายหัวข้อนั้น และไม่แสดงลิงก์ที่มีอยู่แล้วซ้ำ
+export function readingFor(id, markdown) {
+  const own = markdown.split(/^## อ่านต่อ$/m)[1] ?? '';
+  return { hasOwn: own !== '', items: moduleData[id].read.map((r) => resources[r]).filter((r) => !own.includes(`](${r.url})`)) };
+}
+
 // เอกสารนอก lessons/ ที่มีหน้าในเว็บ
 export const docs = {
   'interview/round-1.md': 'interview-1',

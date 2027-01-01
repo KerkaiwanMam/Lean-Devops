@@ -210,10 +210,12 @@ input[type='checkbox']:checked::before { content: ''; width: .4rem; height: .75r
 .toc a:hover, .toc a[data-here] { color: var(--accent); }
 .facts { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .75rem; color: var(--muted); }
 .prereq { margin-top: .25rem; color: var(--muted); }
-.reading { margin-top: 3rem; }
+.reading { margin-top: 1.25rem; }
+.reading.headed { margin-top: 3rem; }
 .reading h2 { font-size: 1.5rem; }
 .reading ul { margin-top: .75rem; border-top: 1px solid var(--line); }
 .reading li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 1rem; padding-block: .85rem; border-bottom: 1px solid var(--line); }
+.reading li:last-child { border-bottom: 0; }
 .reading .level, .reading .by { color: var(--muted); font-size: .9375rem; }
 .reading a { overflow-wrap: anywhere; }
 .proof { margin-bottom: 1.25rem; max-width: 44rem; }

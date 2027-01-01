@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { chapters as rawChapters, chapterUrl, lessonUrl, moduleData, resources, skills, stages } from './data.mjs';
+import { chapters as rawChapters, chapterUrl, lessonUrl, moduleData, readingFor, skills, stages } from './data.mjs';
 
 export interface Resource {
   title: string;
@@ -23,7 +23,7 @@ export interface Module {
   skills: string[];
   why: string;
   proof: string;
-  read: Resource[];
+  reading: { hasOwn: boolean; items: Resource[] };
   url: string;
   chapter: Chapter;
   /** บทเรียนบอกสิ่งที่ต้องรู้ก่อนไว้ในเนื้อหาแล้ว */
@@ -80,7 +80,7 @@ async function load() {
         skills: moduleData[id].skills.map((s: string) => skills[s]),
         why: moduleData[id].why,
         proof: moduleData[id].proof,
-        read: moduleData[id].read.map((r: string) => resources[r]),
+        reading: readingFor(id, text),
         url: lessonUrl(id),
         chapter,
         statesPrereqs: text.includes('**ต้องรู้ก่อน:**'),

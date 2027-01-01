@@ -1,9 +1,14 @@
-// เปิดทุกลิงก์ใน resources.yaml แล้วเทียบว่าเป็นเรื่องที่อ้างจริง
+// เปิดทุกลิงก์ใน resources.yaml แล้วเทียบว่าเป็นเรื่องที่อ้างจริง ส่วนลิงก์อื่นใน RESOURCES.md ตรวจแค่ว่าเปิดได้
 //   เสีย      เปิดไม่ได้ (404, 410, ไม่มีโดเมน) หรือหน้าไม่มีชื่อเรื่อง → จบด้วย exit 1
 //   ดูเอง     เว็บไม่ให้โปรแกรมเปิด (403, 429) หรือช้าเกินไป บอกไม่ได้ว่าเสีย
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { resources } from '../src/lib/data.mjs';
+import { repoDir, resources } from '../src/lib/data.mjs';
+
+const known = new Set(Object.values(resources).map((r) => r.url));
+const others = [...new Set(readFileSync(resolve(repoDir, 'RESOURCES.md'), 'utf8').match(/(?<=\]\()https?:[^)\s]+/g))].filter((url) => !known.has(url));
+const all = [...Object.entries(resources), ...others.map((url) => ['RESOURCES.md', { url }])];
 
 const headers = {
   'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36',
@@ -21,13 +26,15 @@ async function check([id, r]) {
       const res = await fetch(r.url, { headers, signal: AbortSignal.timeout(30_000) });
       if (res.status === 404 || res.status === 410) return { id, r, state: 'เสีย', why: `HTTP ${res.status}` };
       if (!res.ok) {
-        if (attempt < 3) { await sleep(3000 * attempt); continue; }
+        // ปฏิเสธโปรแกรมตรง ๆ ลองซ้ำก็ได้คำตอบเดิม
+        if (attempt < 3 && (res.status === 429 || res.status >= 500)) { await sleep(3000 * attempt); continue; }
         return { id, r, state: 'ดูเอง', why: `HTTP ${res.status}` };
       }
       if (/pdf/.test(res.headers.get('content-type') ?? '')) {
         const head = Buffer.from(await res.arrayBuffer()).subarray(0, 5).toString();
         return head === '%PDF-' ? { id, r, state: 'เปิดได้', why: 'PDF เปิดได้ ไม่ได้เทียบชื่อเรื่อง' } : { id, r, state: 'เสีย', why: 'ไม่ใช่ไฟล์ PDF' };
       }
+      if (!r.title) return { id, r, state: 'เปิดได้', why: '' };
       const html = await res.text();
       const page = new Set(fold(html).split(' '));
       const want = words(r.title);
@@ -50,11 +57,11 @@ async function check([id, r]) {
   }
 }
 
-// เปิดทีละ 8 หน้า แต่เว็บเดียวกันทีละหน้า จะได้ไม่ถูกมองว่ารบกวน
-const byHost = Map.groupBy(Object.entries(resources), ([, r]) => new URL(r.url).host);
+// เปิดทีละ 16 หน้า แต่เว็บเดียวกันทีละหน้า จะได้ไม่ถูกมองว่ารบกวน
+const byHost = Map.groupBy(all, ([, r]) => new URL(r.url).host);
 const queue = [...byHost.values()].sort((a, b) => b.length - a.length);
 const results = [];
-await Promise.all(Array.from({ length: 8 }, async () => {
+await Promise.all(Array.from({ length: 16 }, async () => {
   for (let group; (group = queue.shift()); ) for (const entry of group) results.push(await check(entry));
 }));
 
