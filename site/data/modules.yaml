@@ -404,7 +404,7 @@ k8s/5-config:
   skills: [infrastructure, security]
   why: แก้ ConfigMap แล้วแอปไม่เปลี่ยนทำให้คนงงกันทุกทีม ส่วน Secret แค่แปลงรหัส ไม่ได้เข้ารหัสลับให้
   proof: ค่าใหม่ที่เปลี่ยนโดยผู้ใช้ไม่เจอ error และเวลาที่ไฟล์ใน Pod ใช้กว่าจะเปลี่ยนตาม
-  read: [k8s-secrets, twelve-factor, paper-config-fb]
+  read: [k8s-secrets, twelve-factor, config-fb-summary]
 k8s/6-storage-jobs:
   requires: [k8s/2-workloads, docker/3-data]
   hours: 3.5
