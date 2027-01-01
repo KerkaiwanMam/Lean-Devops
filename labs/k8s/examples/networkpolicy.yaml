@@ -17,7 +17,7 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: { app: demo }
+            matchExpressions: [{ key: app, operator: In, values: [demo, demo-canary] }]
       ports: [{ port: 6379 }]
 ---
 apiVersion: networking.k8s.io/v1
@@ -26,6 +26,6 @@ metadata:
   name: demo-from-anywhere
 spec:
   podSelector:
-    matchLabels: { app: demo }
+    matchExpressions: [{ key: app, operator: In, values: [demo, demo-canary] }]
   ingress:
     - ports: [{ port: 8080 }]

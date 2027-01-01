@@ -1,6 +1,7 @@
 """ยิง request ต่อเนื่องผ่าน Service แล้วนับว่าพลาดกี่ครั้ง ใช้ผ่าน load.sh"""
 
 import collections
+import http.client
 import os
 import threading
 import time
@@ -18,7 +19,7 @@ def worker():
             # เปิด connection ใหม่ทุกครั้ง ให้ Service เลือก Pod ใหม่ทุกครั้ง
             with urllib.request.urlopen(url, timeout=3) as r:
                 result[f"{r.status} {r.read().decode().strip()}"] += 1
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:
             result[f"FAIL {getattr(e, 'reason', e)}"] += 1
         time.sleep(0.01)
 

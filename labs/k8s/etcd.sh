@@ -17,9 +17,10 @@ case "${1:-}" in
     # 1. แตก snapshot เป็นโฟลเดอร์ใหม่ เลข revision ต้องกระโดดไปข้างหน้า
     #    ไม่อย่างนั้น controller ที่จำเลขเก่าไว้จะไม่เห็นการเปลี่ยนแปลง
     docker exec $node rm -rf /var/lib/etcd/restored
+    ip=$(kubectl get node $node -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}')
     etcd etcdutl snapshot restore /var/lib/etcd/snap.db --data-dir /var/lib/etcd/restored \
-      --name $node --initial-cluster "$node=https://$(docker exec $node hostname -i | awk '{print $1}'):2380" \
-      --initial-advertise-peer-urls "https://$(docker exec $node hostname -i | awk '{print $1}'):2380" \
+      --name $node --initial-cluster "$node=https://$ip:2380" \
+      --initial-advertise-peer-urls "https://$ip:2380" \
       --bump-revision 1000000000 --mark-compacted
     # 2. หยุด control plane สลับโฟลเดอร์ แล้วเปิดใหม่
     docker exec $node bash -c '

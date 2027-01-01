@@ -43,7 +43,8 @@ case "${1:-}" in
     }
     no_failure broken
     step "ย้ายงานออกจากเครื่อง"
-    no_failure kubectl drain lab-worker2 --ignore-daemonsets --delete-emptydir-data --timeout=90s
+    # เลือกเฉพาะ Pod ที่มี label app เพราะ Pod ของ load.sh ไม่มีใครสร้างแทน drain จึงไม่ยอมลบ
+    no_failure kubectl drain lab-worker2 --pod-selector=app --ignore-daemonsets --delete-emptydir-data --timeout=90s
     kubectl uncordon lab-worker2
     ;;
   network)
@@ -104,7 +105,9 @@ case "${1:-}" in
     if helm upgrade shop chart --namespace web --set-string image.tag=9 --wait --timeout 20s --rollback-on-failure; then
       exit 1
     fi
-    helm history shop --namespace web
+    # ต้องล้มเพราะ image ผิดแล้วย้อนกลับเอง ไม่ใช่ล้มเพราะเรื่องอื่น
+    helm history shop --namespace web | tee helm.log
+    grep -q 'Rollback to 2' helm.log
     [[ "$(kubectl -n web get deployment shop -o jsonpath='{.spec.template.spec.containers[0].image}')" == demo:2 ]]
     ;;
   restore)
