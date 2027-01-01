@@ -10,7 +10,8 @@ approve="${2:-}"
 number="$(api "$base/job/$job/api/json" | field nextBuildNumber)"
 # job ที่มี parameter ต้องสั่งผ่านอีกที่อยู่หนึ่ง ไม่อย่างนั้นได้ 400
 endpoint=build
-api "$base/job/$job/api/json" | grep -q ParametersDefinitionProperty && endpoint=buildWithParameters
+info="$(api "$base/job/$job/api/json")"
+[[ "$info" != *ParametersDefinitionProperty* ]] || endpoint=buildWithParameters
 post "$base/job/$job/$endpoint"
 echo "สั่งรัน $job #$number"
 
