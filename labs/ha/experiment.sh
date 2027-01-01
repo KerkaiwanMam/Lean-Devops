@@ -44,7 +44,8 @@ case "${1:-}" in
     start
     say "app1 ดับในวินาทีที่ 5 มีการตรวจทุก 2 วินาที พลาด 2 ครั้งเลิกส่ง"
     (sleep 5; docker compose kill app1 > /dev/null 2>&1) &
-    probe --seconds 20 --min-failed 1 --max-failed 60 --clean-tail 8
+    # ช้าสุดราว 8 วินาที: ปิดเครื่อง 1 + (รอรอบตรวจ 2 + timeout 1) x 2 รอบ แล้วต้องไม่เสียอีก
+    probe --seconds 20 --min-failed 1 --max-failed 70 --clean-tail 6
     ;;
   3)
     start

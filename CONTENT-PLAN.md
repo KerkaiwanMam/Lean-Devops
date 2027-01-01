@@ -13,16 +13,15 @@
 | Docker | ✅ [บท 4](lessons/04-containers.md) ขยายเป็น 8 ตอน | – |
 | Git | ✅ [บท 3](lessons/03-git-python.md) | – |
 | Jenkins | ✅ [5.6–5.8](lessons/cicd/6-jenkins-start.md) | – |
-| AWS fundamentals, IAM, VPC, EC2 | ✅ [บท 6](lessons/06-cloud.md) 5 ตอน | – |
-| S3, EBS, EFS | ❌ | 3 |
-| Load balancing, Auto Scaling | ❌ | 3 |
-| Route 53 | ❌ | 3 |
+| AWS fundamentals, IAM, VPC, EC2 | ✅ [6.1–6.5](lessons/06-cloud.md) | – |
+| S3, EBS, EFS, database | ✅ [6.6–6.8](lessons/aws/6-s3.md) | – |
+| Load balancing, Auto Scaling, Route 53, CloudFront | ✅ [6.9–6.11](lessons/aws/9-load-balancing.md) | – |
 | Terraform | 🟡 [บท 7](lessons/07-iac.md) | 4 |
 | Kubernetes | 🟡 [บท 8](lessons/08-kubernetes.md) | 5, 6 |
 | AWS security และ monitoring | 🟡 [บท 10](lessons/10-observability-sre.md), [11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่ใช่บริการของ AWS | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -101,7 +100,9 @@ flowchart LR
 
 **ลงลึก:** "EC2 เข้าไม่ได้" 8 สาเหตุ พร้อมวิธีพิสูจน์แต่ละข้อ
 
-## รอบ 3: Storage, database และ high availability
+## รอบ 3: Storage, database และ high availability ✅ เสร็จแล้ว
+
+เริ่มอ่านที่ [6.6 S3](lessons/aws/6-s3.md) lab ในเครื่องอยู่ใน [`labs/ha`](labs/ha) และ [`labs/database`](labs/database) ส่วนบน AWS อยู่ใน [`labs/aws`](labs/aws)
 
 1. **S3:** bucket policy, versioning, lifecycle, storage class, presigned URL, กันข้อมูลหลุดเป็นสาธารณะ
 2. **EBS เทียบ EFS เทียบ S3:** เลือกอย่างไร, snapshot, ขยาย disk ขณะใช้งาน

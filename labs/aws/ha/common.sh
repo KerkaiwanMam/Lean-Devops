@@ -19,7 +19,7 @@ print(json.dumps({
     "UserData": base64.b64encode(script.encode()).decode(),
     "NetworkInterfaces": [{"DeviceIndex": 0, "AssociatePublicIpAddress": True, "Groups": [group]}],
     "MetadataOptions": {"HttpTokens": "required", "HttpPutResponseHopLimit": 1},
-    "CreditSpecification": {"CpuCredits": "standard"},
+    "CreditSpecification": {"CpuCredits": "unlimited"},
     "BlockDeviceMappings": [{"DeviceName": "/dev/xvda", "Ebs": {
         "VolumeSize": 8, "VolumeType": "gp3", "Encrypted": True, "DeleteOnTermination": True}}],
     "TagSpecifications": [{"ResourceType": kind, "Tags": tags} for kind in ("instance", "volume")],

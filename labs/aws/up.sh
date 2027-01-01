@@ -34,7 +34,7 @@ launch() {
     --iam-instance-profile "Name=$ROLE" --user-data file://user-data.sh \
     --network-interfaces "DeviceIndex=0,SubnetId=$public_a,Groups=$sg,AssociatePublicIpAddress=true" \
     --metadata-options HttpTokens=required,HttpPutResponseHopLimit=1 \
-    --credit-specification CpuCredits=standard \
+    --credit-specification CpuCredits=unlimited \
     --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=8,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' \
     --tag-specifications "$(tags instance web)" "$(tags volume web)" \
     --query 'Instances[0].InstanceId' --output text
