@@ -1,0 +1,16 @@
+# case|action|resource|region|คำตอบ
+1-bucket-and-object|s3:GetObject|arn:aws:s3:::reports/jan.csv|-|allowed
+1-bucket-and-object|s3:ListBucket|arn:aws:s3:::reports|-|denied
+1-bucket-and-object|s3:PutObject|arn:aws:s3:::reports/jan.csv|-|denied
+2-deny-wins|s3:GetObject|arn:aws:s3:::backup/db.gz|-|allowed
+2-deny-wins|s3:DeleteObject|arn:aws:s3:::backup/db.gz|-|denied
+2-deny-wins|s3:DeleteObject|arn:aws:s3:::temp/a.txt|-|allowed
+3-not-action|iam:CreateUser|*|-|denied
+3-not-action|organizations:LeaveOrganization|*|-|allowed
+3-not-action|kms:ScheduleKeyDeletion|*|-|allowed
+4-operate-one-instance|ec2:StopInstances|arn:aws:ec2:ap-southeast-1:111122223333:instance/i-0aaaaaaaaaaaaaaaa|-|allowed
+4-operate-one-instance|ec2:StopInstances|arn:aws:ec2:ap-southeast-1:111122223333:instance/i-0bbbbbbbbbbbbbbbb|-|denied
+4-operate-one-instance|ec2:TerminateInstances|arn:aws:ec2:ap-southeast-1:111122223333:instance/i-0aaaaaaaaaaaaaaaa|-|denied
+4-operate-one-instance|ec2:DescribeInstances|*|-|allowed
+5-region-lock|ec2:RunInstances|*|ap-southeast-1|allowed
+5-region-lock|ec2:RunInstances|*|us-east-1|denied
