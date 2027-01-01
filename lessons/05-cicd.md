@@ -22,22 +22,44 @@ flowchart LR
 
 ## บทย่อย
 
+อ่านเรียงกัน แต่ละตอนมีผลลัพธ์จากการรันจริง, แบบฝึก, โจทย์ทำให้พัง และคำถามพร้อมเฉลย รวมราว 42 ชั่วโมงเมื่อทำแบบฝึกครบ ตารางเรียน 3 สัปดาห์คิดจากตอน 5.1–5.6 กับ 5.8 ซึ่งใช้ราว 25 ชั่วโมง
+
+**พื้นฐานถึงใช้งานได้จริง**
+
 | ตอน | เรียนแล้วทำอะไรได้ |
 |---|---|
-| [5.1 แนวคิดและการออกแบบ pipeline](cicd/1-concepts.md) | อธิบายได้ว่าแต่ละขั้นมีไว้ทำไม และควรเรียงอย่างไร |
-| [5.2 GitHub Actions ทีละบรรทัด](cicd/2-github-actions.md) | เขียน workflow ที่ทดสอบโค้ดเองทุกครั้ง |
-| [5.3 สร้างและเผยแพร่ image](cicd/3-build-publish.md) | ได้ image ที่ทดสอบแล้วใน registry ทุกครั้งที่ merge |
-| [5.4 Deploy และ rollback](cicd/4-deploy.md) | ขึ้นเครื่องปลายทางเอง และย้อนกลับเมื่อพัง |
-| [5.5 แก้ปัญหา ความปลอดภัย และเครื่องมืออื่น](cicd/5-debug-security.md) | หาสาเหตุที่ pipeline แดง และอ่าน GitLab CI ออก |
-| [5.6 Jenkins: เปิดใช้และรัน pipeline แรก](cicd/6-jenkins-start.md) | เปิด Jenkins ด้วย Docker และรู้ว่าแต่ละส่วนทำอะไร |
-| [5.7 Jenkinsfile ทีละส่วน](cicd/7-jenkinsfile.md) | เขียน pipeline บน Jenkins และใช้ความลับอย่างปลอดภัย |
-| [5.8 ดูแล Jenkins และย้ายออก](cicd/8-jenkins-operate.md) | อัปเดต สำรอง แก้ปัญหา และวางแผนย้าย |
+| [5.1 แนวคิดและการออกแบบ pipeline](cicd/1-concepts.md) | บอกเหตุผลของทุกขั้น และรันทุกขั้นเองได้ |
+| [5.2 Workflow แรก](cicd/2-first-workflow.md) | เขียน workflow จากไฟล์เปล่า และอ่าน log ออก |
+| [5.3 เครื่องมือใน Actions](cicd/3-actions.md) | ส่งค่าและไฟล์ เงื่อนไข matrix cache ใช้ซ้ำ |
+| [5.4 Test ใน CI](cicd/4-testing.md) | ทดสอบกับ Redis จริง แก้ flaky บังคับก่อน merge |
+| [5.5 สร้างและเผยแพร่ image](cicd/5-build-publish.md) | ได้ image ที่ทดสอบแล้วใน registry ทุกครั้งที่ merge |
+| [5.6 Deploy และ rollback](cicd/6-deploy.md) | ขึ้น server ผ่าน SSH และย้อนกลับเมื่อพัง |
+
+**ใช้กับงานจริงอย่างมั่นใจ**
+
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [5.7 ความปลอดภัยของ pipeline](cicd/7-security.md) | รู้ว่า job ถือสิทธิ์อะไร และปิดช่องที่พบบ่อย |
+| [5.8 แก้ปัญหา pipeline](cicd/8-debug.md) | หาสาเหตุเป็นลำดับ พร้อมโจทย์ซ่อม 6 ข้อ |
+
+**เครื่องมืออื่นที่เจอในองค์กร**
+
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [5.9 GitLab CI](cicd/9-gitlab.md) | เขียน รันในเครื่อง และแปลงไปมาได้ |
+| [5.10 Jenkins: เปิดใช้](cicd/10-jenkins-start.md) | เปิด Jenkins ด้วย Docker และรู้ว่าแต่ละส่วนทำอะไร |
+| [5.11 Jenkinsfile ทีละส่วน](cicd/11-jenkinsfile.md) | เขียน pipeline บน Jenkins และใช้ความลับอย่างปลอดภัย |
+| [5.12 ดูแล Jenkins และย้ายออก](cicd/12-jenkins-operate.md) | อัปเดต สำรอง กู้คืน และวางแผนย้าย |
+
+เวลาน้อย? ทำ 5.1–5.6 กับ 5.8 ให้คล่องก่อน ที่เหลือกลับมาอ่านเมื่อจะใช้
 
 ## ของจริงให้ดูตั้งแต่ตอนนี้
 
 repo นี้มี pipeline ที่ใช้งานจริง
 
 - ไฟล์: [`.github/workflows/demo-ci.yml`](../.github/workflows/demo-ci.yml)
+- ไฟล์ทดลองประกอบบท: [`actions-lab.yml`](../.github/workflows/actions-lab.yml), [`cd-lab.yml`](../.github/workflows/cd-lab.yml), [`jenkins-lab.yml`](../.github/workflows/jenkins-lab.yml)
+- lab ที่เปิดในเครื่องได้: [`labs/cicd`](../labs/cicd/README.md)
 - ผลการรัน: [แท็บ Actions](https://github.com/KerkaiwanMam/Lean-Devops/actions/workflows/demo-ci.yml) กดเข้าไปดู log ของแต่ละขั้นได้
 
 ## สอบจบบท
@@ -45,6 +67,7 @@ repo นี้มี pipeline ที่ใช้งานจริง
 - [ ] เขียน workflow ให้แอปอื่นตั้งแต่ไฟล์เปล่า
 - [ ] PR ที่ test ไม่ผ่าน merge ไม่ได้
 - [ ] merge แล้วมี image ใหม่ที่ tag ตรงกับ commit SHA
+- [ ] ทำให้ test พังโดยตั้งใจ แล้ว pipeline แดงจริง
 - [ ] deploy เวอร์ชันเสียแล้วระบบกลับไปเวอร์ชันเดิมเอง
 - [ ] แปลง workflow เดียวกันเป็น GitLab CI และ `Jenkinsfile` ได้
 - [ ] อธิบายได้ว่า pipeline ของตัวเองถือสิทธิ์อะไรบ้าง และทำไมต้องมี

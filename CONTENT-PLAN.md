@@ -9,10 +9,10 @@
 | หัวข้อ | ตอนนี้ | จะลงลึกในรอบ |
 |---|---|---|
 | Intro DevOps | ✅ [Intro](lessons/intro-devops.md) และ [บท 0](lessons/00-foundations.md) | – |
-| CI ด้วย GitHub Actions | ✅ [บท 5](lessons/05-cicd.md) | – |
+| CI ด้วย GitHub Actions | ✅ [บท 5](lessons/05-cicd.md) เขียนใหม่เป็น 12 ตอน | – |
 | Docker | ✅ [บท 4](lessons/04-containers.md) เขียนใหม่เป็น 10 ตอน | – |
 | Git | ✅ [บท 3](lessons/03-git-python.md) | – |
-| Jenkins | ✅ [5.6–5.8](lessons/cicd/6-jenkins-start.md) | – |
+| Jenkins | ✅ [5.10–5.12](lessons/cicd/10-jenkins-start.md) | – |
 | AWS fundamentals, IAM, VPC, EC2 | ✅ [6.1–6.5](lessons/06-cloud.md) | – |
 | S3, EBS, EFS, database | ✅ [6.6–6.8](lessons/aws/6-s3.md) | – |
 | Load balancing, Auto Scaling, Route 53, CloudFront | ✅ [6.9–6.11](lessons/aws/9-load-balancing.md) | – |
@@ -78,7 +78,7 @@ flowchart LR
 
 ## รอบ 1: Intro DevOps, Git และ Jenkins ✅ เสร็จแล้ว
 
-เริ่มอ่านที่ [Intro DevOps](lessons/intro-devops.md) → [Git](lessons/03-git-python.md) → [Docker 4.6–4.10](lessons/docker/6-advanced-build.md) → [Jenkins](lessons/cicd/6-jenkins-start.md) รอบนี้เพิ่ม Docker เชิงลึก 4 ตอนตามที่ขอ นอกเหนือจากรายการข้างล่าง
+เริ่มอ่านที่ [Intro DevOps](lessons/intro-devops.md) → [Git](lessons/03-git-python.md) → [Docker 4.6–4.10](lessons/docker/6-advanced-build.md) → [Jenkins](lessons/cicd/10-jenkins-start.md) รอบนี้เพิ่ม Docker เชิงลึก 4 ตอนตามที่ขอ นอกเหนือจากรายการข้างล่าง
 
 1. **DevOps ในชีวิตจริง:** วงจร plan ถึง monitor, หน้าที่ของ DevOps, SRE, Platform และ Cloud Engineer, หนึ่งวันของคนทำงาน
 2. **Git เชิงลึก:** commit กับ branch ทำงานอย่างไรข้างใน, merge กับ rebase, แก้ conflict, กู้งานที่หาย, GitHub Flow เทียบ GitFlow

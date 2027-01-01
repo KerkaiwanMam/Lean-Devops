@@ -51,7 +51,7 @@ flowchart LR
 | ☐ | [2. Networking](lessons/02-networking.md) | 4–5 | reverse proxy + HTTPS และบันทึกการไล่ปัญหา |
 | ☐ | **[3. Git และ Python](lessons/03-git-python.md)** (Git 3 ตอน) | 6–7 | แอป `demo` พร้อม test และ pull request แรก |
 | ☐ | **[4. Docker](lessons/04-containers.md)** (10 ตอน) | 8–10 | แอปพร้อม database ที่เปิดด้วยคำสั่งเดียว |
-| ☐ | **[5. CI/CD](lessons/05-cicd.md)** (8 ตอน) | 11–13 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
+| ☐ | **[5. CI/CD](lessons/05-cicd.md)** (12 ตอน) | 11–13 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
 | ☐ | **[6. Cloud (AWS)](lessons/06-cloud.md)** (11 ตอน) | 14–17 | แอปหลายเครื่องใน VPC ที่ออกแบบเอง เครื่องหนึ่งล่มแล้วยังใช้ได้ |
 | ☐ | [7. Infrastructure as Code](lessons/07-iac.md) | 18–19 | ลบและสร้างระบบของบท 6 ใหม่ด้วยคำสั่งเดียว |
 | ☐ | [8. Kubernetes](lessons/08-kubernetes.md) | 20–23 | แอปบน cluster ที่ update โดยไม่ล่ม |

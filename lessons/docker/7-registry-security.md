@@ -81,7 +81,7 @@ v1
 ### 4. GitHub Container Registry
 
 - ชื่อขึ้นต้น `ghcr.io/` และต้องเป็นตัวพิมพ์เล็กทั้งหมด
-- ใน GitHub Actions ใช้ `GITHUB_TOKEN` ที่มีให้ ([บท 5.3](../cicd/3-build-publish.md))
+- ใน GitHub Actions ใช้ `GITHUB_TOKEN` ที่มีให้ ([บท 5.5](../cicd/5-build-publish.md))
 - จากเครื่องเรา ใช้ personal access token แบบ classic ที่มีสิทธิ์ `write:packages`
 - image ใหม่เป็น **private** server ที่จะดึงต้อง login หรือเราเปลี่ยนเป็น public เอง
 

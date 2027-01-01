@@ -79,7 +79,7 @@ docker buildx build \
   -t ghcr.io/me/app:1.0.0 --push .
 ```
 
-`mode=max` เก็บทุก stage ค่าเริ่มต้น `min` เก็บเฉพาะชั้นของ image สุดท้าย ซึ่งกับ multi-stage คือเก็บส่วนที่เร็วอยู่แล้ว และทิ้งส่วนที่ช้าไป วิธีใช้ใน GitHub Actions อยู่ใน[บท 5.3](../cicd/3-build-publish.md)
+`mode=max` เก็บทุก stage ค่าเริ่มต้น `min` เก็บเฉพาะชั้นของ image สุดท้าย ซึ่งกับ multi-stage คือเก็บส่วนที่เร็วอยู่แล้ว และทิ้งส่วนที่ช้าไป วิธีใช้ใน GitHub Actions อยู่ใน[บท 5.5](../cicd/5-build-publish.md)
 
 ## 3. ความลับตอน build
 
