@@ -1,0 +1,42 @@
+name: docker-lab
+
+on:
+  pull_request:
+    paths: ["labs/docker/**", ".github/workflows/docker-lab.yml"]
+  push:
+    paths: ["labs/docker/**", ".github/workflows/docker-lab.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  drills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: labs/docker/drills/check.sh
+
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        app: [go, node]
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag "$APP" "labs/docker/$APP"
+      - name: Run hardened and check
+        run: |
+          docker run --detach --name app --publish 127.0.0.1:8080:8080 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges "$APP"
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/
+          docker stop app
+          docker inspect --format 'exit={{.State.ExitCode}}' app
+          docker images "$APP"

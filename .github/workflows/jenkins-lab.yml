@@ -1,0 +1,32 @@
+name: jenkins-lab
+
+on:
+  push:
+    paths: ["labs/jenkins/**", "labs/demo/Jenkinsfile", ".github/workflows/jenkins-lab.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: labs/jenkins
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create keys and settings
+        run: REPO_BRANCH="$GITHUB_REF_NAME" ./setup.sh
+      - name: Start Jenkins
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Run the demo pipeline in Jenkins
+        run: ./run-job.sh demo
+      - name: Installed plugin versions
+        run: docker compose exec -T jenkins jenkins-plugin-cli --list --plugin-file /usr/share/jenkins/ref/plugins.txt | tail -120
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 150

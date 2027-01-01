@@ -1,0 +1,18 @@
+services:
+  client:
+    image: redis:8-alpine
+    command: ["sh", "-c", "redis-cli -h db ping && exec sleep 300"]
+    networks: [front, back]
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: redis:8-alpine
+    networks: [back]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+
+networks:
+  front:
+  back:

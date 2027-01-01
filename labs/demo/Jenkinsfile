@@ -1,0 +1,67 @@
+pipeline {
+  agent { label 'docker' }
+
+  options {
+    timeout(time: 15, unit: 'MINUTES')
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+
+  environment {
+    TAG = "${env.GIT_COMMIT}"
+  }
+
+  stages {
+    stage('Setup') {
+      steps {
+        dir('labs/demo') {
+          sh 'python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements-dev.txt'
+        }
+      }
+    }
+
+    stage('Check') {
+      failFast true
+      parallel {
+        stage('Lint') {
+          steps {
+            dir('labs/demo') { sh '.venv/bin/ruff check .' }
+          }
+        }
+        stage('Unit test') {
+          steps {
+            dir('labs/demo') { sh '.venv/bin/pytest -q --junitxml=report.xml' }
+          }
+          post {
+            always { junit 'labs/demo/report.xml' }
+          }
+        }
+      }
+    }
+
+    stage('Build image') {
+      steps {
+        dir('labs/demo') { sh 'docker compose build app' }
+      }
+    }
+
+    stage('Smoke test') {
+      steps {
+        dir('labs/demo') {
+          sh 'docker compose up --detach --wait --wait-timeout 60'
+          // port เปิดอยู่ในเครื่องของ dind จึงส่ง script เข้าไปรันฝั่งนั้น
+          sh 'docker run --rm --interactive --network host curlimages/curl:8.24.0 sh -s < smoke-test.sh'
+        }
+      }
+    }
+  }
+
+  post {
+    failure {
+      dir('labs/demo') { sh 'docker compose logs --tail 100 || true' }
+    }
+    cleanup {
+      dir('labs/demo') { sh 'docker compose down --volumes || true' }
+    }
+  }
+}

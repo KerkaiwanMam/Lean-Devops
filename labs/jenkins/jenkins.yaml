@@ -1,0 +1,68 @@
+# Configuration as Code: ตั้งค่า Jenkins ทั้งตัวจากไฟล์นี้ แทนการคลิกในหน้าเว็บ
+jenkins:
+  systemMessage: "Jenkins สำหรับฝึก ห้ามเปิดให้คนนอกเข้าถึง"
+  numExecutors: 0 # ไม่รันงานบน controller
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${readFile:/run/secrets/admin_password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: docker-agent
+        labelString: docker
+        numExecutors: 2
+        remoteFS: /home/jenkins/agent
+        launcher:
+          ssh:
+            host: agent
+            port: 22
+            credentialsId: agent-ssh
+            # ใช้ได้เพราะเป็น network ปิดในเครื่องเดียว ระบบจริงให้ตรวจ host key
+            sshHostKeyVerificationStrategy: nonVerifyingKeyVerificationStrategy
+        nodeProperties:
+          - envVars:
+              env:
+                - key: DOCKER_HOST
+                  value: tcp://docker:2376
+                - key: DOCKER_TLS_VERIFY
+                  value: "1"
+                - key: DOCKER_CERT_PATH
+                  value: /certs/client
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              scope: SYSTEM
+              id: agent-ssh
+              username: jenkins
+              privateKeySource:
+                directEntry:
+                  privateKey: "${readFile:/run/secrets/agent_key}"
+
+jobs:
+  - script: >
+      pipelineJob('demo') {
+        definition {
+          cpsScm {
+            lightweight(false)
+            scriptPath('labs/demo/Jenkinsfile')
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('refs/heads/${REPO_BRANCH}')
+              }
+            }
+          }
+        }
+      }
+
+unclassified:
+  location:
+    url: http://localhost:8081/

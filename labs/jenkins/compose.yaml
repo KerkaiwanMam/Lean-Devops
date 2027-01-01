@@ -1,0 +1,57 @@
+services:
+  jenkins:
+    build: .
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      REPO_URL: ${REPO_URL:?รัน ./setup.sh ก่อน}
+      REPO_BRANCH: ${REPO_BRANCH:?รัน ./setup.sh ก่อน}
+    secrets: [admin_password, agent_key]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+    depends_on: [agent]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/login"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    restart: unless-stopped
+
+  agent:
+    build: agent
+    environment:
+      JENKINS_AGENT_SSH_PUBKEY: ${AGENT_PUBKEY:?รัน ./setup.sh ก่อน}
+    volumes:
+      - docker-certs:/certs/client:ro
+    depends_on:
+      docker:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Docker แยกอีกตัวสำหรับ pipeline เพื่อไม่ให้ pipeline คุม Docker ของเครื่องเรา
+  docker:
+    image: docker:29-dind
+    privileged: true # dind ต้องใช้ จึงเหมาะกับเครื่องฝึกเท่านั้น
+    environment:
+      DOCKER_TLS_CERTDIR: /certs
+    volumes:
+      - docker-certs:/certs/client
+      - docker-data:/var/lib/docker
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+secrets:
+  admin_password:
+    file: secrets/admin_password
+  agent_key:
+    file: secrets/agent_key
+
+volumes:
+  jenkins-home:
+  docker-certs:
+  docker-data:

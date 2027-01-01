@@ -1,0 +1,12 @@
+services:
+  client:
+    image: redis:8-alpine
+    command: ["sh", "-c", "redis-cli -h localhost ping && exec sleep 300"]
+    networks: [front]
+  db:
+    image: redis:8-alpine
+    networks: [back]
+
+networks:
+  front:
+  back:
