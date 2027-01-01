@@ -3,6 +3,7 @@
 #   ./fault.sh break <1-8|random>   ./fault.sh fix   ./fault.sh reveal
 cd "$(dirname "$0")" || exit 1
 source ./lib.sh
+fault_file="${FAULT_FILE:-.fault}"
 
 instance="$(instance_id)"
 [[ -n "$instance" ]] || die "ยังไม่มี lab รัน ./up.sh ก่อน"
@@ -28,16 +29,16 @@ all_traffic='IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]'
 
 case "${1:-}" in
   break)
-    [[ ! -e .fault ]] || die "ยังพังอยู่จากครั้งก่อน รัน ./fault.sh fix ก่อน"
+    [[ ! -e "$fault_file" ]] || die "ยังพังอยู่จากครั้งก่อน รัน ./fault.sh fix ก่อน"
     number="${2:-random}"
     [[ "$number" != random ]] || number=$(( RANDOM % 8 + 1 ))
     [[ "$number" =~ ^[1-8]$ ]] || die "เลือก 1-8 หรือ random"
-    echo "$number" > .fault
+    echo "$number" > "$fault_file"
     case "$number" in
       1) aws ec2 delete-route --route-table-id "$route_table" --destination-cidr-block 0.0.0.0/0 ;;
       2)
         cidr="$(aws ec2 describe-security-groups --group-ids "$sg" --query 'SecurityGroups[0].IpPermissions[0].IpRanges[0].CidrIp' --output text)"
-        echo "2 $cidr" > .fault # จำ IP เดิมไว้ใช้ตอน fix
+        echo "2 $cidr" > "$fault_file" # จำ IP เดิมไว้ใช้ตอน fix
         aws ec2 revoke-security-group-ingress --group-id "$sg" --protocol tcp --port 80 --cidr "$cidr" > /dev/null
         ;;
       3) nacl_deny --ingress 80 80 ;;
@@ -55,13 +56,13 @@ case "${1:-}" in
     echo "พังแล้ว หาสาเหตุให้เจอ ยอมแพ้ใช้ ./fault.sh reveal"
     ;;
   reveal)
-    [[ -e .fault ]] || die "ตอนนี้ไม่มีอะไรพังจาก script นี้"
-    read -r number _ < .fault
+    [[ -e "$fault_file" ]] || die "ตอนนี้ไม่มีอะไรพังจาก script นี้"
+    read -r number _ < "$fault_file"
     echo "ข้อ $number ดูคำอธิบายใน lessons/aws/5-linux-troubleshoot.md"
     ;;
   fix)
-    [[ -e .fault ]] || die "ตอนนี้ไม่มีอะไรพังจาก script นี้"
-    read -r number cidr < .fault
+    [[ -e "$fault_file" ]] || die "ตอนนี้ไม่มีอะไรพังจาก script นี้"
+    read -r number cidr < "$fault_file"
     case "$number" in
       1) allow RouteAlreadyExists aws ec2 create-route --route-table-id "$route_table" --destination-cidr-block 0.0.0.0/0 --gateway-id "$igw" ;;
       2) allow InvalidPermission.Duplicate aws ec2 authorize-security-group-ingress --group-id "$sg" --protocol tcp --port 80 --cidr "$cidr" ;;
@@ -71,7 +72,7 @@ case "${1:-}" in
       7) nacl_clear --egress ;;
       8) ;; # เครื่องปกติดี แค่ที่อยู่เปลี่ยน
     esac
-    rm .fault
+    rm "$fault_file"
     echo "ซ่อมข้อ $number แล้ว ที่อยู่ตอนนี้: http://$(public_ip "$instance")/"
     ;;
   *) die "ใช้: ./fault.sh break <1-8|random> | fix | reveal" ;;

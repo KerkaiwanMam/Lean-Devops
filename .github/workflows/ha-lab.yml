@@ -1,0 +1,36 @@
+name: ha-lab
+
+on:
+  pull_request:
+    paths: ["labs/ha/**", "labs/database/**", "labs/demo/**", ".github/workflows/ha-lab.yml"]
+  push:
+    paths: ["labs/ha/**", "labs/database/**", "labs/demo/**", ".github/workflows/ha-lab.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  load-balancer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: labs/ha/experiment.sh up
+      - run: labs/ha/experiment.sh "$EXPERIMENT"
+        env:
+          EXPERIMENT: ${{ matrix.experiment }}
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: labs/database/drill.sh

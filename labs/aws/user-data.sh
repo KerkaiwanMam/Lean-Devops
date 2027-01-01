@@ -1,12 +1,13 @@
 #!/bin/bash
 # EC2 รันไฟล์นี้ครั้งเดียวตอนเปิดเครื่องครั้งแรก  ดูผลที่ /var/log/cloud-init-output.log
 set -euxo pipefail
+RELEASE=v1
 
 dnf install --assumeyes docker git
 systemctl enable --now docker
 
 git clone --depth 1 https://github.com/KerkaiwanMam/Lean-Devops.git /opt/lean-devops
-docker build --build-arg APP_VERSION=ec2 --tag demo:ec2 /opt/lean-devops/labs/demo
+docker build --build-arg APP_VERSION="$RELEASE-$(hostname -s)" --tag demo:ec2 /opt/lean-devops/labs/demo
 
 cat > /usr/local/bin/run-demo <<'SCRIPT'
 #!/bin/bash

@@ -23,8 +23,16 @@ show "NAT Gateway" aws ec2 describe-nat-gateways --filter Name=state,Values=pend
 show "VPC endpoint แบบ interface" aws ec2 describe-vpc-endpoints --filters Name=vpc-endpoint-type,Values=Interface \
   --query 'VpcEndpoints[].[VpcEndpointId,ServiceName]'
 show "Load balancer" aws elbv2 describe-load-balancers --query 'LoadBalancers[].[LoadBalancerName,Type]'
+show "Auto Scaling group (สร้าง EC2 ใหม่เองถ้าลบแค่เครื่อง)" aws autoscaling describe-auto-scaling-groups \
+  --query 'AutoScalingGroups[].[AutoScalingGroupName,DesiredCapacity]'
 show "RDS" aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus]'
+show "RDS snapshot ที่สร้างเอง" aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].[DBSnapshotIdentifier,AllocatedStorage]'
+show "EFS" aws efs describe-file-systems --query 'FileSystems[].[FileSystemId,SizeInBytes.Value]'
 show "EKS cluster" aws eks list-clusters --query 'clusters[]'
+echo "ของที่ไม่ผูกกับ Region:"
+show "S3 bucket" aws s3api list-buckets --query 'Buckets[].Name'
+show "Route 53 hosted zone" aws route53 list-hosted-zones --query 'HostedZones[].Name'
+show "CloudFront" aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,DomainName]'
 if (( found )); then
   echo "ตรวจรายการข้างบนว่าตั้งใจเก็บไว้หรือไม่"
 else

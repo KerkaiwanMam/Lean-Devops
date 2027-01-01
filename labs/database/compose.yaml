@@ -1,0 +1,51 @@
+# สำหรับฝึกเท่านั้น: ไม่ตั้งรหัสผ่าน จึงไม่เปิด port ออกนอก Docker
+name: db-lab
+
+x-pg: &pg
+  image: postgres:18-alpine
+  environment:
+    POSTGRES_HOST_AUTH_METHOD: trust
+
+services:
+  primary:
+    <<: *pg
+    command: >-
+      postgres -c archive_mode=on
+      -c archive_command='test ! -f /backup/wal/%f && cp %p /backup/wal/%f'
+    volumes:
+      - primary:/var/lib/postgresql
+      - backup:/backup
+      - ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 30
+
+  replica: # สำเนาที่ตามหลัง primary ตลอดเวลา อ่านได้ เขียนไม่ได้
+    <<: *pg
+    user: postgres
+    command:
+      - sh
+      - -c
+      - |
+        [ -s "$$PGDATA/PG_VERSION" ] || pg_basebackup -h primary -U postgres -D "$$PGDATA" -R
+        exec postgres
+    volumes: ["replica:/var/lib/postgresql"]
+    depends_on: { primary: { condition: service_healthy } }
+
+  restored: # เครื่องใหม่ที่กู้จาก backup ถึงเวลาที่ระบุ
+    <<: *pg
+    profiles: [restore]
+    user: postgres
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p "$$PGDATA" && cp -a /backup/base/. "$$PGDATA/" && chmod 700 "$$PGDATA" && touch "$$PGDATA/recovery.signal"
+        exec postgres -c archive_mode=off -c restore_command='cp /backup/wal/%f %p' \
+          -c recovery_target_time="$$TARGET_TIME" -c recovery_target_action=promote
+    environment:
+      TARGET_TIME: ${TARGET_TIME:-}
+    volumes: ["restored:/var/lib/postgresql", "backup:/backup:ro"]
+
+volumes: { primary: , replica: , restored: , backup: }
