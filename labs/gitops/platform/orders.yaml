@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders
+spec:
+  project: shop
+  source:
+    repoURL: http://gitea:3000/dev/config.git
+    targetRevision: main
+    path: orders
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: orders
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # ระหว่างรอลองใหม่ ถ้ามี commit ใหม่ให้ใช้ตัวใหม่ (ตอน 9.9)
+    retry: { limit: 5, refresh: true }
+    syncOptions: [CreateNamespace=true]

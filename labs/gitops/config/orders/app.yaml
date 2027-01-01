@@ -1,0 +1,40 @@
+# แทนแอปจริง: เขียนและอ่านลูกค้าตลอดเวลา แล้วบอกว่าสำเร็จไหม
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: orders }
+  template:
+    metadata:
+      labels: { app: orders }
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: orders
+          image: postgres:18-alpine
+          envFrom:
+            - configMapRef: { name: orders-app }
+          env:
+            - { name: PGHOST, value: db }
+            - { name: PGUSER, value: postgres }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: orders-db, key: password } }
+          command: [sh, -c]
+          args:
+            - |
+              while true; do
+                if psql -qAt -v ON_ERROR_STOP=1 -c "$WRITE" -c "$READ" > /dev/null; then
+                  touch /tmp/ok; echo OK
+                else
+                  rm -f /tmp/ok; echo FAIL
+                fi
+                sleep 0.2
+              done
+          readinessProbe:
+            exec: { command: [test, -f, /tmp/ok] }
+            periodSeconds: 1

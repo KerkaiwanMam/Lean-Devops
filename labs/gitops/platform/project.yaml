@@ -1,0 +1,17 @@
+# รั้วของทีม shop: เอาโค้ดมาจากไหน ลงที่ไหน และสร้างอะไรได้บ้าง
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shop
+  annotations: { argocd.argoproj.io/sync-wave: "-1" }
+spec:
+  sourceRepos: [http://gitea:3000/dev/config.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: dev }
+    - { server: https://kubernetes.default.svc, namespace: prod }
+    - { server: https://kubernetes.default.svc, namespace: orders }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
+  # Secret ต้องมาจาก SealedSecret หรือ ExternalSecret ไม่ใช่เขียนตรงใน Git เปิดใช้หลังจบตอน 9.7
+  # namespaceResourceBlacklist:
+  #   - { group: "", kind: Secret }

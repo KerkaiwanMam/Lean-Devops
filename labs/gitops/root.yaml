@@ -1,0 +1,17 @@
+# ไฟล์เดียวที่ต้อง apply ด้วยมือ ที่เหลือ Argo CD อ่านจาก Git เอง (ตอน 9.6)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea:3000/dev/config.git
+    targetRevision: main
+    path: platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

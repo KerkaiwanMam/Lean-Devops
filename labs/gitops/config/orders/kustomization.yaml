@@ -1,0 +1,23 @@
+# ระบบสั่งซื้อจำลอง ใช้ฝึกเปลี่ยน database โดยไม่หยุดระบบ (ตอน 9.5)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: orders
+resources:
+  - db.yaml
+  - migrate.yaml
+  - app.yaml
+configMapGenerator:
+  - name: orders-app
+    envs: [app.env]
+  - name: orders-sql
+    options:
+      annotations: { argocd.argoproj.io/sync-wave: "-2" }
+    files:
+      - sql/001_init.sql
+secretGenerator:
+  # ผิดโดยตั้งใจ: รหัสผ่านอยู่ใน Git แบบอ่านได้ แก้ในตอน 9.7
+  - name: orders-db
+    options:
+      disableNameSuffixHash: true
+      annotations: { argocd.argoproj.io/sync-wave: "-2" }
+    literals: [password=lab-only]
