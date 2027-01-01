@@ -1,0 +1,17 @@
+# Pod สำหรับเรียกแอปจากข้างใน cluster ใช้โดย drill.sh
+apiVersion: v1
+kind: Pod
+metadata:
+  name: check
+spec:
+  terminationGracePeriodSeconds: 0
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: check
+      image: demo:1
+      command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: ["ALL"] }

@@ -1,0 +1,78 @@
+# แอป demo แบบพร้อมใช้งานจริง แต่ละส่วนอธิบายในตอน 8.3-8.8
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+  labels: { app: demo }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 60
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: demo }
+  template:
+    metadata:
+      labels: { app: demo }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: demo }
+          matchLabelKeys: [pod-template-hash]
+      containers:
+        - name: demo
+          image: demo:1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 192Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo
+  labels: { app: demo }
+spec:
+  selector: { app: demo }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: demo
+  labels: { app: demo }
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: { app: demo }

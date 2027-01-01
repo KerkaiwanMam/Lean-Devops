@@ -1,0 +1,9 @@
+# ค่าเริ่มต้น คนติดตั้งเปลี่ยนได้ด้วย -f หรือ --set
+replicas: 2
+image:
+  repository: demo
+  tag: "" # ว่าง = ใช้ appVersion
+redisUrl: "" # ว่าง = เก็บใน memory
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits: { memory: 192Mi }

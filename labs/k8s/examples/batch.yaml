@@ -1,0 +1,66 @@
+# งานที่ทำแล้วจบ งานตามเวลา และงานที่ต้องมีทุก node (ตอน 8.6)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: once
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sh", "-c", "echo ทำงาน; sleep 2; echo เสร็จ"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: always-fails
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sh", "-c", "echo ต่อ database ไม่ได้; exit 1"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: every-minute
+spec:
+  schedule: "* * * * *"
+  timeZone: Asia/Bangkok
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: main
+              image: busybox:1.37
+              command: ["date"]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: per-node
+spec:
+  selector:
+    matchLabels: { app: per-node }
+  template:
+    metadata:
+      labels: { app: per-node }
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sleep", "3600"]

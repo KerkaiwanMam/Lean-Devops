@@ -1,0 +1,54 @@
+name: k8s-lab
+
+# รันตัวอย่างของบท 8 กับ cluster จริงที่สร้างด้วย kind
+on:
+  push:
+    paths: ["labs/k8s/**", "labs/demo/**", ".github/workflows/k8s-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k8s-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [release, network, scale, package, restore, drills]
+    defaults:
+      run:
+        working-directory: labs/k8s
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install kind and kubectl
+        env:
+          KIND_VERSION: v0.33.0
+          KUBECTL_VERSION: v1.37.4
+        run: |
+          curl -fsSLo kind "https://github.com/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64"
+          curl -fsSLo kind.sum "https://github.com/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64.sha256sum"
+          echo "$(cut -d' ' -f1 kind.sum)  kind" | sha256sum --check
+          curl -fsSLo kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+          echo "$(curl -fsSL "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl" | sha256sum --check
+          sudo install -m 0755 kind kubectl /usr/local/bin/
+          rm kind kind.sum kubectl
+          kind version; kubectl version --client; helm version --short
+      - run: ./up.sh
+      - name: Run the lesson examples
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: if [ "$SUITE" = drills ]; then drills/all.sh; else ./test.sh "$SUITE"; fi
+      - name: Show cluster state
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces --output wide
+          kubectl get events --all-namespaces --sort-by=.lastTimestamp | tail -40

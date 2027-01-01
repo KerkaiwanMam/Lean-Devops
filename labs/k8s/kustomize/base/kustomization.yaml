@@ -1,0 +1,6 @@
+# ส่วนที่ทุก environment ใช้เหมือนกัน
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - demo.yaml
+  - redis.yaml

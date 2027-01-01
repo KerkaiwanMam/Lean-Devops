@@ -1,0 +1,6 @@
+# dev มี Pod เดียว PDB ที่ต้องเหลือ 2 จะทำให้ drain ไม่ได้ตลอดไป
+$patch: delete
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: demo
