@@ -1,0 +1,24 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.75"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+variable "api_key" {
+  type      = string
+  sensitive = true
+  default   = "not-a-real-key-123" # ของจริงส่งผ่าน TF_VAR_api_key
+}
+
+resource "aws_ssm_parameter" "api_key" {
+  name  = "/drill/api-key"
+  type  = "SecureString"
+  value = var.api_key
+}

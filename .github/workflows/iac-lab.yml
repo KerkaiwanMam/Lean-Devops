@@ -1,0 +1,106 @@
+name: iac-lab
+
+# ไม่เชื่อมต่อบัญชี AWS ใด ๆ ใช้ AWS จำลองในเครื่องของ runner
+on:
+  pull_request:
+    paths: ["labs/terraform/**", "labs/cloudformation/**", "labs/ansible/**", "labs/aws/**", ".github/workflows/iac-lab.yml"]
+  push:
+    paths: ["labs/terraform/**", "labs/cloudformation/**", "labs/ansible/**", "labs/aws/**", ".github/workflows/iac-lab.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, modules, examples, state, adopt, live, drills]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install 'moto[server]==5.2.7'
+      - name: Install Terraform
+        run: |
+          curl --fail --silent --show-error --remote-name "https://releases.hashicorp.com/terraform/$VERSION/terraform_${VERSION}_linux_amd64.zip"
+          echo "$SHA256  terraform_${VERSION}_linux_amd64.zip" | sha256sum --check
+          sudo unzip -q "terraform_${VERSION}_linux_amd64.zip" terraform -d /usr/local/bin
+        env:
+          VERSION: 1.17.3
+          SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+      - run: labs/terraform/test.sh $SUITE
+        env:
+          SUITE: ${{ matrix.suite }}
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: labs/terraform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: TFLint
+        run: docker run --rm --volume "$PWD:/data" ghcr.io/terraform-linters/tflint@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive
+      - run: pip install checkov==3.4.20
+      - run: checkov --config-file .checkov.yml --skip-download
+
+  # module ชุดเดียวกันต้องใช้กับ OpenTofu ได้
+  opentofu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [network, web]
+    defaults:
+      run:
+        working-directory: labs/terraform/modules/${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.14
+          tofu_wrapper: false
+      - run: tofu init
+      - run: tofu validate
+      - run: tofu test
+
+  cloudformation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install 'moto[server]==5.2.7' cfn-lint==1.64.0
+      - run: labs/cloudformation/test.sh
+
+  ansible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install ansible-core==2.22.1 ansible-lint==26.11.1
+      - run: labs/ansible/test.sh

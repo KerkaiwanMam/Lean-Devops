@@ -1,0 +1,4 @@
+---
+web_message: สวัสดี
+web_packages:
+  - nginx-light

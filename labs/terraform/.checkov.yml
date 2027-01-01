@@ -1,0 +1,27 @@
+# ข้อที่รู้แล้วและตั้งใจข้าม พร้อมเหตุผล  ใช้: checkov --config-file .checkov.yml
+directory:
+  - modules
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # ต้องมีโดเมนและ certificate ก่อน (ตอน 6.9, 6.11)  ก่อนใช้จริงต้องเอาสี่ข้อนี้ออก
+  - CKV_AWS_2
+  - CKV_AWS_103
+  - CKV_AWS_378
+  - CKV2_AWS_20
+  # lab ไม่มี NAT gateway เพราะคิดเงินรายชั่วโมง เครื่องจึงอยู่ public subnet (ตอน 6.3)
+  - CKV_AWS_88
+  - CKV_AWS_130
+  # มีค่าใช้จ่ายเพิ่ม: log ของ load balancer, VPC flow log และ WAF
+  - CKV_AWS_91
+  - CKV2_AWS_11
+  - CKV2_AWS_28
+  # lab ต้องลบได้ ของจริงควรเปิด deletion protection
+  - CKV_AWS_150
+  # แจ้งผิด: กฎนี้รับจาก security group ไม่ใช่จาก 0.0.0.0/0
+  - CKV_AWS_260
+  # แจ้งไม่ตรงกรณี: เราเลือกแค่ zone_count ตัวแรก และ tag ของเครื่องมาจาก launch template
+  - CKV_AWS_394
+  - CKV_AWS_153

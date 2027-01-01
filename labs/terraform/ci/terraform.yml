@@ -1,0 +1,77 @@
+# ตัวอย่างสำหรับ AWS จริง (ตอน 7.7)  คัดลอกไปที่ .github/workflows/terraform.yml ของ repo คุณ
+# ต้องมี: IAM role สองตัวที่เชื่อ GitHub ผ่าน OIDC (ตอน 6.2) และ environment ชื่อ production
+name: terraform
+
+on:
+  pull_request:
+    paths: ["labs/terraform/**"]
+  push:
+    branches: [main]
+    paths: ["labs/terraform/**"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-prod # ทีละงาน และไม่ยกเลิกกลางคัน
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VAR_allowed_cidrs: ${{ vars.ALLOWED_CIDRS }}
+
+defaults:
+  run:
+    working-directory: labs/terraform/live/prod
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE }} # อ่านอย่างเดียว บวกสิทธิ์เขียนไฟล์ lock
+          aws-region: ap-southeast-1
+      - run: terraform fmt -check -recursive ../..
+      - run: terraform init -lockfile=readonly
+      - run: terraform validate
+      - run: terraform plan -out=tfplan
+      - name: Show the plan on the run page
+        run: |
+          {
+            echo '```'
+            terraform show -no-color tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: terraform show -json tfplan | ../../ci/guard.py
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production # คนอนุมัติอ่าน plan ของรอบนี้ก่อน
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE }}
+          aws-region: ap-southeast-1
+      - run: terraform init -lockfile=readonly
+      - run: terraform apply -auto-approve

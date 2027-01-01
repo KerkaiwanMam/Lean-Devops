@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+drills/work/
+# module ไม่มี lock file ผู้เรียกใช้เป็นคนถือ
+modules/*/.terraform.lock.hcl
+examples/adopt/found.tf

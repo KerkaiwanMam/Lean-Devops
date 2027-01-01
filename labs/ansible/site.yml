@@ -1,0 +1,7 @@
+---
+- name: ตั้งค่า web server
+  hosts: web
+  become: true
+  serial: 1 # ทีละเครื่อง เครื่องแรกพังแล้วหยุด เครื่องที่สองยังใช้ได้
+  roles:
+    - web

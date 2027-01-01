@@ -1,0 +1,10 @@
+web:
+  hosts:
+    web1:
+      ansible_port: 2221
+    web2:
+      ansible_port: 2222
+  vars:
+    ansible_host: 127.0.0.1
+    ansible_user: deploy
+    ansible_python_interpreter: auto_silent

@@ -1,0 +1,42 @@
+---
+- name: ติดตั้ง nginx
+  ansible.builtin.apt:
+    name: "{{ web_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: วางหน้าเว็บ
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+
+- name: ตั้งค่า nginx
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: "0644"
+  notify: Reload nginx
+
+- name: ตรวจ config ก่อนใช้
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: เปิด nginx และให้เปิดเองเมื่อเครื่อง restart
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+# ให้ handler ทำงานเดี๋ยวนี้ จะได้ตรวจของใหม่ ไม่ใช่ของเดิม
+- name: ใช้ config ใหม่ทันที
+  ansible.builtin.meta: flush_handlers
+
+- name: ต้องตอบก่อนไปเครื่องถัดไป
+  ansible.builtin.uri:
+    url: http://127.0.0.1/healthz
+  register: web_health
+  until: web_health.status == 200
+  retries: 5
+  delay: 1
