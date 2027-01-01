@@ -37,6 +37,7 @@ jobs:
           KUBESEAL_VERSION: 0.41.2
           KUBECONFORM_VERSION: v0.8.0
         run: |
+          cd "$(mktemp -d)" # ใน labs/gitops มีโฟลเดอร์ชื่อ argocd อยู่แล้ว
           gh=https://github.com
           get() { curl -fsSL --retry 3 "$@"; }
           get -o kind "$gh/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64"
@@ -54,7 +55,6 @@ jobs:
           tar xzf kubeseal.tgz kubeseal
           tar xzf kubeconform.tgz kubeconform
           sudo install -m 0755 kind kubectl argocd kubeseal kubeconform /usr/local/bin/
-          rm kind kubectl argocd kubeseal* kubeconform*
       - run: ./up.sh
       - name: Run the lesson examples
         env:
