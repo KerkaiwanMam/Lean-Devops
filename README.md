@@ -5,9 +5,9 @@
 - เรียนเพื่อย้ายสายงาน: อ่าน [CAREER.md](CAREER.md) คู่กัน มีช่วงเวลาที่ควรเริ่มสมัคร, portfolio และคำถามสัมภาษณ์
 - เจอศัพท์ที่ไม่รู้จัก: เปิด [พจนานุกรมศัพท์ฉบับเข้าใจง่าย](GLOSSARY.md)
 - อยากลงมือเลย: เริ่มที่ [Docker](lessons/04-containers.md) และ [CI/CD](lessons/05-cicd.md) ซึ่งละเอียดที่สุด มี[แอปตัวอย่าง](labs/demo)ที่รันได้จริง
-- ซ้อมสัมภาษณ์: [รอบ 1](interview/round-1.md) DevOps, Git, Docker และ Jenkins · [รอบ 2](interview/round-2.md) AWS · [รอบ 3](interview/round-3.md) storage, database และ HA
-- เนื้อหาที่กำลังจะเพิ่ม (Terraform และ Kubernetes เชิงลึก, E2E project): ดู [แผน 10 รอบ](CONTENT-PLAN.md)
-- ข้อมูลตรวจสอบล่าสุด: 1 มกราคม 2027 สำหรับ Git, Docker, Jenkins และ AWS ส่วนที่เหลือ 27 ธันวาคม 2026
+- ซ้อมสัมภาษณ์: [รอบ 1](interview/round-1.md) DevOps, Git, Docker และ Jenkins · [รอบ 2](interview/round-2.md) AWS · [รอบ 3](interview/round-3.md) storage, database และ HA · [รอบ 5](interview/round-5.md) Kubernetes
+- เนื้อหาที่กำลังจะเพิ่ม (Terraform เชิงลึก, EKS, E2E project): ดู [แผน 10 รอบ](CONTENT-PLAN.md)
+- ข้อมูลตรวจสอบล่าสุด: 1 มกราคม 2027 สำหรับ Git, Docker, CI/CD, AWS และ Kubernetes ส่วนที่เหลือ 27 ธันวาคม 2026
 - แหล่งอ้างอิงทั้งหมด พร้อมข้อจำกัดในการตรวจสอบ: [RESOURCES.md](RESOURCES.md)
 
 ## DevOps คืออะไร และต้องเก่งเรื่องอะไร
@@ -54,7 +54,7 @@ flowchart LR
 | ☐ | **[5. CI/CD](lessons/05-cicd.md)** (12 ตอน) | 11–13 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
 | ☐ | **[6. Cloud (AWS)](lessons/06-cloud.md)** (11 ตอน) | 14–17 | แอปหลายเครื่องใน VPC ที่ออกแบบเอง เครื่องหนึ่งล่มแล้วยังใช้ได้ |
 | ☐ | [7. Infrastructure as Code](lessons/07-iac.md) | 18–19 | ลบและสร้างระบบของบท 6 ใหม่ด้วยคำสั่งเดียว |
-| ☐ | [8. Kubernetes](lessons/08-kubernetes.md) | 20–23 | แอปบน cluster ที่ update โดยไม่ล่ม |
+| ☐ | **[8. Kubernetes](lessons/08-kubernetes.md)** (11 ตอน) | 20–23 | แอปบน cluster ที่ update โดยไม่ล่ม |
 | ☐ | [9. GitOps และการปล่อยเวอร์ชัน](lessons/09-gitops.md) | 24 | deploy และ rollback ผ่าน Git เท่านั้น |
 | ☐ | [10. Observability และ SRE](lessons/10-observability-sre.md) | 25–26 | SLO, dashboard, alert และ postmortem |
 | ☐ | [11. DevSecOps](lessons/11-devsecops.md) | 27 | pipeline ที่สแกน เซ็น และตรวจ image |

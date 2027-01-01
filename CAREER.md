@@ -74,7 +74,7 @@
 
 ## ซ้อมสัมภาษณ์
 
-ตอบออกเสียงโดยไม่เปิดโน้ต ข้อละไม่เกิน 3 นาที ชุดที่มีโครงคำตอบ: [รอบ 1 DevOps, Git, Docker, Jenkins](interview/round-1.md)
+ตอบออกเสียงโดยไม่เปิดโน้ต ข้อละไม่เกิน 3 นาที ชุดที่มีโครงคำตอบ: [รอบ 1 DevOps, Git, Docker, Jenkins](interview/round-1.md) · [รอบ 2 AWS](interview/round-2.md) · [รอบ 3 storage, database, HA](interview/round-3.md) · [รอบ 5 Kubernetes](interview/round-5.md)
 
 | คำถาม | บท |
 |---|---|

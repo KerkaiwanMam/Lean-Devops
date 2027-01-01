@@ -17,11 +17,12 @@
 | S3, EBS, EFS, database | ✅ [6.6–6.8](lessons/aws/6-s3.md) | – |
 | Load balancing, Auto Scaling, Route 53, CloudFront | ✅ [6.9–6.11](lessons/aws/9-load-balancing.md) | – |
 | Terraform | 🟡 [บท 7](lessons/07-iac.md) | 4 |
-| Kubernetes | 🟡 [บท 8](lessons/08-kubernetes.md) | 5, 6 |
+| Kubernetes, Kustomize, Helm | ✅ [บท 8](lessons/08-kubernetes.md) เขียนใหม่เป็น 11 ตอน | – |
+| EKS และ GitOps | 🟡 [บท 9](lessons/09-gitops.md) มีแต่หลัก | 6 |
 | AWS security และ monitoring | 🟡 [บท 10](lessons/10-observability-sre.md), [11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่ใช่บริการของ AWS | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม, [รอบ 5](interview/round-5.md) 14 คำถาม | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -65,14 +66,14 @@ flowchart LR
 | 2 | 20 | แอปบน EC2 ใน VPC ที่ออกแบบเอง |
 | 3 | 20 | แอปหลายเครื่องหลัง load balancer ที่เครื่องหนึ่งล่มแล้วยังใช้ได้ |
 | 4 | 16 | ระบบของรอบ 2–3 ที่สร้างและลบได้ด้วยคำสั่งเดียว |
-| 5 | 28 | แอปบน Kubernetes ที่ update โดยไม่ล่ม |
-| 6 | 20 | แอปบน EKS ที่ deploy ผ่าน Git |
+| 5 | 37 | แอปบน Kubernetes ที่ update โดยไม่ล่ม |
+| 6 | 16 | แอปบน EKS ที่ deploy ผ่าน Git |
 | 7 | 20 | dashboard, alert และรายงานตรวจความปลอดภัย |
 | 8 | 12 | แผนย้ายระบบ และผลซ้อมกู้คืนที่จับเวลาจริง |
 | 9 | 24 | โปรเจกต์ครบวงจรสำหรับ portfolio |
 | 10 | 12 | คลังคำถามพร้อมคำตอบของตัวเอง |
 
-รวมประมาณ 184 ชั่วโมง หรือราว 20 สัปดาห์ที่ 9 ชั่วโมงต่อสัปดาห์ ไม่รวมบท Docker และ CI/CD **เริ่มสมัครงานได้หลังรอบ 6** ไม่ต้องรอจบรอบ 10
+รวมประมาณ 189 ชั่วโมง หรือราว 21 สัปดาห์ที่ 9 ชั่วโมงต่อสัปดาห์ ไม่รวมบท Docker และ CI/CD **เริ่มสมัครงานได้หลังรอบ 6** ไม่ต้องรอจบรอบ 10
 
 ---
 
@@ -123,7 +124,9 @@ flowchart LR
 
 **ลงลึก:** แปลงระบบของรอบ 2–3 ทั้งหมดเป็นโค้ด รวมถึงของที่สร้างด้วยมือไว้แล้ว
 
-## รอบ 5: Kubernetes แกนหลัก
+## รอบ 5: Kubernetes แกนหลัก ✅ เสร็จแล้ว
+
+เริ่มอ่านที่ [บท 8](lessons/08-kubernetes.md) lab อยู่ใน [`labs/k8s`](labs/k8s/README.md) ทำก่อนรอบ 4 เพราะใช้ kind ในเครื่อง ไม่ต้องรอ AWS รวม Kustomize และ Helm จากรอบ 6 มาด้วย
 
 1. **สถาปัตยกรรม:** เกิดอะไรขึ้นหลัง `kubectl apply` ตั้งแต่ต้นจนจบ
 2. **Workload:** Pod, Deployment, StatefulSet, DaemonSet, Job
@@ -140,8 +143,7 @@ flowchart LR
 1. **ECR:** เก็บ image, lifecycle, สแกน
 2. **ECS/Fargate เทียบ EKS:** เลือกอย่างไร พร้อมเทียบค่าใช้จ่าย
 3. **EKS:** node group, Auto Mode, สิทธิ์ของ Pod, load balancer, storage
-4. **Helm และ Kustomize:** เขียน chart ของ `demo`
-5. **GitOps ด้วย Argo CD:** deploy, rollback, canary
+4. **GitOps ด้วย Argo CD:** deploy, rollback, canary
 
 **ลงลึก:** ทำทุกอย่างบน kind ในเครื่องก่อน แล้วขึ้น EKS จริงครั้งเดียวและลบภายในวันนั้น
 
@@ -208,7 +210,8 @@ flowchart LR
 | เนื้อหา | วิธีทดสอบ | ข้อจำกัด |
 |---|---|---|
 | Terraform, IAM, VPC, S3 | รันกับ AWS จำลอง (moto) ลองสร้าง VPC, subnet, security group และ IAM role สำเร็จแล้ว | ไม่ได้พิสูจน์ว่า network หรือสิทธิ์ทำงานจริง และไม่เห็นค่าใช้จ่าย |
-| Kubernetes, Helm, Argo CD | จะรัน kind บน GitHub Actions เพราะเครื่องที่ผมใช้เปิด kind ไม่ได้ | ยังไม่ได้ลอง |
+| Kubernetes, Helm | รัน kind ทั้งในเครื่องและบน GitHub Actions ผ่านแล้ว | ไม่มี load balancer และ disk ของ cloud จริง |
+| Argo CD | จะรันบน kind แบบเดียวกัน | ยังไม่ได้ลอง |
 | Jenkins | รันทั้งชุดบน GitHub Actions ผ่านแล้ว | ไม่ได้ทดสอบ webhook และ multibranch |
 | EKS, CloudFront, GuardDuty | ตรวจจากเอกสารและไวยากรณ์ | **คุณต้องลองในบัญชีตัวเอง** |
 

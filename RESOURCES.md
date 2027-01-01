@@ -32,7 +32,7 @@
 | IAM quiz 15 ข้อ (บท 6.2) | เฉลย 13 ข้อตรงกับตัวประเมินของ moto อีก 2 ข้อที่มีเงื่อนไข Region ตรวจจากเอกสาร ยังไม่ได้ถาม AWS จริง รัน `quiz.sh --check` เพื่อเทียบได้ |
 | OIDC กับ GitHub, `aws login`, ขยาย disk, อาการในตาราง 8 สาเหตุ (บท 6) | มาจากเอกสารและหลักการ network ยังไม่ได้รันใน AWS จริง ยกเว้นข้อ 6 ที่ลองใน container |
 | Terraform backend (บท 7) | ผ่าน `fmt` และ `validate` ด้วย Terraform 1.17.3 แต่ไม่ได้ต่อ S3 จริง |
-| Kubernetes manifest (บท 8) | API server v1.34 รับแบบ server-side dry run แต่ยังไม่ได้รัน Pod จริง |
+| Kubernetes (บท 8) | รันจริงด้วย kind v1.37 ทั้ง 3 เครื่อง เมื่อ 1 มกราคม 2027 บน GitHub มี 6 ชุด: อัปเดตระหว่างมี traffic, NetworkPolicy กับ Gateway, HPA, Kustomize กับ Helm, กู้ etcd และโจทย์ซ่อม 12 ข้อ **ยังไม่ได้รัน:** load balancer และ disk ของ cloud, HTTPS ที่ Gateway, encryption at rest, `kubeadm upgrade`, Cluster Autoscaler |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
 
 ## ภาพรวมและงานวิจัย
@@ -84,7 +84,9 @@
 
 - [Learn Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) · [Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/) · [kind](https://kind.sigs.k8s.io/docs/user/quick-start/)
 - [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) · [Secrets good practices](https://kubernetes.io/docs/concepts/security/secrets-good-practices/) · [Security checklist](https://kubernetes.io/docs/concepts/security/security-checklist/)
-- [Ingress NGINX retirement](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)
+- [Ingress NGINX retirement](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) · [Gateway API](https://gateway-api.sigs.k8s.io/) · [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/) · [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) · [HPA](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) · [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
+- [etcd สำรองและกู้](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) · [Version skew](https://kubernetes.io/releases/version-skew-policy/) · [Helm](https://helm.sh/docs/) · [หลักสูตร CKA ของ CNCF](https://github.com/cncf/curriculum)
 
 ## Observability และ SRE
 

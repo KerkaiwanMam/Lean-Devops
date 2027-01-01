@@ -1,145 +1,81 @@
 # บทที่ 8: Kubernetes
 
-**เป้าหมาย:** รันแอปบน cluster ให้ update ได้โดยผู้ใช้ไม่รู้สึก และไล่ปัญหาได้เป็นระบบ
+**เป้าหมาย:** รันแอปบน cluster ให้อัปเดตได้โดยผู้ใช้ไม่รู้สึก ทนเครื่องดับ และไล่ปัญหาได้เป็นระบบ
 
-ผลสำรวจ CNCF ปี 2025 พบว่า 82% ของผู้ใช้ container รัน Kubernetes ใน production เพิ่มจาก 66% ในปี 2023 ([CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/)) ตัวเลขนี้นับเฉพาะองค์กรที่ใช้ container อยู่แล้ว จึงไม่ได้แปลว่าทุกบริษัทต้องใช้ แอปไม่กี่ตัวมักง่ายกว่าถ้าใช้ ECS หรือ Compose
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#kubernetes)
 
-## 8.1 แนวคิดเดียวที่ต้องเข้าใจก่อน
+## Kubernetes แก้ปัญหาอะไร
 
-เราประกาศ **desired state** แล้ว controller คอยเทียบกับของจริงและแก้ให้ตรงกันไม่หยุด เช่น บอกว่าต้องมี 2 Pod ลบไปหนึ่ง ระบบจะสร้างใหม่เอง
+Compose ดูแล container บน *เครื่องเดียว* เครื่องดับคือแอปดับ พอมีหลายเครื่องต้องมีคนคอยตอบว่า ตัวนี้ไปอยู่เครื่องไหน ตัวที่ตายใครเปิดใหม่ ใครบอกแอปอื่นว่าย้ายไปไหนแล้ว Kubernetes ตอบคำถามเหล่านี้แทน
 
-**ส่วนประกอบ**
+แนวคิดเดียวที่ใช้ทั้งบท: **เราบอกว่าอยากได้อะไร แล้วมันคอยเทียบกับของจริงและแก้ให้ตรงกันไม่หยุด**
 
-- Control plane: `kube-apiserver` ทางเข้าเดียวของทุกคำสั่ง, `etcd` เก็บสถานะ, `scheduler` เลือก node, `controller-manager` ปรับให้ตรง
-- Node: `kubelet` ดูแล Pod, container runtime, และ network plugin (CNI)
-
-## 8.2 Object หลัก
-
-| Object | หน้าที่ |
-|---|---|
-| Pod | หน่วยเล็กสุด ตายแล้วไม่ฟื้น จึงไม่สร้างตรง ๆ |
-| Deployment | ดูแลจำนวน Pod, rolling update, rollback |
-| Service | ชื่อและ IP คงที่ หน้า Pod ที่เปลี่ยนตลอด |
-| ConfigMap / Secret | config และค่าลับ |
-| StatefulSet, PVC | งานที่ต้องเก็บข้อมูล |
-| Job / CronJob | งานที่ทำแล้วจบ หรือทำตามเวลา |
-| Gateway / HTTPRoute | รับ traffic จากภายนอก |
-
-**เรียน Gateway API ไม่ใช่ ingress-nginx** โครงการ Ingress NGINX ประกาศยุติ โดยดูแลถึงมีนาคม 2026 หลังจากนั้นไม่มี security patch และแนะนำให้ย้ายไป Gateway API ([Kubernetes](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)) ตัว Ingress API ยังอยู่ แต่หยุดเพิ่มความสามารถแล้ว ([Google Open Source](https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html)) จึงยังควรอ่าน Ingress ออก เพราะระบบเดิมใช้อยู่มาก
-
-## 8.3 Manifest ที่พร้อมใช้งาน
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: demo
-spec:
-  replicas: 2
-  selector:
-    matchLabels: { app: demo }
-  template:
-    metadata:
-      labels: { app: demo }
-    spec:
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        seccompProfile: { type: RuntimeDefault }
-      containers:
-        - name: demo
-          image: demo:1
-          ports:
-            - containerPort: 8080
-          resources:
-            requests: { cpu: 50m, memory: 128Mi }
-            limits: { memory: 128Mi }
-          readinessProbe:
-            httpGet: { path: /healthz, port: 8080 }
-            periodSeconds: 5
-          livenessProbe:
-            httpGet: { path: /healthz, port: 8080 }
-            periodSeconds: 10
-            failureThreshold: 3
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: demo
-spec:
-  selector: { app: demo }
-  ports:
-    - port: 80
-      targetPort: 8080
+```mermaid
+flowchart LR
+  Y[YAML<br/>อยากได้ 3 ตัว] --> A[(API server<br/>และ etcd)]
+  A --> C[controller<br/>เทียบแล้วแก้]
+  C --> N[node<br/>เปิด container]
+  N -- มีจริง 2 ตัว --> A
 ```
 
-**Probe** ([Kubernetes](https://kubernetes.io/docs/concepts/workloads/pods/probes/))
+### ต้องใช้ไหม
 
-- **readiness** ไม่ผ่าน → หยุดส่ง traffic แต่ไม่ restart
-- **liveness** ไม่ผ่าน → restart container **อย่าให้ liveness ตรวจ database** ถ้า database ล่ม ทุก Pod จะ restart วนไป
-- **startup** ใช้กับแอปที่เปิดช้า probe อื่นจะเริ่มหลังตัวนี้ผ่าน
+ผลสำรวจ CNCF ปี 2025 พบว่า 82% ของผู้ใช้ container รัน Kubernetes ใน production เพิ่มจาก 66% ในปี 2023 ([CNCF](https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/)) ตัวเลขนี้นับเฉพาะองค์กรที่ใช้ container อยู่แล้ว จึงควรเป็นสำหรับหางาน แต่ไม่ได้แปลว่าทุกระบบต้องใช้ **แอปไม่กี่ตัวใช้ ECS หรือ Compose ง่ายกว่ามาก** มีของต้องดูแลน้อยกว่า
 
-**Resources**
+## บทย่อย
 
-- `requests` ใช้ตัดสินว่าจะวางที่ node ไหน ส่วน `limits` คือเพดาน
-- memory เกิน limit → ถูก kill (`OOMKilled`) ส่วน CPU เกิน → ถูกหน่วงให้ช้าลง
+อ่านเรียงกัน ทุกตอนมีผลลัพธ์จากการรันจริง, แบบฝึก, โจทย์ทำให้พัง และคำถามพร้อมเฉลย รวมราว 37 ชั่วโมงเมื่อทำแบบฝึกครบ
 
-## 8.4 ความปลอดภัยของ cluster
+**พื้นฐานถึงใช้งานได้จริง**
 
-- Secret **ไม่ถูกเข้ารหัสใน etcd โดยปริยาย** base64 ไม่ใช่การเข้ารหัส ต้องเปิด encryption at rest ([Kubernetes](https://kubernetes.io/docs/concepts/security/secrets-good-practices/))
-- RBAC: ใช้ RoleBinding ใน namespace ก่อน ClusterRoleBinding และเลี่ยง wildcard คนที่สร้าง Pod ได้ จะอ่าน Secret ใน namespace นั้นได้โดยอ้อม ([RBAC](https://kubernetes.io/docs/concepts/security/rbac-good-practices/))
-- NetworkPolicy: เริ่มจาก deny ทั้งหมดแล้วเปิดเท่าที่ใช้ CNI ต้องรองรับด้วย
-- ใช้ Pod Security Standards ระดับ `restricted` กับแอปทั่วไป
-
-## 8.5 ลำดับการไล่ปัญหา
-
-หัวข้อนี้หนักที่สุดในข้อสอบ CKA (30%)
-
-```bash
-kubectl get pods -o wide
-kubectl describe pod <pod>
-kubectl logs <pod> --previous
-kubectl get events --sort-by=.lastTimestamp
-kubectl get endpointslices -l kubernetes.io/service-name=demo
-kubectl debug -it <pod> --image=busybox --target=demo
-```
-
-| สถานะ | ตรวจอะไร |
+| ตอน | เรียนแล้วทำอะไรได้ |
 |---|---|
-| `Pending` | ทรัพยากรไม่พอ, taint, PVC ยังไม่ผูก |
-| `ImagePullBackOff` | ชื่อหรือ tag ผิด, ไม่มีสิทธิ์ดึง |
-| `CrashLoopBackOff` | `logs --previous`, config ขาด, liveness เข้มเกินไป |
-| `Running` แต่เข้าไม่ได้ | EndpointSlice ว่าง แปลว่า label ไม่ตรงหรือ readiness ไม่ผ่าน |
+| [8.1 เริ่มต้น](k8s/1-start.md) | เปิด cluster ในเครื่อง และรู้ว่าแต่ละส่วนทำอะไร |
+| [8.2 Pod ถึง Deployment](k8s/2-workloads.md) | เปลี่ยนเวอร์ชันและย้อนกลับได้ |
+| [8.3 Service, DNS และ Gateway](k8s/3-network.md) | ให้แอปคุยกัน และเปิดให้คนนอกเข้า |
+| [8.4 อัปเดตโดยผู้ใช้ไม่รู้สึก](k8s/4-release.md) | deploy โดยพลาด 0 ครั้ง วัดได้จริง |
+| [8.5 ConfigMap และ Secret](k8s/5-config.md) | แยก config และรู้ว่า Secret ลับแค่ไหน |
+| [8.6 ข้อมูลและงานแบบอื่น](k8s/6-storage-jobs.md) | เก็บข้อมูลไม่ให้หาย งานตามเวลา |
 
-## 8.6 จัดการ manifest หลาย environment
+**ใช้กับงานจริงอย่างมั่นใจ**
 
-- **Kustomize** มีใน `kubectl` แก้ทับเฉพาะส่วนที่ต่าง เหมาะกับแอปของเราเอง
-- **Helm** เป็น package มี template เหมาะกับการติดตั้งของคนอื่น
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [8.7 ทรัพยากรและการขยาย](k8s/7-scheduling.md) | ตั้ง requests, ขยายเอง, ทนเครื่องดับ |
+| [8.8 ความปลอดภัย](k8s/8-security.md) | จำกัดสิทธิ์ และกั้น network แบบพิสูจน์ได้ |
+| [8.9 Kustomize และ Helm](k8s/9-packaging.md) | หลาย environment โดยไม่ copy |
+| [8.10 ไล่ปัญหา](k8s/10-debug.md) | หาสาเหตุเป็นลำดับ พร้อมโจทย์ซ่อม 12 ข้อ |
+| [8.11 ดูแล cluster](k8s/11-operate.md) | สำรอง กู้คืน อัปเกรด และโจทย์แบบ CKA |
+
+เวลาน้อย? ทำ 8.1–8.5 กับ 8.10 ก่อน เป็นส่วนที่ใช้ทุกวัน
 
 ## Lab
 
-ใช้ [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) รัน cluster ในเครื่อง ไม่มีค่าใช้จ่าย
+ใช้ [kind](https://kind.sigs.k8s.io/) รัน cluster 3 เครื่องใน Docker **ไม่มีค่าใช้จ่าย** ต้องมี memory ว่างราว 4 GB
 
-1. ทำ [Learn Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) ให้ครบ 6 ส่วน
-2. โหลด image เข้า cluster ด้วย `kind load docker-image demo:1` แล้ว deploy manifest ข้างต้นพร้อม Redis
-3. ยิง request ต่อเนื่องระหว่างเปลี่ยนเวอร์ชัน ต้องไม่มี request ที่ล้มเหลว ถ้ามี ให้ศึกษา graceful shutdown และ `preStop`
-4. ใส่ label `pod-security.kubernetes.io/enforce=restricted` ให้ namespace แล้วแก้จนทุก Pod ผ่าน
-5. **ทำให้พัง 5 แบบ:** tag ผิด, label ของ Service ไม่ตรง, memory limit 20Mi, readiness path ผิด, ขอ CPU 100 core แต่ละแบบให้เพื่อนหรือ script สุ่ม แล้วจับเวลาที่หาเจอ
+```bash
+cd labs/k8s
+./up.sh
+```
 
-## เช็กความเข้าใจ
+ไฟล์ทั้งหมดอยู่ใน [`labs/k8s`](../labs/k8s/README.md) และ [`k8s-lab.yml`](../.github/workflows/k8s-lab.yml) รันซ้ำบน GitHub ทุกครั้งที่แก้ ถ้าเครื่องคุณเปิด kind ไม่ไหว fork แล้วดูผลจากที่นั่นได้
 
-1. readiness กับ liveness ไม่ผ่าน ผลต่างกันอย่างไร
-2. Pod เป็น `Running` แต่เรียกผ่าน Service ไม่ได้ ตรวจอะไรก่อน
-3. ทำไมค่าใน Secret ที่เป็น base64 จึงไม่ปลอดภัย
+## สอบจบบท
 
-<details><summary>เฉลย</summary>
+ทำโดยไม่เปิดบทเรียน เปิดเอกสาร kubernetes.io ได้
 
-1. readiness ถอด Pod ออกจาก Service ส่วน liveness restart container
-2. EndpointSlice ว่างหรือไม่ ถ้าว่างให้ตรวจ label selector และ readiness
-3. base64 เป็นการแปลงรูปแบบ ใครอ่านได้ก็ถอดกลับได้ ต้องคุมด้วย RBAC และเข้ารหัสใน etcd
-</details>
+1. จาก namespace ว่าง เขียน manifest ของ `demo` กับ Redis เอง ให้ผ่านทุกข้อนี้
+   - [ ] 3 ตัว กระจายคนละเครื่อง
+   - [ ] ผ่าน Pod Security ระดับ `restricted`
+   - [ ] มี requests, memory limit, readiness probe
+   - [ ] ข้อมูลใน Redis อยู่ต่อเมื่อลบ Pod
+   - [ ] มีแค่ `demo` ที่ต่อ Redis ได้ และพิสูจน์แล้ว
+2. เปลี่ยนเวอร์ชันระหว่างยิง `load.sh` ต้องพลาด 0 ครั้ง
+3. ปล่อยเวอร์ชันที่เสีย ผู้ใช้ต้องไม่รู้สึก แล้วย้อนกลับ
+4. drain เครื่องหนึ่งระหว่างยิง ต้องพลาด 0 ครั้ง
+5. ให้เพื่อนสุ่มโจทย์ซ่อม 3 ข้อ ทำให้ได้ภายใน 15 นาที
+6. ตอบ[คำถามสัมภาษณ์รอบ 5](../interview/round-5.md) ได้ครบ และอธิบายปากเปล่า 3 นาที: ตั้งแต่พิมพ์ `kubectl apply` จนผู้ใช้เปิดเว็บได้ ผ่านใครบ้าง
+
+ผ่านข้อ 1–4 แล้ว ใส่ผลที่คุณวัดเองลงใน README ของ portfolio เช่น **"อัปเดตระหว่างมี traffic 20,000 request พลาด 0"** พร้อมไฟล์ที่ทำให้ได้ผลนั้น มีน้ำหนักกว่าคำว่า "ใช้ Kubernetes เป็น"
 
 [← ก่อนหน้า](07-iac.md) · [ถัดไป: GitOps →](09-gitops.md)
