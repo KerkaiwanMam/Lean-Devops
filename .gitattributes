@@ -1,0 +1,2 @@
+*.sh text eol=lf
+labs/docker/drills/1-not-found/start.sh -text

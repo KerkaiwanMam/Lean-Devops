@@ -18,7 +18,13 @@
 | อาการและ exit code (บท 4.4) | รันจริงเฉพาะ 126, 127, 137 และการดึงความลับจาก layer |
 | `demo-ci.yml` (บท 5.2) | รันผ่านบน GitHub จริง |
 | `release.yml` (บท 5.3, 5.4) | ผ่าน actionlint แต่ยังไม่ได้ push image หรือ deploy ผ่าน SSH จริง |
-| GitLab CI, Jenkins (บท 5.5) | ยังไม่ได้รัน |
+| ตัวอย่างสั้นของ GitLab CI และ Jenkins ใน 5.5 | ยังไม่ได้รัน |
+| Jenkins lab (บท 5.6, 5.7) | เปิดทั้งชุดและรัน pipeline ของ `demo` ผ่านบน GitHub จริง |
+| ตัวอย่างใน 5.7 เรื่อง `when`, `input`, credentials, trigger, shared library และคำสั่งสำรองใน 5.8 | ยังไม่ได้รัน |
+| โจทย์ container พัง 6 ข้อ | รันจริงทั้งแบบพังและแบบเฉลย มี CI ตรวจ |
+| ตัวอย่าง Go และ Node (บท 4.6) | build และรันแบบจำกัดสิทธิ์ผ่านบน GitHub จริง เวลาและขนาดของ Go วัดในเครื่องทดสอบ |
+| Docker 4.5–4.8 | พฤติกรรมหลักรันจริง ได้แก่ capability, PID 1, network, สิทธิ์ไฟล์, สำรอง volume, หมุน log, restart และการรวมไฟล์ Compose ส่วนเว็บ static, `compose watch` และ PostgreSQL ยังไม่ได้รัน |
+| Git 5 โจทย์ (บท 3) | สร้าง repo แล้วแก้ครบทุกข้อ |
 | Terraform backend (บท 7) | ผ่าน `fmt` และ `validate` ด้วย Terraform 1.17.3 แต่ไม่ได้ต่อ S3 จริง |
 | Kubernetes manifest (บท 8) | API server v1.34 รับแบบ server-side dry run แต่ยังไม่ได้รัน Pod จริง |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
@@ -41,6 +47,9 @@
 
 ## Container, CI/CD และ GitOps
 
+- Git: [Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects) · [Reset Demystified](https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified) · [Rebasing](https://git-scm.com/book/en/v2/Git-Branching-Rebasing) · [GitHub: Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) · [DORA: Trunk-based development](https://dora.dev/capabilities/trunk-based-development/)
+- Docker เชิงลึก: [Storage drivers](https://docs.docker.com/engine/storage/drivers/select-storage-driver/) · [Bridge network](https://docs.docker.com/engine/network/drivers/bridge/) · [Cache](https://docs.docker.com/build/cache/optimize/) · [Multi-platform](https://docs.docker.com/build/building/multi-platform/) · [Logging](https://docs.docker.com/engine/logging/configure/) · [Merge Compose files](https://docs.docker.com/reference/compose-file/merge/)
+- Jenkins: [ติดตั้งด้วย Docker](https://www.jenkins.io/doc/book/installing/docker/) · [Controller isolation](https://www.jenkins.io/doc/book/security/controller-isolation/) · [Using a Jenkinsfile](https://www.jenkins.io/doc/book/pipeline/jenkinsfile/) · [Shared libraries](https://www.jenkins.io/doc/book/pipeline/shared-libraries/) · [Configuration as Code](https://www.jenkins.io/doc/book/managing/casc/) · [Backup](https://www.jenkins.io/doc/book/system-administration/backing-up/)
 - Docker: [Port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Volume และ bind mount](https://docs.docker.com/learn/content/keep-data-with-volumes-and-bind-mounts/) · [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/) · [Build secrets](https://docs.docker.com/build/building/secrets/)
 - GitHub: [Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) · [Environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) · [Dependency caching](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching)
 - [GitLab: Migrate from GitHub Actions](https://docs.gitlab.com/ci/migration/github_actions/) · [Jenkins: Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/)

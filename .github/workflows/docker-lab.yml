@@ -18,6 +18,13 @@ jobs:
         with:
           persist-credentials: false
       - run: labs/docker/drills/check.sh
+      - name: Check limits shown in lesson 4.5 (cgroup v2)
+        run: |
+          docker info --format 'cgroup v{{.CgroupVersion}}'
+          docker run --rm --memory 64m --cpus 0.5 alpine:3 \
+            sh -c 'cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max' | tee limits.txt
+          grep --line-regexp 67108864 limits.txt
+          grep --line-regexp '50000 100000' limits.txt
 
   examples:
     runs-on: ubuntu-latest

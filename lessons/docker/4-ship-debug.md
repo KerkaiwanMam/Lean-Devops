@@ -140,4 +140,4 @@ docker inspect <ชื่อ> --format '{{.State.OOMKilled}}'
 3. ดู exit code จาก `docker ps -a` แล้วเปิด shell แทนแอปด้วย `--entrypoint sh` เพื่อลองรันคำสั่งเอง
 </details>
 
-[← 4.3](3-compose.md) · [สอบจบบท 4](../04-containers.md#สอบจบบท) · [ถัดไป: บท 5 CI/CD →](../05-cicd.md)
+[← 4.3](3-compose.md) · [ถัดไป: 4.5 ข้างใน Docker →](5-internals.md)

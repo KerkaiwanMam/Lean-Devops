@@ -5,8 +5,9 @@
 - เรียนเพื่อย้ายสายงาน: อ่าน [CAREER.md](CAREER.md) คู่กัน มีช่วงเวลาที่ควรเริ่มสมัคร, portfolio และคำถามสัมภาษณ์
 - เจอศัพท์ที่ไม่รู้จัก: เปิด [พจนานุกรมศัพท์ฉบับเข้าใจง่าย](GLOSSARY.md)
 - อยากลงมือเลย: เริ่มที่ [Docker](lessons/04-containers.md) และ [CI/CD](lessons/05-cicd.md) ซึ่งละเอียดที่สุด มี[แอปตัวอย่าง](labs/demo)ที่รันได้จริง
-- เนื้อหาที่กำลังจะเพิ่ม (AWS เชิงลึก, Jenkins, E2E project, สัมภาษณ์): ดู [แผน 10 รอบ](CONTENT-PLAN.md)
-- ข้อมูลตรวจสอบล่าสุด: 27 ธันวาคม 2026
+- ซ้อมสัมภาษณ์: [คำถามรอบ 1](interview/round-1.md) DevOps, Git, Docker และ Jenkins
+- เนื้อหาที่กำลังจะเพิ่ม (AWS เชิงลึก, E2E project, สัมภาษณ์ AWS): ดู [แผน 10 รอบ](CONTENT-PLAN.md)
+- ข้อมูลตรวจสอบล่าสุด: 1 มกราคม 2027 สำหรับ Git, Docker และ Jenkins ส่วนที่เหลือ 27 ธันวาคม 2026
 - แหล่งอ้างอิงทั้งหมด พร้อมข้อจำกัดในการตรวจสอบ: [RESOURCES.md](RESOURCES.md)
 
 ## DevOps คืออะไร และต้องเก่งเรื่องอะไร
@@ -18,7 +19,7 @@ DevOps ไม่ใช่ชื่อเครื่องมือ แต่เ
 | กลุ่มทักษะ | สิ่งที่ต้องทำเป็น | เครื่องมือหลักในแผนนี้ | บท |
 |---|---|---|---|
 | **พื้นฐานระบบ** | ใช้ Linux, แก้ปัญหา network, เขียน script | Bash, systemd, Python, Git | 1–3 |
-| **ส่งมอบซอฟต์แวร์** | สร้าง image, ทดสอบและ deploy อัตโนมัติ | Docker, GitHub Actions, Argo CD | 4, 5, 9 |
+| **ส่งมอบซอฟต์แวร์** | สร้าง image, ทดสอบและ deploy อัตโนมัติ | Docker, GitHub Actions, Jenkins, Argo CD | 4, 5, 9 |
 | **โครงสร้างพื้นฐาน** | สร้างและจัดการ cloud ด้วยโค้ด, ดูแล cluster | AWS, Terraform, Ansible, Kubernetes | 6–8 |
 | **ความเสถียร** | วัดผล, ตั้ง alert ที่มีความหมาย, รับมือ incident | Prometheus, Grafana, OpenTelemetry | 10 |
 | **ความปลอดภัย** | จัดการ secret และสิทธิ์, ป้องกัน supply chain | OIDC, Trivy, SBOM, SLSA | 11 และแทรกทุกบท |
@@ -45,19 +46,19 @@ flowchart LR
 
 | ✓ | บทเรียน | สัปดาห์ | ผลงานที่ต้องได้ |
 |---|---|---|---|
-| ☐ | [0. แนวคิดและตัวชี้วัด](lessons/00-foundations.md) | 1 | แผนผังเส้นทางของโค้ดจาก commit ถึงผู้ใช้ |
+| ☐ | [Intro DevOps](lessons/intro-devops.md) และ [0. แนวคิดและตัวชี้วัด](lessons/00-foundations.md) | 1 | แผนผังเส้นทางของโค้ดจาก commit ถึงผู้ใช้ |
 | ☐ | [1. Linux และ shell](lessons/01-linux.md) | 1–3 | service ที่รันด้วย systemd และ script ตรวจเครื่อง |
 | ☐ | [2. Networking](lessons/02-networking.md) | 4–5 | reverse proxy + HTTPS และบันทึกการไล่ปัญหา |
-| ☐ | [3. Git และ Python](lessons/03-git-python.md) | 6–7 | แอป `demo` พร้อม test และ pull request แรก |
-| ☐ | **[4. Docker](lessons/04-containers.md)** (4 ตอน) | 8–9 | แอปพร้อม database ที่เปิดด้วยคำสั่งเดียว |
-| ☐ | **[5. CI/CD](lessons/05-cicd.md)** (5 ตอน) | 10–11 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
-| ☐ | [6. Cloud (AWS)](lessons/06-cloud.md) | 12–13 | แอปรันบน cloud ใน VPC ที่ออกแบบเอง |
-| ☐ | [7. Infrastructure as Code](lessons/07-iac.md) | 14–15 | ลบและสร้างระบบของบท 6 ใหม่ด้วยคำสั่งเดียว |
-| ☐ | [8. Kubernetes](lessons/08-kubernetes.md) | 16–19 | แอปบน cluster ที่ update โดยไม่ล่ม |
-| ☐ | [9. GitOps และการปล่อยเวอร์ชัน](lessons/09-gitops.md) | 20 | deploy และ rollback ผ่าน Git เท่านั้น |
-| ☐ | [10. Observability และ SRE](lessons/10-observability-sre.md) | 21–22 | SLO, dashboard, alert และ postmortem |
-| ☐ | [11. DevSecOps](lessons/11-devsecops.md) | 23 | pipeline ที่สแกน เซ็น และตรวจ image |
-| ☐ | Capstone (ด้านล่าง) | 24 | repo สาธารณะที่คนอื่นทำตามได้ |
+| ☐ | **[3. Git และ Python](lessons/03-git-python.md)** (Git 3 ตอน) | 6–7 | แอป `demo` พร้อม test และ pull request แรก |
+| ☐ | **[4. Docker](lessons/04-containers.md)** (8 ตอน) | 8–10 | แอปพร้อม database ที่เปิดด้วยคำสั่งเดียว |
+| ☐ | **[5. CI/CD](lessons/05-cicd.md)** (8 ตอน) | 11–13 | pipeline ที่ทดสอบ สร้าง image และ rollback ได้เอง |
+| ☐ | [6. Cloud (AWS)](lessons/06-cloud.md) | 14–15 | แอปรันบน cloud ใน VPC ที่ออกแบบเอง |
+| ☐ | [7. Infrastructure as Code](lessons/07-iac.md) | 16–17 | ลบและสร้างระบบของบท 6 ใหม่ด้วยคำสั่งเดียว |
+| ☐ | [8. Kubernetes](lessons/08-kubernetes.md) | 18–21 | แอปบน cluster ที่ update โดยไม่ล่ม |
+| ☐ | [9. GitOps และการปล่อยเวอร์ชัน](lessons/09-gitops.md) | 22 | deploy และ rollback ผ่าน Git เท่านั้น |
+| ☐ | [10. Observability และ SRE](lessons/10-observability-sre.md) | 23–24 | SLO, dashboard, alert และ postmortem |
+| ☐ | [11. DevSecOps](lessons/11-devsecops.md) | 25 | pipeline ที่สแกน เซ็น และตรวจ image |
+| ☐ | Capstone (ด้านล่าง) | 26 | repo สาธารณะที่คนอื่นทำตามได้ |
 
 **ถ้าเรียนเพื่อย้ายสาย** เริ่มสมัครงานได้หลังจบบท 8 แล้วเรียนบท 9–11 ไประหว่างสัมภาษณ์
 

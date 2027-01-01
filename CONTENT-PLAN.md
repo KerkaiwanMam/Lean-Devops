@@ -8,11 +8,11 @@
 
 | หัวข้อ | ตอนนี้ | จะลงลึกในรอบ |
 |---|---|---|
-| Intro DevOps | 🟡 [บท 0](lessons/00-foundations.md) | 1 |
+| Intro DevOps | ✅ [Intro](lessons/intro-devops.md) และ [บท 0](lessons/00-foundations.md) | – |
 | CI ด้วย GitHub Actions | ✅ [บท 5](lessons/05-cicd.md) | – |
-| Docker | ✅ [บท 4](lessons/04-containers.md) | – |
-| Git | 🟡 [บท 3](lessons/03-git-python.md) | 1 |
-| Jenkins | 🟡 มีแค่ตารางเทียบ | 1 |
+| Docker | ✅ [บท 4](lessons/04-containers.md) ขยายเป็น 8 ตอน | – |
+| Git | ✅ [บท 3](lessons/03-git-python.md) | – |
+| Jenkins | ✅ [5.6–5.8](lessons/cicd/6-jenkins-start.md) | – |
 | AWS fundamentals, IAM, VPC | 🟡 [บท 6](lessons/06-cloud.md) | 2 |
 | EC2 | ❌ | 2 |
 | S3, EBS, EFS | ❌ | 3 |
@@ -23,7 +23,7 @@
 | AWS security และ monitoring | 🟡 [บท 10](lessons/10-observability-sre.md), [11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่ใช่บริการของ AWS | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -78,9 +78,9 @@ flowchart LR
 
 ---
 
-## รอบ 1: Intro DevOps, Git และ Jenkins
+## รอบ 1: Intro DevOps, Git และ Jenkins ✅ เสร็จแล้ว
 
-ปิดกลุ่ม CI/CD ให้ครบก่อน เพราะต่อจากบทที่เพิ่งเรียน
+เริ่มอ่านที่ [Intro DevOps](lessons/intro-devops.md) → [Git](lessons/03-git-python.md) → [Docker 4.5–4.8](lessons/docker/5-internals.md) → [Jenkins](lessons/cicd/6-jenkins-start.md) รอบนี้เพิ่ม Docker เชิงลึก 4 ตอนตามที่ขอ นอกเหนือจากรายการข้างล่าง
 
 1. **DevOps ในชีวิตจริง:** วงจร plan ถึง monitor, หน้าที่ของ DevOps, SRE, Platform และ Cloud Engineer, หนึ่งวันของคนทำงาน
 2. **Git เชิงลึก:** commit กับ branch ทำงานอย่างไรข้างใน, merge กับ rebase, แก้ conflict, กู้งานที่หาย, GitHub Flow เทียบ GitFlow
@@ -207,7 +207,7 @@ flowchart LR
 |---|---|---|
 | Terraform, IAM, VPC, S3 | รันกับ AWS จำลอง (moto) ลองสร้าง VPC, subnet, security group และ IAM role สำเร็จแล้ว | ไม่ได้พิสูจน์ว่า network หรือสิทธิ์ทำงานจริง และไม่เห็นค่าใช้จ่าย |
 | Kubernetes, Helm, Argo CD | จะรัน kind บน GitHub Actions เพราะเครื่องที่ผมใช้เปิด kind ไม่ได้ | ยังไม่ได้ลอง |
-| Jenkins | จะรันบน GitHub Actions เพราะเครื่องที่ผมใช้เข้าเว็บ plugin ไม่ได้ | ยังไม่ได้ลอง |
+| Jenkins | รันทั้งชุดบน GitHub Actions ผ่านแล้ว | ไม่ได้ทดสอบ webhook และ multibranch |
 | EKS, CloudFront, GuardDuty | ตรวจจากเอกสารและไวยากรณ์ | **คุณต้องลองในบัญชีตัวเอง** |
 
 ## ค่าใช้จ่าย AWS ที่ต้องระวัง

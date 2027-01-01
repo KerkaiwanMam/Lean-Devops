@@ -2,33 +2,19 @@
 
 **เป้าหมาย:** ทำงานร่วมกับทีมผ่าน pull request ได้ และมีแอป `demo` ที่ทุกบทถัดไปจะใช้
 
-## 3.1 Git ที่ต้องเข้าใจจริง
+## Git
 
-- commit คือ **snapshot** ของทั้งโปรเจกต์ ส่วน branch คือ **ป้ายชื่อ** ที่ชี้ไปยัง commit เข้าใจสองข้อนี้แล้วคำสั่งที่เหลือจะมีเหตุผล
-- สามพื้นที่: working tree → staging (`git add`) → repository (`git commit`)
-- `merge` เก็บประวัติตามจริง ส่วน `rebase` เขียนประวัติใหม่ให้เป็นเส้นตรง **อย่า rebase branch ที่คนอื่นใช้อยู่**
+เรียนตามลำดับ ตอนละประมาณ 1.5–2 ชั่วโมงรวม lab
 
-| สถานการณ์ | คำสั่ง |
+| ตอน | เรียนแล้วทำอะไรได้ |
 |---|---|
-| ย้อน commit ที่ push ไปแล้ว | `git revert <sha>` |
-| ย้อน commit ในเครื่อง แต่เก็บงานไว้ | `git reset --soft HEAD~1` |
-| ทำ commit หาย | `git reflog` |
-| หาว่า commit ไหนทำพัง | `git bisect` |
+| [3.1 Git ทำงานอย่างไรข้างใน](git/1-internals.md) | รู้ว่าแต่ละคำสั่งขยับอะไร ไม่ต้องท่องจำ |
+| [3.2 Branch, merge, rebase และทำงานเป็นทีม](git/2-branch-merge.md) | แก้ conflict โดยไม่เดา และส่ง PR ที่ดี |
+| [3.3 กู้งานและแก้ปัญหา](git/3-recover.md) | กู้ commit ที่หาย หาตัวต้นเหตุ และรับมือเมื่อความลับหลุด |
 
-ถ้า commit secret ไปแล้ว **ให้ยกเลิก secret นั้นทันที** การลบออกจากไฟล์ไม่พอ เพราะยังอยู่ในประวัติ
+งานที่ยังไม่เสร็จให้ merge เข้า `main` โดยซ่อนหลัง **feature flag** ไม่ใช่เก็บไว้ใน branch นาน ๆ และตั้ง branch protection ให้ต้องผ่าน CI กับ review ก่อน merge
 
-## 3.2 Trunk-based development
-
-DORA อธิบายว่าเป็นการใช้ branch อายุสั้น มี branch ที่ยังทำอยู่จำนวนน้อย และแทบไม่มีช่วง code freeze ถือเป็นส่วนหนึ่งของ continuous delivery ([DORA](https://dora.dev/capabilities/continuous-delivery/))
-
-ในทางปฏิบัติ:
-
-- แตก branch จาก `main` ทำงานเล็ก ๆ แล้ว merge กลับภายในหนึ่งถึงสองวัน
-- `main` ต้อง deploy ได้เสมอ
-- งานที่ยังไม่เสร็จให้ซ่อนหลัง **feature flag** ไม่ใช่เก็บไว้ใน branch นาน ๆ
-- ตั้ง branch protection ให้ต้องผ่าน CI และ review ก่อน merge
-
-## 3.3 Python สำหรับงาน DevOps
+## Python สำหรับงาน DevOps
 
 ไม่ต้องรู้ลึกเท่านักพัฒนา แต่ต้องทำสิ่งเหล่านี้ได้:
 
@@ -62,7 +48,7 @@ DORA อธิบายว่าเป็นการใช้ branch อาย�
 
 แล้วส่งงานผ่าน pull request ใน repo ของตัวเอง โดยแยกอย่างน้อย 3 PR
 
-**ทำให้พัง:** สร้าง merge conflict ระหว่าง 2 branch แล้วแก้ จากนั้น `git reset --hard HEAD~1` ทิ้ง commit หนึ่ง แล้วกู้กลับด้วย `reflog`
+**ทำให้พัง:** ลบ `timeout` ออกจากโค้ดที่เรียก API แล้วให้ปลายทางค้าง ดูว่าโปรแกรมของเราเป็นอย่างไร
 
 ## เช็กความเข้าใจ
 

@@ -25,8 +25,6 @@ jobs:
         run: docker compose up --build --detach --wait --wait-timeout 300
       - name: Run the demo pipeline in Jenkins
         run: ./run-job.sh demo
-      - name: Installed plugin versions
-        run: docker compose exec -T jenkins jenkins-plugin-cli --list --plugin-file /usr/share/jenkins/ref/plugins.txt | tail -120
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --tail 150

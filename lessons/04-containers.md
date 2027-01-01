@@ -22,7 +22,7 @@ flowchart LR
 
 ## บทย่อย
 
-เรียนตามลำดับ ตอนละประมาณ 1.5–3 ชั่วโมงรวม lab
+ตอน 4.1–4.4 คือพื้นฐานที่ต้องใช้ ตอน 4.5–4.8 ลงลึกถึงกลไกและการใช้บนระบบจริง ตอนละประมาณ 1.5–3 ชั่วโมงรวม lab
 
 | ตอน | เรียนแล้วทำอะไรได้ |
 |---|---|
@@ -30,6 +30,12 @@ flowchart LR
 | [4.2 สร้าง image](docker/2-build.md) | เขียน Dockerfile ที่เร็ว เล็ก และเข้าใจทุกบรรทัด |
 | [4.3 ข้อมูล, network และ Compose](docker/3-compose.md) | เปิดแอปพร้อม database ด้วยคำสั่งเดียว |
 | [4.4 Registry, ความปลอดภัย และการแก้ปัญหา](docker/4-ship-debug.md) | ส่ง image ให้เครื่องอื่น และหาสาเหตุเมื่อพัง |
+| [4.5 ข้างใน Docker ทำงานอย่างไร](docker/5-internals.md) | อธิบาย namespace, cgroup, layer และ PID 1 จากของจริง |
+| [4.6 Dockerfile ขั้นสูง](docker/6-advanced-build.md) | เขียนให้ Go, Node, เว็บ static, cache mount และหลาย CPU |
+| [4.7 Network และ storage เชิงลึก](docker/7-network-storage.md) | แยกวง network, แก้ปัญหาสิทธิ์ไฟล์, สำรองและกู้ volume |
+| [4.8 Docker บนระบบจริง](docker/8-production.md) | จัดการ log, restart, แยก dev กับ prod, ความลับ |
+
+ฝึกซ่อม: [โจทย์ container พัง 6 ข้อ](../labs/docker/drills) พร้อมเฉลย
 
 ## แอปที่ใช้ฝึก
 
@@ -52,6 +58,9 @@ docker compose up --build --detach --wait
 - [ ] แก้โค้ดหนึ่งบรรทัดแล้ว build ใหม่ โดยขั้นติดตั้ง dependency ขึ้น `CACHED`
 - [ ] เปิดแอปกับ database ด้วย Compose ลบ container ทั้งหมด เปิดใหม่ แล้วข้อมูลยังอยู่
 - [ ] ให้เพื่อนทำ container พังแบบใดก็ได้ในตารางของตอน 4.4 แล้วหาสาเหตุภายใน 10 นาที
+- [ ] ซ่อม [drill](../labs/docker/drills) ครบ 6 ข้อ ข้อละไม่เกิน 10 นาที
+- [ ] ทำให้แอปของตัวเองผ่าน [checklist ก่อนขึ้นจริง](docker/8-production.md#checklist-ก่อนขึ้นจริง)
+- [ ] สำรอง volume ลบทิ้ง แล้วกู้กลับมาได้
 - [ ] อธิบายให้คนนอกสาย IT ฟังว่า image กับ container ต่างกันอย่างไร
 
 [← ก่อนหน้า: Git และ Python](03-git-python.md) · [เริ่มตอน 4.1 →](docker/1-run.md)

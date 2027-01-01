@@ -133,9 +133,9 @@ pipeline {
 }
 ```
 
-Jenkins ต้องติดตั้งและดูแล server เอง มี plugin มาก และต้องคอยอัปเดต ยังพบในองค์กรที่มีระบบเดิม อ่านให้ออกก็พอ แล้วเรียนลึกเมื่อต้องใช้ ([Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
+Jenkins ต้องติดตั้งและดูแล server เอง มี plugin มาก และต้องคอยอัปเดต ยังพบในองค์กรที่มีระบบเดิม ([Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/))
 
-สองตัวอย่างนี้เขียนตามเอกสาร **ยังไม่ได้รันจริง** ให้ถือเป็นจุดเริ่มต้นของ lab
+ตัวอย่าง GitLab CI และ Jenkins ในตอนนี้เขียนตามเอกสาร **ยังไม่ได้รันจริง** ส่วน Jenkins ที่รันจริงพร้อม lab อยู่ในตอน [5.6](6-jenkins-start.md)–[5.8](8-jenkins-operate.md)
 
 ## Lab
 
@@ -157,4 +157,4 @@ Jenkins ต้องติดตั้งและดูแล server เอง 
 3. `needs` เช่นกัน หรือใช้ `stages` เมื่อจัดลำดับเป็นชุด
 </details>
 
-[← 5.4](4-deploy.md) · [สอบจบบท 5](../05-cicd.md#สอบจบบท) · [ถัดไป: บท 6 Cloud →](../06-cloud.md)
+[← 5.4](4-deploy.md) · [ถัดไป: 5.6 Jenkins →](6-jenkins-start.md)
