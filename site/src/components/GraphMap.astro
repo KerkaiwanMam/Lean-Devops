@@ -1,0 +1,46 @@
+---
+// แผนที่ลำดับการเรียน: กดกล่องเพื่อดูว่าต้องรู้อะไรก่อน และเรียนจบแล้วไปไหนต่อ
+export interface Node {
+  id: string; code: string; title: string; note?: string; goal: string; url: string;
+  /** บทเรียนที่ใช้คิดความคืบหน้า */
+  track: string[];
+  external?: boolean;
+}
+interface Props {
+  groups: { title?: string; nodes: Node[] }[];
+  edges: [from: string, to: string][];
+  layout: 'columns' | 'rows';
+  openLabel: string;
+}
+const { groups, edges, layout, openLabel } = Astro.props;
+const nodes = groups.flatMap((g) => g.nodes);
+const data = { edges, openLabel, nodes: nodes.map(({ id, code, title, goal, url }) => ({ id, code, title, goal, url })) };
+---
+<div class:list={['graph', `graph-${layout}`]} data-graph>
+  <div class="graph-field">
+    <svg class="graph-lines" aria-hidden="true"></svg>
+    {groups.map((g) => (
+      <div class="graph-group">
+        {g.title && <p class="graph-title">{g.title}</p>}
+        <div class="graph-nodes">
+          {g.nodes.map((n) => (
+            <button type="button" class:list={['node', { external: n.external }]} data-node={n.id} data-track={n.track.join(' ')} aria-pressed="false">
+              <span class="node-code">{n.code}</span>
+              <span class="node-title">{n.title}</span>
+              {n.note && <span class="node-note">{n.note}</span>}
+              <span class="bar" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="graph-side">
+    <p class="graph-key" aria-hidden="true"><span class="key-before">ต้องรู้ก่อน</span><span class="key-after">เรียนต่อได้</span></p>
+    <div class="graph-panel" aria-live="polite"></div>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</div>
+<script>
+  import '../scripts/graph';
+</script>

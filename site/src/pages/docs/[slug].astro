@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import Sidebar from '../../components/Sidebar.astro';
+import Toc from '../../components/Toc.astro';
+import Base from '../../layouts/Base.astro';
+import { docUrl } from '../../lib/data.mjs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const titleOf = (body = '') => body.match(/^# (.+)$/m)![1].replace(/[*`]/g, '');
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const title = titleOf(entry.body);
+const interview = entry.id.startsWith('interview');
+const all = (await getCollection('docs')).sort((a, b) => a.id.localeCompare(b.id));
+const items = all
+  .filter((e) => e.id.startsWith('interview') === interview)
+  .map((e) => ({ id: e.id, title: titleOf(e.body).replace('คำถามสัมภาษณ์ ', ''), url: docUrl(e.id) }));
+---
+<Base title={title} section={interview ? 'interview' : entry.id}>
+  <div class="wrap read">
+    <Sidebar title={interview ? 'ซ้อมสัมภาษณ์' : 'เอกสารประกอบ'} current={entry.id} items={items} />
+    <article class="article">
+      <header class="article-head"><h1>{title}</h1></header>
+      <div class="prose"><Content /></div>
+    </article>
+    <Toc headings={headings} />
+  </div>
+</Base>
+<script>
+  import '../../scripts/article';
+</script>

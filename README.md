@@ -7,6 +7,7 @@
 - อยากลงมือเลย: เริ่มที่ [Docker](lessons/04-containers.md) และ [CI/CD](lessons/05-cicd.md) ซึ่งละเอียดที่สุด มี[แอปตัวอย่าง](labs/demo)ที่รันได้จริง
 - ซ้อมสัมภาษณ์: [รอบ 1](interview/round-1.md) DevOps, Git, Docker และ Jenkins · [รอบ 2](interview/round-2.md) AWS · [รอบ 3](interview/round-3.md) storage, database และ HA · [รอบ 4](interview/round-4.md) Terraform · [รอบ 5](interview/round-5.md) Kubernetes
 - เนื้อหาที่กำลังจะเพิ่ม (EKS, security และ monitoring บน AWS, E2E project): ดู [แผน 10 รอบ](CONTENT-PLAN.md)
+- แผนเปลี่ยนบทเรียนเป็นเว็บ: ดู [แผนทำเว็บ](WEB-PLAN.md)
 - ข้อมูลตรวจสอบล่าสุด: 1 มกราคม 2027 สำหรับ Git, Docker, CI/CD, AWS, Terraform และ Kubernetes ส่วนที่เหลือ 27 ธันวาคม 2026
 - แหล่งอ้างอิงทั้งหมด พร้อมข้อจำกัดในการตรวจสอบ: [RESOURCES.md](RESOURCES.md)
 

@@ -1,0 +1,134 @@
+---
+import GraphMap from '../components/GraphMap.astro';
+import Harbor from '../components/Harbor.astro';
+import Base from '../layouts/Base.astro';
+import { getCourse } from '../lib/course';
+import { BASE, docUrl } from '../lib/data.mjs';
+
+const { stages, chapters, order } = await getCourse();
+const ids = order.map((m) => m.id).join(' ');
+const track = (c: (typeof chapters)[number]) => c.modules.map((m) => m.id);
+const groups = stages.map((s: any) => ({
+  title: s.title,
+  nodes: chapters.filter((c) => c.stage === s.id).map((c) => ({
+    id: c.id, code: String(c.no), title: c.title, note: c.modules.length > 1 ? `${c.modules.length} บทเรียน` : '', goal: c.goal, url: c.url, track: track(c),
+  })),
+}));
+const edges = chapters.flatMap((c) => c.requires.map((no) => [chapters[no].id, c.id] as [string, string]));
+const extras = [
+  { href: docUrl('interview-1'), title: 'ซ้อมสัมภาษณ์', text: 'คำถาม 5 รอบ พร้อมโครงคำตอบและคำถามที่มักตามมา' },
+  { href: docUrl('glossary'), title: 'พจนานุกรมศัพท์', text: 'คำที่เจอทั้งหลักสูตร อธิบายสั้น ๆ พร้อมสิ่งเปรียบเทียบ' },
+  { href: docUrl('career'), title: 'ย้ายสายมา DevOps', text: 'ควรเริ่มสมัครเมื่อไร ทำ portfolio อย่างไร' },
+  { href: docUrl('resources'), title: 'แหล่งอ้างอิง', text: 'ที่มาของข้อมูล และอะไรทดสอบแล้วหรือยัง' },
+];
+---
+<Base title="Lean DevOps">
+  <section class="wrap">
+    <div class="hero">
+      <Harbor chapters={chapters} />
+      <div class="hero-text">
+        <h1>เรียน DevOps ตั้งแต่ Linux จนดูแลระบบจริงได้</h1>
+        <p>{chapters.length} บทที่ต่อยอดจากแอปตัวเดียวกัน ทุกบทมี lab ให้ลงมือทำและทำให้พัง ตู้บนเรือหนึ่งใบคือหนึ่งบท จบบทไหน ตู้นั้นสว่าง</p>
+        <div class="actions">
+          <a class="btn" id="resume" href={order[0].url}>เริ่มบทเรียนแรก</a>
+          <a class="btn quiet" href="#map">ดูแผนที่บทเรียน</a>
+        </div>
+        <div class="meter" data-track={ids}>
+          <span data-count={ids}>{order.length} บทเรียน</span><span class="bar" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="map" aria-labelledby="map-h">
+    <h2 id="map-h">แผนที่บทเรียน</h2>
+    <p class="sub">กดที่บท เพื่อดูว่าต้องรู้อะไรก่อน และจบแล้วเรียนอะไรต่อได้</p>
+    <GraphMap groups={groups} edges={edges} layout="columns" openLabel="เปิดบทนี้" />
+  </section>
+
+  <section class="wrap block" aria-labelledby="all-h">
+    <h2 id="all-h">บททั้งหมด</h2>
+    {stages.map((s: any) => (
+      <div class="stage">
+        <h3>{s.title}</h3>
+        <ol class="chapters">
+          {chapters.filter((c) => c.stage === s.id).map((c) => (
+            <li data-track={track(c).join(' ')}>
+              <span class="num">{c.no}</span>
+              <div><a href={c.url}>{c.title}</a><p>{c.goal}</p></div>
+              <div class="meter" data-track={track(c).join(' ')}>
+                <span data-count={track(c).join(' ')}>{c.modules.length} บทเรียน</span><span class="bar" aria-hidden="true"></span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap block split">
+    <div>
+      <h2>ใช้คู่กับบทเรียน</h2>
+      <ul class="extras">{extras.map((e) => <li><a href={e.href}>{e.title}</a><p>{e.text}</p></li>)}</ul>
+    </div>
+    <div>
+      <h2>ย้ายความคืบหน้า</h2>
+      <p class="sub">ความคืบหน้าเก็บไว้ใน browser เครื่องนี้เท่านั้น จะเรียนต่อเครื่องอื่นให้ดาวน์โหลดไฟล์ แล้วนำเข้าที่เครื่องนั้น ผลของสองเครื่องจะรวมกัน</p>
+      <div class="actions">
+        <button type="button" class="btn quiet" id="export">ดาวน์โหลดไฟล์</button>
+        <label class="btn quiet file">นำเข้าไฟล์<input type="file" id="import" accept="application/json,.json" /></label>
+      </div>
+      <p id="transfer" class="sub" role="status"></p>
+    </div>
+  </section>
+</Base>
+<script is:inline define:vars={{ lessons: Object.fromEntries(order.map((m) => [m.id, { url: m.url, label: m.label }])) }}>
+  window.lessons = lessons;
+</script>
+<script>
+  import { read, write } from '../scripts/progress';
+  const lessons = (window as any).lessons as Record<string, { url: string; label: string }>;
+  const resume = document.querySelector<HTMLAnchorElement>('#resume')!;
+
+  // เรียนต่อ = บทล่าสุดที่เปิดถ้ายังไม่จบ ไม่งั้นบทเรียนแรกที่ยังไม่จบหลังจากนั้น
+  function paintResume() {
+    const p = read();
+    const order = Object.keys(lessons);
+    const last = p.last && lessons[p.last.id] ? p.last.id : undefined;
+    if (!last && !Object.keys(p.done).length) return;
+    const from = Math.max(0, order.indexOf(last ?? ''));
+    const id = [...order.slice(from), ...order.slice(0, from)].find((x) => !p.done[x]);
+    resume.href = id ? lessons[id].url : '#map';
+    resume.textContent = id ? `เรียนต่อ: ${lessons[id].label}` : 'เรียนจบครบทุกบทแล้ว';
+  }
+  paintResume();
+  document.addEventListener('progresschange', paintResume);
+
+  const status = document.querySelector<HTMLElement>('#transfer')!;
+  document.querySelector('#export')!.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(read(), null, 2)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'lean-devops-progress.json' });
+    a.click();
+    URL.revokeObjectURL(url);
+    status.textContent = 'ดาวน์โหลดแล้ว';
+  });
+  document.querySelector<HTMLInputElement>('#import')!.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const incoming = JSON.parse(await file.text());
+      if (!incoming || typeof incoming.done !== 'object' || !incoming.done) throw new Error();
+      const p = read();
+      const added = Object.entries(incoming.done).filter(([id, at]) => lessons[id] && typeof at === 'string' && !p.done[id]);
+      for (const [id, at] of added) p.done[id] = at as string;
+      const last = incoming.last?.id;
+      if (!p.last && lessons[last]) p.last = { id: last, ...lessons[last] };
+      write(p);
+      status.textContent = added.length ? `นำเข้าแล้ว เพิ่ม ${added.length} บทเรียน` : 'นำเข้าแล้ว ไม่มีบทเรียนใหม่เพิ่ม';
+    } catch {
+      status.textContent = 'ไฟล์นี้ไม่ใช่ความคืบหน้าจากเว็บนี้ ให้เลือกไฟล์ lean-devops-progress.json';
+    }
+  });
+</script>
