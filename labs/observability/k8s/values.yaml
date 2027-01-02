@@ -1,0 +1,32 @@
+# ค่าของ kube-prometheus-stack สำหรับ kind เล็ก ๆ
+# ปกติ operator หยิบเฉพาะ ServiceMonitor ที่มี label release=<ชื่อ release>
+# ปิดข้อจำกัดนี้ ไม่อย่างนั้นของเราถูกเมินเงียบ ๆ (ตอน 10.9)
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 2d
+    resources: { requests: { cpu: 100m, memory: 400Mi } }
+
+# control plane ของ kind ฟังแค่ 127.0.0.1 ในเครื่องมันเอง ดึงไม่ได้ จึงปิดไว้ไม่ให้ alert ดังลวง
+# EKS และ GKE ก็ไม่เปิดสามตัวแรกให้เราดึงแบบนี้
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+
+alertmanager:
+  config:
+    route:
+      receiver: "null"
+      group_by: [namespace, alertname]
+      group_wait: 5s
+      routes:
+        - { matchers: ['severity="critical"'], receiver: pager }
+    receivers:
+      - { name: "null" }
+      - name: pager
+        webhook_configs: [{ url: "http://pager.shop.svc:8080/page" }]
+
+grafana:
+  adminPassword: lab-only

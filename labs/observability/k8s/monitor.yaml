@@ -1,0 +1,26 @@
+# บอก Prometheus ว่าให้ดึงจากไหน แทนการแก้ prometheus.yml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: shop, namespace: shop }
+spec:
+  selector: # หา Service จาก label ของ Service (ไม่ใช่ของ Pod)
+    matchExpressions: [{ key: app, operator: In, values: [links, checker] }]
+  endpoints:
+    - { port: http, path: /metrics, interval: 5s }
+---
+# กฎ alert เป็นไฟล์ YAML ตรวจใน PR และ deploy ผ่าน GitOps ได้เหมือนแอป
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: links, namespace: shop }
+spec:
+  groups:
+    - name: links
+      interval: 10s
+      rules:
+        - alert: LinksErrors
+          expr: |
+            sum by (namespace, service) (rate(http_requests_total{namespace="shop",service="links",code=~"5.."}[2m]))
+              / sum by (namespace, service) (rate(http_requests_total{namespace="shop",service="links"}[2m])) > 0.05
+          for: 30s
+          labels: { severity: critical }
+          annotations: { summary: 'ผู้ใช้ได้ error {{ $value | humanizePercentage }}' }

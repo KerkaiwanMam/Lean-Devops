@@ -1,0 +1,30 @@
+# เฝ้าตัวระบบเฝ้าเอง และของที่ใกล้เต็ม
+groups:
+  - name: platform
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: ticket }
+        annotations:
+          summary: 'ดึง metric จาก {{ $labels.job }} {{ $labels.instance }} ไม่ได้'
+          runbook: labs/observability/runbooks/target-down.md
+      - alert: LinksMetricsMissing
+        # ไม่มีข้อมูล ≠ ไม่มี error  ถ้า metric หาย alert ข้างบนจะเงียบทั้งหมด
+        expr: absent(rate(http_requests_total{service="links"}[5m]))
+        for: 1m
+        labels: { severity: page, service: links }
+        annotations:
+          summary: 'ไม่มี metric ของ links เลย มองไม่เห็นว่าผู้ใช้เป็นอย่างไร'
+          runbook: labs/observability/runbooks/target-down.md
+      - alert: AppRestarting
+        expr: changes(process_start_time_seconds{job="app"}[10m]) >= 3
+        labels: { severity: ticket }
+        annotations:
+          summary: '{{ $labels.service }} เปิดใหม่ {{ $value }} ครั้งใน 10 นาที'
+          runbook: labs/observability/runbooks/restarting.md
+      - alert: Watchdog
+        # ดังตลอดเวลาโดยตั้งใจ ปลายทางต้องโวยเมื่อ "ไม่ได้รับ" (ตอน 10.10)
+        expr: vector(1)
+        labels: { severity: none }
+        annotations: { summary: 'ระบบแจ้งเตือนยังทำงาน' }

@@ -1,0 +1,14 @@
+# แบบฝึกตอน 10.6: เก็บ trace ที่พังหรือช้าทั้งหมด ที่เหลือเก็บ 10%
+# ใช้คู่กับ collector.yaml ซึ่งไฟล์หลังทับค่าของไฟล์แรก
+processors:
+  tail_sampling:
+    decision_wait: 5s # รอให้ span มาครบก่อนตัดสิน
+    policies:
+      - { name: errors, type: status_code, status_code: { status_codes: [ERROR] } }
+      - { name: slow, type: latency, latency: { threshold_ms: 300 } }
+      - { name: some, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
+
+service:
+  pipelines:
+    traces:
+      processors: [memory_limiter, tail_sampling]

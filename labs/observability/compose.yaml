@@ -1,0 +1,117 @@
+name: obs
+
+x-app: &app
+  build: app
+  image: obs-app:1
+  restart: unless-stopped
+  depends_on: [redis, collector]
+  logging: &logging
+    driver: fluentd # ส่ง stdout ไปให้ collector โดย docker logs ยังใช้ได้
+    options:
+      fluentd-address: 127.0.0.1:24224
+      fluentd-async: "true" # collector ล่ม แอปต้องไม่ล่มตาม
+      fluentd-sub-second-precision: "true"
+      tag: "{{.Name}}"
+
+services:
+  # ---------- ระบบที่ถูกเฝ้า ----------
+  links:
+    <<: *app
+    environment: &env
+      SERVICE: links
+      APP_VERSION: ${LINKS_VERSION:-1}
+      FAULT: ${LINKS_FAULT:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+    ports: ["127.0.0.1:8080:8080"]
+    mem_limit: 256m
+  checker:
+    <<: *app
+    environment:
+      <<: *env
+      SERVICE: checker
+      APP_VERSION: ${CHECKER_VERSION:-1}
+      FAULT: ${CHECKER_FAULT:-}
+    mem_limit: 256m
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --save, ""]
+    restart: unless-stopped
+  users:
+    <<: *app
+    command: [python, users.py]
+    environment:
+      RPS: ${RPS:-20}
+      EXTRA_RPS: ${EXTRA_RPS:-0}
+    logging: { driver: json-file }
+    depends_on: [links]
+
+  # ---------- metric และ alert ----------
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=2GB
+      - --enable-feature=exemplar-storage
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    volumes: ["./alertmanager:/etc/alertmanager:ro"]
+    ports: ["127.0.0.1:9093:9093"]
+  pager:
+    <<: *app
+    command: [gunicorn, --bind, "0.0.0.0:8080", --threads, "4", --no-control-socket, "pager:app"]
+    logging: { driver: json-file }
+    depends_on: []
+    ports: ["127.0.0.1:8090:8080"]
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.101.1
+    environment: { REDIS_ADDR: "redis://redis:6379" }
+
+  # ---------- log และ trace ----------
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: [--config=/etc/otel/collector.yaml, "--config=${COLLECTOR_EXTRA:-/etc/otel/collector.yaml}"]
+    volumes: ["./collector.yaml:/etc/otel/collector.yaml:ro", "./collector-sampling.yaml:/etc/otel/sampling.yaml:ro"]
+    ports: ["127.0.0.1:24224:24224"]
+    restart: unless-stopped
+  loki:
+    image: grafana/loki:3.7.11
+    command: [-config.file=/etc/loki.yaml]
+    volumes:
+      - ./loki.yaml:/etc/loki.yaml:ro
+      - loki:/loki
+    ports: ["127.0.0.1:3100:3100"]
+  tempo:
+    image: grafana/tempo:3.1.2
+    command: [-target=all, -config.file=/etc/tempo.yaml]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+      - tempo:/var/tempo
+    ports: ["127.0.0.1:3200:3200"]
+
+  # ---------- หน้าจอ ----------
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      # lab เปิดบน 127.0.0.1 เท่านั้นจึงไม่ต้อง login ห้ามทำแบบนี้กับของจริง
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  prometheus:
+  loki:
+  tempo:
