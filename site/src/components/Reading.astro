@@ -1,26 +1,12 @@
 ---
 // แหล่งเรียนต่อท้ายบทเรียน เรียงจากง่ายไปลึก
 import type { Resource } from '../lib/course';
+import ResourceItem from './ResourceItem.astro';
 const { items, heading } = Astro.props as { items: Resource[]; heading: boolean };
-const levels = { start: 'เริ่มต้น', core: 'มาตรฐาน', deep: 'เชิงลึก' };
-const kinds = { book: 'หนังสือ', paper: 'งานวิจัย', docs: 'เอกสารทางการ', article: 'บทความ', course: 'คอร์ส' };
-const order = Object.keys(levels);
+const order = ['start', 'core', 'deep'];
 const sorted = [...items].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
-// บอกเรื่องฟรีเฉพาะหนังสือกับงานวิจัย อย่างอื่นเปิดอ่านได้อยู่แล้ว
-const access = (r: Resource) => (r.kind === 'book' ? (r.free ? 'อ่านฟรี' : 'ต้องซื้อ') : r.kind === 'paper' && !r.free ? 'ลิงก์นี้มีบทคัดย่อ' : '');
 ---
 <section class:list={['reading', { headed: heading }]} aria-labelledby="อ่านต่อ">
   {heading && <h2 id="อ่านต่อ">อ่านต่อ</h2>}
-  <ul>
-    {sorted.map((r) => (
-      <li>
-        <span class="level">{levels[r.level]}</span>
-        <div>
-          <a href={r.url} lang="en">{r.title}</a>
-          <p>{r.note}</p>
-          <p class="by">{[kinds[r.kind], r.by, r.year, access(r)].filter(Boolean).join(', ')}</p>
-        </div>
-      </li>
-    ))}
-  </ul>
+  <ul>{sorted.map((r) => <li><ResourceItem r={r} /></li>)}</ul>
 </section>

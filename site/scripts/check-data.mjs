@@ -1,7 +1,7 @@
 // ตรวจข้อมูลก่อน build: ทุกบทเรียนต้องมีที่อยู่ในแผนที่ และลำดับต้องไม่วนกัน
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { chapters, moduleData, repoDir, resources, skills } from '../src/lib/data.mjs';
+import { chapters, labs, moduleData, repoDir, resources, skills } from '../src/lib/data.mjs';
 
 const errors = [];
 const files = readdirSync(resolve(repoDir, 'lessons'), { recursive: true })
@@ -31,6 +31,10 @@ for (const [id, m] of Object.entries(moduleData)) {
   if (new Set(read).size !== read.length) errors.push(`${id} มี read ซ้ำ`);
   for (const r of read) if (!resources[r]) errors.push(`${id} อ้าง ${r} ที่ไม่มีใน resources.yaml`);
 }
+
+const labDirs = readdirSync(resolve(repoDir, 'labs'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+for (const d of labDirs) if (!labs[d]?.title || !labs[d]?.note) errors.push(`labs.yaml ต้องมี title และ note ของ labs/${d}`);
+for (const id of Object.keys(labs)) if (!labDirs.includes(id)) errors.push(`labs.yaml มี ${id} แต่ไม่มีโฟลเดอร์ labs/${id}`);
 
 const kinds = ['book', 'paper', 'docs', 'article', 'course'];
 const levels = ['start', 'core', 'deep'];

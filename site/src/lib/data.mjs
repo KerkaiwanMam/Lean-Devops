@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 
 export const siteDir = process.cwd();
 export const repoDir = resolve(siteDir, '..');
+export const SITE = 'https://kerkaiwanmam.github.io';
 export const BASE = '/Lean-Devops';
 export const GITHUB = 'https://github.com/KerkaiwanMam/Lean-Devops';
 
@@ -14,6 +15,7 @@ const read = (name) => parse(readFileSync(resolve(siteDir, 'data', name), 'utf8'
 export const { stages, skills, chapters } = read('chapters.yaml');
 export const moduleData = read('modules.yaml');
 export const resources = read('resources.yaml');
+export const labs = read('labs.yaml');
 
 // บทเรียนที่มีหัวข้อ "อ่านต่อ" ของตัวเอง แสดงรายการต่อท้ายหัวข้อนั้น และไม่แสดงลิงก์ที่มีอยู่แล้วซ้ำ
 export function readingFor(id, markdown) {

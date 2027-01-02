@@ -14,8 +14,9 @@ const { title, description = 'บทเรียน DevOps ภาษาไทย
 const { stages, chapters } = await getCourse();
 const nav = [
   { id: 'map', label: 'แผนที่', href: `${BASE}/#map` },
-  { id: 'interview', label: 'ซ้อมสัมภาษณ์', href: docUrl('interview-1') },
+  { id: 'interview', label: 'ซ้อมสัมภาษณ์', href: `${BASE}/interview/` },
   { id: 'glossary', label: 'ศัพท์', href: docUrl('glossary') },
+  { id: 'library', label: 'คลัง', href: `${BASE}/library/` },
   { id: 'career', label: 'หางาน', href: docUrl('career') },
 ];
 ---
@@ -66,6 +67,7 @@ const nav = [
           </details>
           {nav.map((n) => <a class:list={['nav-link', { on: section === n.id }]} href={n.href}>{n.label}</a>)}
         </nav>
+        <a class:list={['search-link', { on: section === 'search' }]} href={`${BASE}/search/`}>ค้นหา</a>
         <Prefs />
       </div>
     </header>

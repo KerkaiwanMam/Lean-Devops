@@ -1,6 +1,8 @@
 // ความคืบหน้าเก็บใน browser ของผู้เรียนเท่านั้น ไม่ส่งไปไหน
 const KEY = 'lean-devops-progress-v1';
-export interface Progress { done: Record<string, string>; last?: { id: string; url: string; label: string } }
+export interface Progress { done: Record<string, string>; last?: { id: string; url: string; label: string };
+  /** คะแนนซ้อมสัมภาษณ์ 0–3 ตาม id ของคำถาม */
+  scores?: Record<string, number> }
 
 let memory: Progress = { done: {} };
 
