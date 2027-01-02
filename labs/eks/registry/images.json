@@ -1,0 +1,16 @@
+[
+  {"digest": "sha256:00", "tags": ["v1.4.0"], "days": 45, "used_by": "production"},
+  {"digest": "sha256:01", "tags": ["v1.5.0"], "days": 20, "used_by": "staging"},
+  {"digest": "sha256:02", "tags": ["v1.3.0"], "days": 90},
+  {"digest": "sha256:03", "tags": ["pr-120"], "days": 30},
+  {"digest": "sha256:04", "tags": ["pr-121"], "days": 18},
+  {"digest": "sha256:05", "tags": ["pr-122"], "days": 9},
+  {"digest": "sha256:06", "tags": ["pr-123"], "days": 7},
+  {"digest": "sha256:07", "tags": ["pr-124"], "days": 5},
+  {"digest": "sha256:08", "tags": ["pr-125"], "days": 4},
+  {"digest": "sha256:09", "tags": ["pr-126"], "days": 3},
+  {"digest": "sha256:10", "tags": ["pr-127"], "days": 2},
+  {"digest": "sha256:11", "tags": ["pr-128"], "days": 1},
+  {"digest": "sha256:90", "tags": [], "days": 12},
+  {"digest": "sha256:91", "tags": [], "days": 0}
+]

@@ -1,0 +1,14 @@
+# ไม่มีไฟล์นี้ PVC ของ Redis จะ Pending ตลอดไป เพราะ Auto Mode ไม่สร้าง StorageClass ให้
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: auto-ebs
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.eks.amazonaws.com # แบบติดตั้งเองใช้ ebs.csi.aws.com สองตัวนี้ใช้ disk ร่วมกันไม่ได้
+volumeBindingMode: WaitForFirstConsumer # รอดู Pod ก่อน จะได้สร้าง disk ใน AZ เดียวกัน
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+parameters:
+  type: gp3
+  encrypted: "true"

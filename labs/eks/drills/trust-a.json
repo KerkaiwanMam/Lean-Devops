@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::123456789012:oidc-provider/kubernetes.default.svc.cluster.local"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "kubernetes.default.svc.cluster.local:aud": "sts.amazonaws.com",
+          "kubernetes.default.svc.cluster.local:sub": "system:serviceaccount:default:greeter"
+        }
+      }
+    }
+  ]
+}

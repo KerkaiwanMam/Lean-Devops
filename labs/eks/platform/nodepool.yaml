@@ -1,0 +1,20 @@
+# general-purpose ที่ EKS ให้มาไม่มีเพดาน กลุ่มนี้มีทั้งเพดานและใช้ Spot
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: spot
+spec:
+  weight: 10 # ลองกลุ่มนี้ก่อน general-purpose
+  limits: { cpu: "8", memory: 32Gi }
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+  template:
+    spec:
+      nodeClassRef: { group: eks.amazonaws.com, kind: NodeClass, name: default }
+      expireAfter: 336h
+      requirements:
+        - { key: karpenter.sh/capacity-type, operator: In, values: [spot] }
+        - { key: eks.amazonaws.com/instance-category, operator: In, values: [c, m, r] }
+        - { key: eks.amazonaws.com/instance-cpu, operator: In, values: ["2", "4"] }
+        - { key: kubernetes.io/arch, operator: In, values: [amd64] }

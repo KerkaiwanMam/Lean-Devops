@@ -15,7 +15,7 @@ on:
       - ".github/workflows/site.yml"
   # lab หรือลิงก์ตรวจเสร็จ สร้างเว็บใหม่ให้หน้าสถานะตรงกับผลล่าสุด
   workflow_run:
-    workflows: [demo-ci, docker-lab, actions-lab, cd-lab, jenkins-lab, aws-lab, ha-lab, iac-lab, k8s-lab, gitops-lab, observability-lab, refs]
+    workflows: [demo-ci, docker-lab, actions-lab, cd-lab, jenkins-lab, aws-lab, ha-lab, iac-lab, k8s-lab, gitops-lab, observability-lab, eks-lab, refs]
     types: [completed]
   workflow_dispatch:
 

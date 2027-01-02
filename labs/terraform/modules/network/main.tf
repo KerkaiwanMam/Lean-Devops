@@ -40,7 +40,7 @@ resource "aws_subnet" "public" {
   availability_zone       = each.key
   map_public_ip_on_launch = true
 
-  tags = { Name = "${var.name}-public-${each.key}" }
+  tags = merge(var.public_subnet_tags, { Name = "${var.name}-public-${each.key}" })
 }
 
 resource "aws_subnet" "private" {
@@ -50,7 +50,7 @@ resource "aws_subnet" "private" {
   cidr_block        = cidrsubnet(var.cidr, 8, each.value)
   availability_zone = each.key
 
-  tags = { Name = "${var.name}-private-${each.key}" }
+  tags = merge(var.private_subnet_tags, { Name = "${var.name}-private-${each.key}" })
 }
 
 resource "aws_route_table" "public" {

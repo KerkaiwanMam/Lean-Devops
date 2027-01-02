@@ -1,0 +1,19 @@
+# Ingress หนึ่งใบ = ALB หนึ่งตัว (ตอน 8.15)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo
+  annotations:
+    # demo ไม่มีหน้า / ไม่ตั้งข้อนี้ health check จะได้ 404 และทุก Pod ถูกนับว่าเสีย
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo
+                port: { name: http }

@@ -1,0 +1,8 @@
+# ของทั้ง cluster ใส่ก่อนแอป  Auto Mode มีตัวควบคุมให้แล้ว แต่ไม่สร้างสามอย่างนี้ให้
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - storage.yaml
+  - ingress-class.yaml
+  - network-policy.yaml
+  - nodepool.yaml

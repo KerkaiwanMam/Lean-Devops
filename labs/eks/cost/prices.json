@@ -1,0 +1,17 @@
+{
+  "region": "ap-southeast-1 (สิงคโปร์)",
+  "checked": "2027-01-02",
+  "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+  "currency": "USD ก่อนภาษี",
+  "eks_cluster_hour": 0.10,
+  "eks_extended_support_hour": 0.50,
+  "node_hour": { "t3.medium": 0.0528, "c6a.large": 0.0882, "c7g.large": 0.0833 },
+  "auto_mode_fee_hour": { "t3.medium": 0.00634, "c6a.large": 0.01058, "c7g.large": 0.01 },
+  "fargate_vcpu_hour": 0.05056,
+  "fargate_gb_hour": 0.00553,
+  "load_balancer_hour": 0.0252,
+  "nat_gateway_hour": 0.059,
+  "public_ipv4_hour": 0.005,
+  "gp3_gb_month": 0.096,
+  "ecr_gb_month": 0.10
+}

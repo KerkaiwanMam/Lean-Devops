@@ -1,0 +1,17 @@
+# โจทย์ซ่อม: ใช้กับ EKS Auto Mode แล้ว PVC ค้างที่ Pending ตลอดไป
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: broken
+provisioner: ebs.csi.aws.com
+volumeBindingMode: Immediate
+parameters: { type: gp3 }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: broken
+spec:
+  storageClassName: broken
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }

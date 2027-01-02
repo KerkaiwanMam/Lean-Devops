@@ -1,0 +1,38 @@
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "image ที่ปล่อยจริง เก็บ 30 ตัวล่าสุด",
+      "selection": {
+        "tagStatus": "tagged",
+        "tagPrefixList": ["v"],
+        "countType": "imageCountMoreThan",
+        "countNumber": 30
+      },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 2,
+      "description": "image จาก pull request เก็บ 14 วัน",
+      "selection": {
+        "tagStatus": "tagged",
+        "tagPrefixList": ["pr-"],
+        "countType": "sinceImagePushed",
+        "countUnit": "days",
+        "countNumber": 14
+      },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 3,
+      "description": "image ที่ไม่มี tag เก็บ 1 วัน",
+      "selection": {
+        "tagStatus": "untagged",
+        "countType": "sinceImagePushed",
+        "countUnit": "days",
+        "countNumber": 1
+      },
+      "action": { "type": "expire" }
+    }
+  ]
+}

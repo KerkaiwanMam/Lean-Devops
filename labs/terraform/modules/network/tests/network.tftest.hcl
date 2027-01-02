@@ -59,3 +59,21 @@ run "rejects_small_cidr" {
 
   expect_failures = [var.cidr]
 }
+
+run "subnets_carry_extra_tags" {
+  command = plan
+
+  variables {
+    public_subnet_tags = { "kubernetes.io/role/elb" = "1" }
+  }
+
+  assert {
+    condition     = alltrue([for subnet in aws_subnet.public : subnet.tags["kubernetes.io/role/elb"] == "1" && subnet.tags["Name"] != ""])
+    error_message = "tag เพิ่มต้องอยู่ครบและไม่ทับชื่อ"
+  }
+
+  assert {
+    condition     = alltrue([for subnet in aws_subnet.private : !contains(keys(subnet.tags), "kubernetes.io/role/elb")])
+    error_message = "ป้ายของ public ต้องไม่ไปติด private"
+  }
+}

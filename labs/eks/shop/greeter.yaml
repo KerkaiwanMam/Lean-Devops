@@ -1,0 +1,43 @@
+# Job ที่ใช้สิทธิ์ AWS โดยไม่มี key อยู่ในไฟล์ไหนเลย (ตอน 8.15)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: greeter
+automountServiceAccountToken: false # ไม่ได้คุยกับ Kubernetes  EKS ใส่ token อีกใบสำหรับ AWS ให้เอง
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: greeter
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      serviceAccountName: greeter
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: aws
+          image: public.ecr.aws/aws-cli/aws-cli:2.44.11
+          command: [sh, -c]
+          args:
+            - |
+              aws sts get-caller-identity --query Arn --output text
+              aws ssm get-parameter --name /lean-devops-eks/greeting --query Parameter.Value --output text
+              # ต้องถูกปฏิเสธ: role นี้อ่านได้ parameter เดียว
+              aws ssm get-parameter --name /something-else 2>&1 | grep -o AccessDenied
+          env:
+            - { name: HOME, value: /tmp }
+            - { name: AWS_REGION, value: ap-southeast-1 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]

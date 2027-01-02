@@ -14,6 +14,18 @@ variable "name" {
   type        = string
 }
 
+variable "private_subnet_tags" {
+  description = "tag เพิ่มของ private subnet เช่นป้ายที่ EKS ใช้หาที่วาง load balancer ภายใน"
+  type        = map(string)
+  default     = {}
+}
+
+variable "public_subnet_tags" {
+  description = "tag เพิ่มของ public subnet เช่นป้ายที่ EKS ใช้หาที่วาง load balancer"
+  type        = map(string)
+  default     = {}
+}
+
 variable "zone_count" {
   description = "จำนวน Availability Zone"
   type        = number

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    # Pod ใหม่ยังไม่นับว่าพร้อมจนกว่า load balancer จะเห็นว่าพร้อม (ตอน 8.15)
+    eks.amazonaws.com/pod-readiness-gate-inject: enabled

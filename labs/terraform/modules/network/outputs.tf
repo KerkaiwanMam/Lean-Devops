@@ -1,3 +1,8 @@
+output "private_route_table_id" {
+  description = "ID ของ route table ฝั่ง private ให้ผู้เรียกเพิ่มทางออกเอง เช่น NAT Gateway"
+  value       = aws_route_table.private.id
+}
+
 output "private_subnet_ids" {
   description = "ID ของ private subnet"
   value       = [for subnet in aws_subnet.private : subnet.id]

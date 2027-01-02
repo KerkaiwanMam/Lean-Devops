@@ -1,0 +1,75 @@
+name: eks-lab
+
+# ตรวจ lab EKS, ECR และ ECS ของตอน 8.12–8.16 โดยไม่แตะ AWS จริง
+on:
+  push:
+    paths: ["labs/eks/**", "labs/k8s/kustomize/base/**", "labs/terraform/modules/network/**", ".github/workflows/eks-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eks-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, terraform, tools, aws, kind]
+    defaults:
+      run:
+        working-directory: labs/eks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        env:
+          TERRAFORM_VERSION: 1.17.3
+          TERRAFORM_SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+          KIND_VERSION: v0.33.0
+          KUBECTL_VERSION: v1.37.4
+          KUBECONFORM_VERSION: v0.8.0
+        run: |
+          mkdir "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          get() { curl --fail --silent --show-error --location "$@"; }
+          get -o terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          gh=https://github.com
+          get -o kind "$gh/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64"
+          get -o kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+          get -o kubeconform.tgz "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/kubeconform-linux-amd64.tar.gz"
+          {
+            echo "$TERRAFORM_SHA256  terraform.zip"
+            echo "$(get "$gh/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64.sha256sum" | cut -d' ' -f1)  kind"
+            echo "$(get "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl"
+            echo "$(get "$gh/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION/CHECKSUMS" | grep 'kubeconform-linux-amd64.tar.gz$' | cut -d' ' -f1)  kubeconform.tgz"
+          } | sha256sum --check
+          unzip -q terraform.zip terraform
+          tar xzf kubeconform.tgz kubeconform
+          sudo install -m 0755 terraform kind kubectl kubeconform /usr/local/bin/
+      - if: matrix.suite == 'aws'
+        run: pip install 'moto[server]==5.2.7'
+      - if: matrix.suite == 'static'
+        name: Lint
+        run: |
+          shellcheck --external-sources --source-path="$GITHUB_WORKSPACE" ./*.sh identity/*.sh
+          docker run --rm --volume "$GITHUB_WORKSPACE/labs:/data" ghcr.io/terraform-linters/tflint@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive --chdir=eks
+      - if: matrix.suite == 'kind'
+        run: ../k8s/up.sh
+      - run: ./test.sh "$SUITE"
+        env:
+          SUITE: ${{ matrix.suite }}
+      - name: Show cluster state
+        if: failure() && matrix.suite == 'kind'
+        run: |
+          kubectl get pods --all-namespaces --output wide
+          kubectl get events --all-namespaces --sort-by=.lastTimestamp | tail -40
