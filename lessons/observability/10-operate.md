@@ -38,7 +38,7 @@ docker compose start prometheus
 | เป้าที่ดึงไม่ได้ | `up == 0` |
 | ส่งข้อความไม่สำเร็จ | `rate(alertmanager_notifications_failed_total[5m]) > 0` |
 | กฎคำนวณพลาด | `increase(prometheus_rule_evaluation_failures_total[5m]) > 0` |
-| Collector ส่งต่อไม่ได้ | `rate(otelcol_exporter_send_failed_spans[5m]) > 0` |
+| Collector ส่งต่อไม่ทัน | `otelcol_exporter_queue_size > 50` ปกติใกล้ 0 ปิด Tempo 24 วินาทีขึ้นเป็น 76 |
 | จำนวนเส้นโตผิดปกติ | `prometheus_tsdb_head_series` |
 
 ## 2. เก็บนานแค่ไหน

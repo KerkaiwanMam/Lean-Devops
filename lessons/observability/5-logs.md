@@ -157,7 +157,13 @@ log ถูกส่งไปหลายที่ เก็บนาน แล�
 1. `logq 'sum by (code)(count_over_time({service_name="links"} | json | msg="request" [5m]))'`
 2. `logs '{service_name="links"} | json | ms > 30' 3`
 3. `shop.example` นับที่สำเร็จไม่ได้จาก log ของ `links` เพราะไม่ได้ log host ตอนสำเร็จ ใช้ trace แทน `traces '{span.link.host="shop.example"}' 20` เห็นว่าพังทุกครั้ง บทเรียนคือช่องที่ใช้แยกกลุ่มต้องมีทั้งตอนสำเร็จและล้มเหลว
-4. เนื้อ log เป็นข้อความ JSON ต้องแก้ที่ `body` เช่น `replace_pattern(body, "\"client\": \"[^\"]*\", ", "")`
+4. เนื้อ log เป็นข้อความ JSON ต้องแก้ที่ `body` เพิ่มบรรทัดนี้ใต้ `statements`
+
+   ```yaml
+   - 'replace_pattern(body, "\"client\": \"[^\"]*\", ", "")'
+   ```
+
+   ต้องมี single quote ครอบ เราลองแบบไม่ครอบแล้ว YAML อ่าน `: ` เป็น map และ Collector ไม่ยอมเปิด ซึ่ง `./check.sh` จับได้ก่อน
 </details>
 
 ## เช็กความเข้าใจ
