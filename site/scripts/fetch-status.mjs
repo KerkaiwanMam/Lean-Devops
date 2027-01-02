@@ -25,6 +25,15 @@ async function latest(workflow, branch) {
   return runs.find((r) => r.event !== 'pull_request' && r.head_repository?.full_name === r.repository.full_name && ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));
 }
 
+async function latestRefs(branch) {
+  const run = await latest('refs', branch);
+  const artifact = run && (await json(`/actions/runs/${run.id}/artifacts`)).artifacts.find((a) => a.name === 'refs' && !a.expired);
+  if (!artifact) return null;
+  const zip = join(mkdtempSync(join(tmpdir(), 'refs-')), 'refs.zip');
+  writeFileSync(zip, Buffer.from(await (await get(artifact.archive_download_url)).arrayBuffer()));
+  return { at: run.updated_at, url: run.html_url, ...JSON.parse(execFileSync('unzip', ['-p', zip, 'refs.json'], { encoding: 'utf8' })) };
+}
+
 try {
   const { default_branch: branch } = await json('');
   const workflows = [...new Set(Object.values(labs).flatMap((l) => l.ci ?? []).map((c) => c.split('/')[0]))];
@@ -40,15 +49,9 @@ try {
     }))).filter(Boolean),
   );
 
-  let refs = null;
-  const run = await latest('refs', branch);
-  const artifact = run && (await json(`/actions/runs/${run.id}/artifacts`)).artifacts.find((a) => a.name === 'refs' && !a.expired);
-  if (artifact) {
-    const zip = join(mkdtempSync(join(tmpdir(), 'refs-')), 'refs.zip');
-    writeFileSync(zip, Buffer.from(await (await get(artifact.archive_download_url)).arrayBuffer()));
-    refs = { at: run.updated_at, url: run.html_url, ...JSON.parse(execFileSync('unzip', ['-p', zip, 'refs.json'], { encoding: 'utf8' })) };
-  }
-  writeFileSync('data/status.json', JSON.stringify({ at: new Date().toISOString(), runs, refs }, null, 2));
+  // ผลลิงก์ดึงไม่ได้ ต้องไม่ทำให้ผล lab หายไปด้วย
+  const refs = await latestRefs(branch).catch((e) => console.warn(`::warning::ดึงผลตรวจลิงก์ไม่ได้: ${e.message}`));
+  writeFileSync('data/status.json', JSON.stringify({ at: new Date().toISOString(), runs, refs: refs ?? null }, null, 2));
   console.log(`ผล CI: ${Object.keys(runs).length} จาก ${workflows.length} workflow, ผลตรวจลิงก์: ${refs ? `${refs.total} ลิงก์` : 'ยังไม่มี'}`);
 } catch (e) {
   console.warn(`::warning::ดึงผล CI ไม่ได้: ${e.message}`);
