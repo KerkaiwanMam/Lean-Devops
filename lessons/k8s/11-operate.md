@@ -250,4 +250,4 @@ kubectl top pod -A --sort-by=cpu --no-headers | head -1
 - [Operating etcd](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) · [Version skew policy](https://kubernetes.io/releases/version-skew-policy/)
 - [Upgrading kubeadm clusters](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)
 
-[← 8.10](10-debug.md) · [กลับหน้าบท 8 และสอบจบบท](../08-kubernetes.md#สอบจบบท)
+[← 8.10](10-debug.md) · [สอบจบบท](../08-kubernetes.md#สอบจบบท) · [ถัดไป: ขึ้น AWS จริง →](12-aws-choices.md)

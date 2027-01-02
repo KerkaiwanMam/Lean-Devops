@@ -76,8 +76,8 @@ lab บน AWS อยู่ใน [`labs/aws`](../labs/aws) ส่วน lab ใ
 
 | ต้องการ | บริการ | เลือกเมื่อ | รอบ |
 |---|---|---|---|
-| รัน container | ECS บน Fargate | ไม่อยากดูแล server หรือ cluster | 6 |
-| รัน container | EKS | ต้องใช้ความสามารถของ Kubernetes จริง | 6 |
+| รัน container | ECS บน Fargate | ไม่อยากดูแล server หรือ cluster | [8.12](k8s/12-aws-choices.md) |
+| รัน container | EKS | ต้องใช้ความสามารถของ Kubernetes จริง | [8.14](k8s/14-eks.md) |
 | รัน function | Lambda | งานสั้น เกิดเป็นครั้งคราว | 8 |
 
 ตอนออกแบบ ใช้ [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) ทั้ง 6 ด้านเป็น checklist: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability

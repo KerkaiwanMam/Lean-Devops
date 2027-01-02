@@ -131,7 +131,7 @@ ExternalSecret  orders-db   Synced  Healthy   secret synced
 
 ### ไก่กับไข่
 
-ESO ต้องมีกุญแจไปเปิดตู้กุญแจ ใน lab คือ Secret `aws-lab-key` ที่สร้างด้วยมือ ซึ่งเป็นข้อเสีย **บน EKS ไม่ต้องมี** ใช้ IAM role ของ ServiceAccount (EKS Pod Identity หรือ IRSA) ให้ role นั้นอ่านได้เฉพาะ `prod/orders/*` จึงไม่มีรหัสถาวรอยู่ที่ไหนเลย เราจะทำจริงในรอบ EKS
+ESO ต้องมีกุญแจไปเปิดตู้กุญแจ ใน lab คือ Secret `aws-lab-key` ที่สร้างด้วยมือ ซึ่งเป็นข้อเสีย **บน EKS ไม่ต้องมี** ใช้ IAM role ของ ServiceAccount (EKS Pod Identity หรือ IRSA) ให้ role นั้นอ่านได้เฉพาะ `prod/orders/*` จึงไม่มีรหัสถาวรอยู่ที่ไหนเลย ดูวิธีทำที่[ตอน 8.15](../k8s/15-eks-apps.md)
 
 ### เปลี่ยนรหัสแล้ว Pod เห็นเมื่อไร
 

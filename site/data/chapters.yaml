@@ -111,6 +111,11 @@ chapters:
       - k8s/9-packaging
       - k8s/10-debug
       - k8s/11-operate
+      - k8s/12-aws-choices
+      - k8s/13-ecr
+      - k8s/14-eks
+      - k8s/15-eks-apps
+      - k8s/16-eks-day
   - no: 9
     id: gitops
     stage: operate

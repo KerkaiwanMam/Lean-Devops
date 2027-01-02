@@ -19,12 +19,12 @@
 | Terraform, CloudFormation, Ansible | ✅ [บท 7](lessons/07-iac.md) เขียนใหม่เป็น 10 ตอน | – |
 | Kubernetes, Kustomize, Helm | ✅ [บท 8](lessons/08-kubernetes.md) เขียนใหม่เป็น 11 ตอน | – |
 | GitOps, canary, การเปลี่ยน database | ✅ [บท 9](lessons/09-gitops.md) เขียนใหม่เป็น 10 ตอน | – |
-| ECR, ECS, EKS | ❌ | 6 |
+| ECR, ECS, EKS | ✅ [8.12–8.16](lessons/k8s/12-aws-choices.md) ยังไม่ได้รันบน AWS จริง | – |
 | Observability, SLO, alert, incident | ✅ [บท 10](lessons/10-observability-sre.md) เขียนใหม่เป็น 12 ตอน | – |
 | AWS security และ monitoring | 🟡 [บท 11](lessons/11-devsecops.md) เป็นหลักทั่วไป ยังไม่มีบริการของ AWS เช่น CloudWatch | 7 |
 | Deployment และ migration | 🟡 deploy มีแล้ว migration ยังไม่มี | 8 |
 | E2E project | 🟡 มีแค่ [checklist](README.md#capstone) | 9 |
-| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม, [รอบ 4](interview/round-4.md) 14 คำถาม, [รอบ 5](interview/round-5.md) 14 คำถาม, [รอบ 6](interview/round-6.md) 14 คำถาม (เฉพาะ GitOps), [รอบ 7](interview/round-7.md) 14 คำถาม (เฉพาะ Observability) | ทุกรอบ และ 10 |
+| เตรียมสัมภาษณ์ | 🟡 [CAREER.md](CAREER.md#ซ้อมสัมภาษณ์) มี 9 คำถาม และ[ชุดรอบ 1](interview/round-1.md) 16 คำถาม, [รอบ 2](interview/round-2.md) 14 คำถาม, [รอบ 3](interview/round-3.md) 14 คำถาม, [รอบ 4](interview/round-4.md) 14 คำถาม, [รอบ 5](interview/round-5.md) 14 คำถาม, [รอบ 6](interview/round-6.md) 22 คำถาม, [รอบ 7](interview/round-7.md) 14 คำถาม (เฉพาะ Observability) | ทุกรอบ และ 10 |
 
 ## หัวข้อที่ยังขาด และผมเพิ่มให้
 
@@ -69,7 +69,7 @@ flowchart LR
 | 3 | 20 | แอปหลายเครื่องหลัง load balancer ที่เครื่องหนึ่งล่มแล้วยังใช้ได้ |
 | 4 | 32 | ระบบของรอบ 2–3 ที่สร้างและลบได้ด้วยคำสั่งเดียว |
 | 5 | 37 | แอปบน Kubernetes ที่ update โดยไม่ล่ม |
-| 6 | 43 | GitOps 31 ชั่วโมง (เสร็จแล้ว) และแอปบน EKS 12 ชั่วโมง |
+| 6 | 43 | GitOps 31 ชั่วโมง และแอปบน EKS 12 ชั่วโมง (เสร็จแล้ว) |
 | 7 | 48 | Observability 36 ชั่วโมง (เสร็จแล้ว) และรายงานตรวจความปลอดภัยบน AWS 12 ชั่วโมง |
 | 8 | 12 | แผนย้ายระบบ และผลซ้อมกู้คืนที่จับเวลาจริง |
 | 9 | 24 | โปรเจกต์ครบวงจรสำหรับ portfolio |
@@ -142,16 +142,18 @@ flowchart LR
 
 **ลงลึก:** ชุดโจทย์จับเวลาแบบลงมือทำ อิงหัวข้อข้อสอบ CKA
 
-## รอบ 6: Kubernetes บน AWS และ GitOps (GitOps ✅ เสร็จแล้ว)
+## รอบ 6: Kubernetes บน AWS และ GitOps ✅ เสร็จแล้ว
 
-ส่วน GitOps เริ่มอ่านที่ [บท 9](lessons/09-gitops.md) lab อยู่ใน [`labs/gitops`](labs/gitops/README.md) เหลือข้อ 1–3
+ส่วน GitOps เริ่มอ่านที่ [บท 9](lessons/09-gitops.md) lab อยู่ใน [`labs/gitops`](labs/gitops/README.md)
 
-1. **ECR:** เก็บ image, lifecycle, สแกน
-2. **ECS/Fargate เทียบ EKS:** เลือกอย่างไร พร้อมเทียบค่าใช้จ่าย
-3. **EKS:** node group, Auto Mode, สิทธิ์ของ Pod, load balancer, storage
+ส่วน AWS อยู่ใน[บท 8 ตอน 8.12–8.16](lessons/08-kubernetes.md#บทย่อย) เพราะต่อจาก Kubernetes โดยตรงและบท 9 ไม่ต้องใช้ lab อยู่ใน [`labs/eks`](labs/eks/README.md)
+
+1. ✅ **ECR:** เก็บ image, lifecycle, สแกน
+2. ✅ **ECS/Fargate เทียบ EKS:** เลือกอย่างไร พร้อมเทียบค่าใช้จ่าย
+3. ✅ **EKS:** node group, Auto Mode, สิทธิ์ของ Pod, load balancer, storage
 4. ✅ **GitOps ด้วย Argo CD:** deploy, rollback, database, หลายทีม, secret, canary, ไล่ปัญหา, กู้ cluster
 
-**ลงลึก:** ทำทุกอย่างบน kind ในเครื่องก่อน แล้วขึ้น EKS จริงครั้งเดียวและลบภายในวันนั้น
+**ลงลึก:** ทำทุกอย่างบน kind ในเครื่องก่อน แล้วขึ้น EKS จริงครั้งเดียวและลบภายในวันนั้น **ขั้นนี้รอคุณทำในบัญชีของตัวเอง** ตามตอน 8.16
 
 ## รอบ 7: Security, monitoring และ SRE บน AWS
 
@@ -222,7 +224,8 @@ flowchart LR
 | Argo CD, Argo Rollouts, Sealed Secrets, External Secrets | รันบน kind ทั้งในเครื่องและบน GitHub Actions ผ่านแล้ว | ไม่มี SSO, TLS, HA และหลาย cluster ส่วน Secrets Manager เป็นตัวจำลอง |
 | Prometheus, Grafana, Loki, Tempo, Alertmanager, OpenTelemetry | รันด้วย Compose ทั้งในเครื่องและบน GitHub Actions ผ่านแล้ว ส่วน kube-prometheus-stack รันบน GitHub Actions | ไม่ได้ส่งถึง PagerDuty หรือ Slack จริง ไม่มี HA และการเก็บระยะยาว |
 | Jenkins | รันทั้งชุดบน GitHub Actions ผ่านแล้ว | ไม่ได้ทดสอบ webhook และ multibranch |
-| EKS, CloudFront, GuardDuty | ตรวจจากเอกสารและไวยากรณ์ | **คุณต้องลองในบัญชีตัวเอง** |
+| EKS, ECS, ECR | Terraform รันกับ AWS จำลอง, manifest กับ token รันบน kind ทั้งหมดผ่านบน GitHub Actions | AWS จำลองไม่มี access entry กับ Pod Identity และไม่เปิด cluster จริง **คุณต้องลองในบัญชีตัวเอง** |
+| CloudFront, GuardDuty | ตรวจจากเอกสารและไวยากรณ์ | **คุณต้องลองในบัญชีตัวเอง** |
 
 ## ค่าใช้จ่าย AWS ที่ต้องระวัง
 

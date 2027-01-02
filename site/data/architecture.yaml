@@ -57,7 +57,7 @@ deploy:
     file: labs/gitops/rollouts/canary/web.yaml
     from: '- name: success-rate'
     to: 'successCondition:'
-    lessons: [gitops/8-progressive, 10-observability-sre]
+    lessons: [gitops/8-progressive, observability/7-slo]
 
 request:
   - id: gateway
@@ -94,11 +94,11 @@ request:
     file: labs/demo/app.py
     from: 'def count(response):'
     to: 'return response'
-    lessons: [10-observability-sre, gitops/8-progressive]
+    lessons: [observability/2-metrics, gitops/8-progressive]
 
 # สิ่งที่ lab ต่างจากระบบจริง
 gaps:
-  - [Cluster, 3 เครื่องจำลองใน Docker ด้วย kind, บริการอย่าง EKS ที่เครื่องอยู่คนละอาคาร]
+  - [Cluster, 3 เครื่องจำลองใน Docker ด้วย kind, บริการอย่าง EKS ที่เครื่องอยู่คนละอาคาร (ตอน 8.12–8.16)]
   - [ที่เก็บ image, ใส่เข้า cluster ตรง ๆ ขั้น push ขึ้น GHCR ยังไม่ได้รันจริง, registry ที่จำกัดสิทธิ์ และตรวจลายเซ็นก่อนใช้]
   - [Git ของ config, Gitea ในเครื่อง, GitHub หรือ GitLab ที่บังคับให้มีคนอนุมัติ]
   - [ทางเข้า, เปิดจากในเครื่อง ไม่มี HTTPS, load balancer ของ cloud พร้อมใบรับรอง]

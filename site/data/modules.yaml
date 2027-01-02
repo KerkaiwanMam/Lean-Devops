@@ -447,6 +447,41 @@ k8s/11-operate:
   why: cluster ที่ไม่อัปเกรดจะตกรุ่นและต้องกระโดดหลายเวอร์ชันพร้อมกัน ส่วน etcd หายคือหายทั้ง cluster
   proof: cluster ที่กู้จาก etcd backup และคะแนนโจทย์จับเวลา 60 นาที
   read: [etcd-backup, k8s-version-skew, cka-curriculum, paper-borg]
+k8s/12-aws-choices:
+  requires: [k8s/7-scheduling, aws/9-load-balancing]
+  hours: 2
+  skills: [infrastructure]
+  why: เลือกผิดแล้วทีมเล็กต้องดูแล cluster ที่ไม่จำเป็นไปหลายปี และคำถาม “ECS หรือ EKS” ถูกถามในสัมภาษณ์เสมอ
+  proof: หนึ่งหน้าแนะนำหัวหน้าว่าทีม 4 คน 6 แอปควรใช้อะไร พร้อมตัวเลขและข้อเสียสองข้อ
+  read: [aws-container-guide, ecs-guide, paper-firecracker]
+k8s/13-ecr:
+  requires: [cicd/5-build-publish, k8s/12-aws-choices]
+  hours: 2
+  skills: [infrastructure, security]
+  why: กฎลบ image ที่ดูประหยัดทำให้ production เปิดเครื่องใหม่ไม่ได้ในวันที่ไม่มีใคร deploy
+  proof: กฎของตัวเองที่ผ่านตัวจำลองโดยไม่ลบ image ที่ใช้อยู่ และคำอธิบายว่าทำไมแต่ละข้อใช้ตัวเลขนั้น
+  read: [ecr-lifecycle, ecr-scanning]
+k8s/14-eks:
+  requires: [iac/5-modules, k8s/11-operate, k8s/13-ecr]
+  hours: 3.5
+  skills: [infrastructure, security]
+  why: cluster ที่ตั้งค่าเริ่มต้นไว้เฉย ๆ เปิด API ให้ทั้งโลก และแพงขึ้น 6 เท่าเมื่อรุ่นหมดอายุ
+  proof: Terraform ที่เพิ่มสิทธิ์ให้คนในทีมหนึ่งคน พร้อม test ที่ตกเมื่อใครลบออก
+  read: [eks-auto-mode, eks-versions, eks-best-practices, terraform-up-running]
+k8s/15-eks-apps:
+  requires: [k8s/6-storage-jobs, k8s/8-security, k8s/14-eks]
+  hours: 2.5
+  skills: [infrastructure, security]
+  why: สามเรื่องนี้ผิดแล้วไม่มี error แค่ค้างเฉย ๆ คนที่รู้ว่าใครควรรับงานจะหาเจอในไม่กี่นาที
+  proof: ตาราง อาการ → ใครต้องรับงาน → คำสั่งยืนยัน ของสิทธิ์, load balancer และ disk
+  read: [eks-pod-identity, eks-best-practices, eks-workshop]
+k8s/16-eks-day:
+  requires: [aws/1-fundamentals, k8s/15-eks-apps]
+  hours: 2
+  skills: [infrastructure, reliability]
+  why: ตัวเลขจากระบบจริงที่คุณเปิดและลบเองตอบคำถามสัมภาษณ์ได้ดีกว่าใบรับรอง
+  proof: แบบบันทึกหนึ่งวัน มีผลตรวจแปดข้อ เวลาที่เครื่องหาย และค่าใช้จ่ายจริงจาก Billing
+  read: [eks-workshop, eks-auto-mode]
 
 gitops/1-start:
   requires: [k8s/9-packaging, cicd/6-deploy]

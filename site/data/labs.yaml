@@ -12,5 +12,6 @@ terraform: { title: Terraform, note: ระบบ AWS ทั้งชุดเ�
 cloudformation: { title: CloudFormation, note: network เดียวกันในแบบ CloudFormation รันกับ AWS จำลอง, ci: [iac-lab/cloudformation] }
 ansible: { title: Ansible, note: ตั้งค่า Ubuntu สองเครื่องที่รันใน Docker, ci: [iac-lab/ansible] }
 k8s: { title: Kubernetes, note: cluster 3 เครื่องด้วย kind พร้อมโจทย์ซ่อม 12 ข้อ, ci: [k8s-lab] }
+eks: { title: "EKS, ECR และ ECS", note: "เทียบค่าใช้จ่าย, Terraform ของ EKS และสิทธิ์ของ Pod ทำในเครื่องได้เกือบหมด", ci: [eks-lab] }
 gitops: { title: GitOps, note: "Argo CD, canary และ secret บน cluster ในเครื่อง พร้อมโจทย์ซ่อม 10 ข้อ", ci: [gitops-lab] }
 observability: { title: Observability, note: "แอปสองตัวพร้อม Prometheus, Grafana, Loki, Tempo และโจทย์พัง 10 แบบ", ci: [observability-lab] }
