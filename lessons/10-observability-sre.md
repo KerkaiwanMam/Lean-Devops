@@ -1,116 +1,77 @@
 # บทที่ 10: Observability และ SRE
 
-**เป้าหมาย:** รู้ว่าผู้ใช้เดือดร้อนก่อนที่ผู้ใช้จะมาบอก และหาสาเหตุได้จากข้อมูล
+**เป้าหมาย:** รู้ว่าผู้ใช้เดือดร้อนก่อนที่ผู้ใช้จะมาบอก หาสาเหตุได้จากข้อมูล และตัดสินใจด้วยตัวเลขที่ตกลงกันไว้
 
-## 10.1 สัญญาณหลัก
+ศัพท์ทุกคำเปิดดูได้ที่ [พจนานุกรมศัพท์](../GLOSSARY.md#observability)
 
-| สัญญาณ | ตอบคำถาม | เครื่องมือ |
-|---|---|---|
-| Metrics | เกิดอะไรขึ้น มากแค่ไหน | Prometheus, Grafana |
-| Traces | ช้าหรือพังที่ service ไหน | Tempo, Jaeger |
-| Logs | รายละเอียดของเหตุการณ์นั้น | Loki, Elasticsearch |
+## แก้ปัญหาอะไร
 
-ลำดับการใช้: metric แจ้งเตือน → trace ชี้จุด → log อธิบายสาเหตุ จะทำได้ต้องมี `trace_id` ใน log
+บทก่อน ๆ ทำให้ระบบรัน ปล่อย และถอยเองได้ แต่ทุกอย่างอาศัยคำตอบของคำถามเดียว: **ตอนนี้ผู้ใช้เป็นอย่างไร** ถ้าตอบไม่ได้ canary ก็ไม่รู้จะถอยเมื่อไร และทีมจะรู้ว่าพังจากลูกค้าเสมอ
 
-[OpenTelemetry](https://opentelemetry.io/docs/) เป็นมาตรฐานกลางสำหรับสร้างและส่งข้อมูลเหล่านี้ **ไม่ใช่ที่เก็บหรือหน้าจอแสดงผล** ใส่ครั้งเดียวแล้วส่งไป backend ไหนก็ได้ ส่วนสัญญาณ profiles เพิ่งเข้าสู่ public alpha เมื่อมีนาคม 2026 ([ประกาศ](https://opentelemetry.io/blog/2026/profiles-alpha/)) ยังไม่ต้องรีบเรียน
+แนวคิดเดียวที่ใช้ทั้งบท: **เริ่มจากผู้ใช้ แล้วค่อยลงไปหาเครื่อง**
 
-## 10.2 วัดอะไร: Four Golden Signals
-
-ถ้าวัดได้แค่ 4 อย่าง ให้วัดสิ่งนี้ ([Google SRE](https://sre.google/sre-book/monitoring-distributed-systems/)):
-
-- **Latency** แยกของ request ที่สำเร็จกับล้มเหลว เพราะ error ที่ตอบเร็วทำให้ค่าเฉลี่ยดูดีเกินจริง
-- **Traffic** ปริมาณการใช้งาน
-- **Errors** อัตราที่ล้มเหลว
-- **Saturation** ทรัพยากรที่ตึงที่สุดใกล้เต็มแค่ไหน
-
-ดู latency เป็น percentile (p95, p99) ไม่ใช่ค่าเฉลี่ย
-
-## 10.3 Prometheus
-
-- ใช้วิธี **pull** ไปดึงจาก `/metrics` ของแต่ละเป้าหมาย จึงรู้ด้วยว่าเป้าหมายหายไป (metric `up`)
-- counter มีแต่เพิ่ม ต้องใช้คู่กับ `rate()` เสมอ
-- label แต่ละชุดคือ time series ใหม่ **ห้ามใส่ user ID หรือ URL เต็มเป็น label**
-
-```promql
-# อัตรา error ในช่วง 5 นาที
-sum(rate(http_requests_total{code=~"5.."}[5m]))
-/
-sum(rate(http_requests_total[5m]))
+```mermaid
+flowchart LR
+  U[ผู้ใช้] -->|SLO| M["Metric<br/>มีปัญหาไหม"]
+  M -->|alert| H[เวร]
+  H --> T["Trace<br/>พังที่ไหน"] --> L["Log<br/>เพราะอะไร"] --> F[หยุดความเสียหาย]
+  F --> P[Postmortem] -->|ไม่ให้เกิดซ้ำ| U
 ```
 
-## 10.4 SLI, SLO และ error budget
+## บทย่อย
 
-- **SLI** สิ่งที่วัด เช่น สัดส่วน request ที่สำเร็จ
-- **SLO** เป้าหมาย เช่น 99.9% ใน 30 วัน
-- **Error budget** ส่วนที่ยอมให้พลาดได้ = 100% − SLO
+อ่านเรียงกัน ทุกตอนมีผลลัพธ์จากการรันจริง, แบบฝึก และคำถามพร้อมเฉลย รวมราว 36 ชั่วโมงเมื่อทำแบบฝึกครบ
 
-99.9% ใน 30 วัน เท่ากับล่มทั้งระบบได้ประมาณ **43 นาที** ถ้ามี 3 ล้าน request ก็พลาดได้ 3,000 ครั้ง
+**เก็บและอ่านข้อมูล**
 
-Google มองว่าเป้า 100% แทบไม่เคยเหมาะสม error budget เปลี่ยนการเถียงว่า "ปล่อยได้หรือยัง" เป็นตัวเลข: งบเหลือก็ปล่อยต่อ งบหมดก็หยุดแล้วไปแก้ความเสถียร ([Embracing risk](https://sre.google/sre-book/embracing-risk/)) ต้องเขียนข้อตกลงนี้ไว้ล่วงหน้า
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [10.1 เห็นระบบครั้งแรก](observability/1-start.md) | ตาม request หนึ่งครั้งจนเจอทั้งใน metric, log และ trace |
+| [10.2 Metric](observability/2-metrics.md) | ให้แอปนับตัวเอง โดยไม่ทำ Prometheus ล้ม |
+| [10.3 PromQL](observability/3-promql.md) | ถามให้ได้คำตอบที่ถูก และรู้ว่าเลขไหนหลอก |
+| [10.4 Dashboard](observability/4-dashboard.md) | หน้าเดียวที่ตอบได้ใน 30 วินาที |
+| [10.5 Log](observability/5-logs.md) | ค้นข้ามทุก service ในคำสั่งเดียว |
+| [10.6 Trace](observability/6-traces.md) | ชี้ได้ว่าเวลาหายไปที่ใคร |
 
-## 10.5 Alert ที่ดี
+**ตัดสินใจและรับมือ**
 
-**ปลุกคนด้วยอาการที่ผู้ใช้เจอ ไม่ใช่สาเหตุ** CPU 90% โดยผู้ใช้ไม่เดือดร้อน ให้อยู่บน dashboard ก็พอ ([Prometheus](https://prometheus.io/docs/practices/alerting/))
+| ตอน | เรียนแล้วทำอะไรได้ |
+|---|---|
+| [10.7 SLO](observability/7-slo.md) | บอกได้ว่าดีแค่ไหนถึงพอ |
+| [10.8 Alert](observability/8-alerts.md) | ปลุกคนเฉพาะเรื่องที่คุ้ม และทดสอบก่อนใช้ |
+| [10.9 บน Kubernetes](observability/9-kubernetes.md) | ใช้ kube-prometheus-stack กับแอปของเรา |
+| [10.10 ดูแลระบบเฝ้า](observability/10-operate.md) | คุมค่าใช้จ่าย และหาเพดานก่อนผู้ใช้หา |
+| [10.11 ไล่ปัญหา](observability/11-debug.md) | โจทย์พัง 10 แบบ จับเวลา |
+| [10.12 Incident](observability/12-incident.md) | นำการแก้เหตุ และเขียน postmortem |
 
-SRE Workbook แนะนำให้ alert ตาม **burn rate** คือความเร็วที่ใช้ error budget โดยดูสองช่วงเวลาคู่กัน ([Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/))
-
-| ช่วงยาว | ช่วงสั้น | Burn rate | ใช้งบไป | การตอบสนอง |
-|---|---|---|---|---|
-| 1 ชม. | 5 นาที | 14.4 | 2% | ปลุกคน |
-| 6 ชม. | 30 นาที | 6 | 5% | ปลุกคน |
-| 3 วัน | 6 ชม. | 1 | 10% | เปิด ticket |
-
-ช่วงสั้นทำให้ alert หยุดเร็วเมื่อปัญหาจบ ค่าเหล่านี้เป็นจุดเริ่มต้น ให้ปรับตาม service
-
-```promql
-# SLO 99.9%: ปลุกเมื่อ burn rate เกิน 14.4 ทั้งสองช่วง
-(
-  sum(rate(http_requests_total{code=~"5.."}[1h])) / sum(rate(http_requests_total[1h])) > 14.4 * 0.001
-)
-and
-(
-  sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 14.4 * 0.001
-)
-```
-
-ทุก alert ต้องมี **runbook** บอกว่าให้ทำอะไร ถ้าเขียนไม่ได้ แปลว่ายังไม่ควรปลุกคน
-
-## 10.6 Incident และ postmortem
-
-ระหว่างเกิดเหตุ ให้ **หยุดความเสียหายก่อนหาสาเหตุ** ซึ่งมักหมายถึง rollback Google ใช้หลัก 3C คือ coordinate, communicate, control ([Incident management guide](https://sre.google/resources/practices-and-processes/incident-management-guide/))
-
-หลังเหตุการณ์ ให้เขียน postmortem แบบ **blameless** ถามว่า *อะไร* ผิดพลาด ไม่ใช่ *ใคร* ([Postmortem culture](https://sre.google/workbook/postmortem-culture/)) "คนทำพลาด" ไม่ใช่สาเหตุสุดท้าย ให้ถามต่อว่าทำไมระบบถึงยอมให้พลาดได้
-
-โครงเอกสาร: ผลกระทบ → timeline → สาเหตุ → อะไรช่วยไว้ → งานแก้ไขที่มีผู้รับผิดชอบและกำหนดเสร็จ
-
-## 10.7 Toil
-
-**Toil** คืองานมือที่ทำซ้ำ ไม่เพิ่มคุณค่าถาวร และโตตามขนาดระบบ Google จำกัดงาน operations ของทีม SRE ไว้ไม่เกิน 50% ของเวลา ([Eliminating toil](https://sre.google/workbook/eliminating-toil/)) ให้จดก่อนว่าอะไรกินเวลามากที่สุด แล้วค่อยเขียนระบบอัตโนมัติ
+เวลาน้อย? ทำ 10.1–10.4, 10.7, 10.8 และโจทย์ใน 10.11 อย่างน้อย 5 ข้อ
 
 ## Lab
 
-1. ติดตั้ง `kube-prometheus-stack` ใน kind แล้วให้ดึง metric จาก `demo`
-2. ทำ dashboard หน้าเดียวที่มี golden signals ครบ 4 ตัว
-3. ตั้ง SLO 99.9% และ alert จากหัวข้อ 10.5
-4. ใส่ OpenTelemetry ให้เห็น trace ตั้งแต่ request จนถึง Redis
-5. **ทำให้พัง:** ให้แอปตอบ 500 แบบสุ่ม 5% จับเวลาตั้งแต่เริ่มพังจน alert ดัง แล้วเขียน postmortem จริงหนึ่งฉบับ
+แอปสอง service มีผู้ใช้จำลองตลอดเวลา พร้อม Prometheus, Grafana, Loki, Tempo และ Alertmanager **ไม่มีค่าใช้จ่าย** ต้องมี memory ว่างราว 2 GB
 
-## เช็กความเข้าใจ
+```bash
+cd labs/observability
+./up.sh
+```
 
-1. Golden signals มีอะไรบ้าง
-2. SLO 99.5% ใน 30 วัน มี error budget กี่ชั่วโมง
-3. ทำไมต้องใช้สองช่วงเวลาใน burn rate alert
+ไฟล์ทั้งหมดอยู่ใน [`labs/observability`](../labs/observability/README.md) และ [`observability-lab.yml`](../.github/workflows/observability-lab.yml) รันซ้ำบน GitHub ทุกครั้งที่แก้
 
-<details><summary>เฉลย</summary>
+## สอบจบบท
 
-1. Latency, Traffic, Errors, Saturation
-2. 720 × 0.005 = 3.6 ชั่วโมง
-3. ช่วงยาวยืนยันว่ากระทบงบจริง ช่วงสั้นยืนยันว่ายังเกิดอยู่ จึงไม่ดังค้างหลังแก้แล้ว
-</details>
+ทำกับแอปของคุณเองหรือ `demo` เปิดเอกสารทางการได้ แต่ไม่เปิดบทเรียน
 
-## แหล่งเรียน
+1. แอปส่งครบสามสัญญาณ
+   - [ ] metric ของ request และเวลา โดยไม่มี label ที่โตไม่จำกัด
+   - [ ] log เป็น JSON มี `trace_id`
+   - [ ] trace ข้ามอย่างน้อยสอง service
+2. SLO หนึ่งข้อ พร้อมเหตุผลของตัวเลข และข้อตกลงว่างบหมดแล้วทำอะไร
+3. Dashboard หนึ่งหน้าไม่เกิน 12 ช่อง เก็บเป็นไฟล์ คนอื่นดูแล้วตอบได้ว่าผู้ใช้เดือดร้อนไหม
+4. Alert ที่มี unit test สามกรณี: พังต้องดัง, สะดุดต้องเงียบ, ไม่มีข้อมูลต้องไม่เงียบ
+5. ให้เพื่อนสุ่มโจทย์ 5 ข้อ ตอบด้วยหลักฐาน เฉลี่ยไม่เกิน 5 นาทีต่อข้อ
+6. Postmortem หนึ่งฉบับจากเหตุการณ์ที่จับเวลาเอง
+7. ตอบ[คำถามสัมภาษณ์รอบ 7](../interview/round-7.md) ได้ครบ
 
-- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/) และ [The Site Reliability Workbook](https://sre.google/workbook/table-of-contents/): อ่านออนไลน์ฟรี เริ่มที่บท Monitoring และ Implementing SLOs
-- [Prometheus: Overview](https://prometheus.io/docs/introduction/overview/)
+ใส่ข้อ 3, 4 และ 6 ใน portfolio **postmortem ที่เขียนดีแสดงวิธีคิดได้มากกว่าโค้ด** และคนสมัครส่วนใหญ่ไม่มี
 
 [← ก่อนหน้า](09-gitops.md) · [ถัดไป: DevSecOps →](11-devsecops.md)

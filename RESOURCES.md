@@ -36,7 +36,8 @@
 | Ansible (บท 7.10) | รันจริงกับ Ubuntu 24.04 สองเครื่องใน Docker ในเครื่องและบน GitHub ยังไม่ได้รันกับ EC2 |
 | Kubernetes (บท 8) | รันจริงด้วย kind v1.37 ทั้ง 3 เครื่อง เมื่อ 1 มกราคม 2027 บน GitHub มี 6 ชุด: อัปเดตระหว่างมี traffic, NetworkPolicy กับ Gateway, HPA, Kustomize กับ Helm, กู้ etcd และโจทย์ซ่อม 12 ข้อ **ยังไม่ได้รัน:** load balancer และ disk ของ cloud, HTTPS ที่ Gateway, encryption at rest, `kubeadm upgrade`, Cluster Autoscaler |
 | GitOps (บท 9) | รันจริงบน kind เมื่อ 1 มกราคม 2027 ด้วย Argo CD 3.6.7, Argo Rollouts 1.11.0, Sealed Secrets 0.41.2, External Secrets 3.0.0 บน GitHub มี 7 ชุดที่ใช้ image ทางการ: sync, PR ไป prod, เปลี่ยน database, ขอบเขตของ project, secret, canary กับ blue-green และโจทย์ซ่อม 10 ข้อ ตัวเลขเวลาในบทวัดในเครื่องทดสอบ ซึ่งใช้ Argo CD, Rollouts และ External Secrets ที่ build จากโค้ดทางการรุ่นเดียวกัน **รันในเครื่องเท่านั้น:** กู้ทั้ง cluster, กุญแจ Sealed Secrets หาย, policy ของ RBAC **ยังไม่ได้รัน:** SSO, TLS, HA, อัปเกรด, หลาย cluster, การแจ้งเตือน, Secrets Manager จริง, traffic routing, workflow ตัวอย่าง `ci/config-repo.yml` |
-| systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
+| Observability (บท 10) | รันจริงเมื่อ 2 มกราคม 2027 ด้วย Prometheus 3.17.0, Alertmanager 0.35.1, Grafana 13.4.1, Loki 3.7.11, Tempo 3.1.2 และ OpenTelemetry Collector 0.167.0 บน GitHub มี 6 ชุด: unit test ของ alert, สัญญาณครบสามแบบ, ข้อความถึงเวร, โจทย์พัง 10 ข้อ และ kube-prometheus-stack 97.3.1 บน kind ตัวเลขเวลาและโหลดวัดในเครื่องทดสอบ **รันบน GitHub เท่านั้น:** ส่วน Kubernetes (ตอน 10.9) **ยังไม่ได้รัน:** ส่งถึง PagerDuty หรือ Slack จริง, dead man's switch ภายนอก, HA, การเก็บระยะยาว (Thanos, Mimir), Loki และ Tempo บน Kubernetes, CloudWatch, zero-code instrumentation |
+| systemd unit (บท 1) | ยังไม่ได้รัน |
 
 ## ภาพรวมและงานวิจัย
 
@@ -98,7 +99,11 @@
 ## Observability และ SRE
 
 - [Google SRE Book](https://sre.google/sre-book/table-of-contents/) · [SRE Workbook](https://sre.google/workbook/table-of-contents/)
-- [Prometheus: Alerting](https://prometheus.io/docs/practices/alerting/) · [OpenTelemetry](https://opentelemetry.io/docs/)
+- SRE: [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) · [Error budget policy](https://sre.google/workbook/error-budget-policy/) · [Being on-call](https://sre.google/sre-book/being-on-call/) · [Managing incidents](https://sre.google/sre-book/managing-incidents/) · [Postmortem culture](https://sre.google/workbook/postmortem-culture/) · [Eliminating toil](https://sre.google/sre-book/eliminating-toil/)
+- Prometheus: [Alerting](https://prometheus.io/docs/practices/alerting/) · [Naming](https://prometheus.io/docs/practices/naming/) · [Histograms](https://prometheus.io/docs/practices/histograms/) · [Unit testing rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/) · [Storage](https://prometheus.io/docs/prometheus/latest/storage/) · [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)
+- [OpenTelemetry](https://opentelemetry.io/docs/) · [Sampling](https://opentelemetry.io/docs/concepts/sampling/) · [W3C Trace Context](https://www.w3.org/TR/trace-context/)
+- Grafana: [Loki label](https://grafana.com/docs/loki/latest/get-started/labels/bp-labels/) · [LogQL](https://grafana.com/docs/loki/latest/query/) · [TraceQL](https://grafana.com/docs/tempo/latest/traceql/) · [Provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/)
+- Kubernetes: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) · [Prometheus Operator](https://prometheus-operator.dev/docs/developer/getting-started/)
 
 ## ความปลอดภัย
 
