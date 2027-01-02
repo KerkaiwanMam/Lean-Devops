@@ -1,10 +1,11 @@
-// เปิดเว็บที่ build แล้วใน Chromium: ทุกหน้าต้องแสดงครบ ไม่ล้นจอ และกดใช้งานได้
+// เปิดเว็บที่ build แล้วใน browser จริง: ทุกหน้าต้องแสดงครบ ไม่ล้นจอ และกดใช้งานได้
+// เลือก browser ด้วย BROWSER=firefox หรือ webkit ค่าเริ่มต้นคือ chromium
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
-import { chromium } from 'playwright';
+import playwright from 'playwright';
 import { BASE, chapters, labs, moduleData, readingFor, repoDir, siteDir, skills, status } from '../src/lib/data.mjs';
 
 const dist = resolve(siteDir, 'dist');
@@ -24,7 +25,8 @@ const server = createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch();
+const engine = process.env.BROWSER || 'chromium';
+const browser = await playwright[engine].launch();
 
 async function everyPage() {
   const queue = readdirSync(dist, { recursive: true })
@@ -60,8 +62,13 @@ async function everyPage() {
       }
       for (const width of [1000, 390, 320]) {
         await page.setViewportSize({ width, height: 800 });
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        if (over > 0) problems.push(`${path} ล้นจอ ${over}px ที่ความกว้าง ${width}px`);
+        for (const size of ['', 'xl']) {
+          const over = await page.evaluate((s) => {
+            document.documentElement.dataset.size = s;
+            return document.documentElement.scrollWidth - innerWidth;
+          }, size);
+          if (over > 0) problems.push(`${path} ล้นจอ ${over}px ที่ความกว้าง ${width}px ${size && 'ตัวอักษรใหญ่สุด'}`);
+        }
       }
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.evaluate(axe);
@@ -232,7 +239,64 @@ async function overview() {
   return `ทักษะ, สถานะ ${status ? 'จากผล CI จริง' : 'แบบไม่มีข้อมูล'}`;
 }
 
-const results = await Promise.allSettled([everyPage(), journey(), practice(), overview()]);
+async function phone() {
+  const size = { viewport: { width: 390, height: 844 }, hasTouch: true, ...(engine !== 'firefox' && { isMobile: true }) };
+  const problems = [];
+  const withDiagram = readdirSync(dist, { recursive: true })
+    .map((f) => f.replaceAll('\\', '/'))
+    .filter((f) => f.endsWith('index.html') && readFileSync(join(dist, f), 'utf8').includes('class="diagram"'));
+  const queue = [...new Set([...withDiagram, 'index.html', 'interview/index.html', 'docs/glossary/index.html', 'library/index.html', 'skills/index.html'])];
+  let smallest = Infinity;
+
+  await Promise.all([1, 2].map(async () => {
+    const context = await browser.newContext(size);
+    // วัดการกระโดดของเนื้อหาระหว่างโหลด มีใน Chromium เท่านั้น
+    await context.addInitScript(() => {
+      window.shift = 0;
+      if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true });
+    });
+    const page = await context.newPage();
+    for (let file; (file = queue.shift()); ) {
+      const path = `/${file.slice(0, -'index.html'.length)}`;
+      await page.goto(origin + BASE + path);
+      await page.waitForFunction(() => !document.querySelector('.diagram:not([data-drawn])'), null, { timeout: 20000 }).catch(() => problems.push(`${path} วาดแผนภาพไม่ครบ`));
+      const text = await page.$$eval('.diagram svg', (all) => all.map((s) => (16 * s.getBoundingClientRect().width) / s.viewBox.baseVal.width));
+      smallest = Math.min(smallest, ...text);
+      if (text.some((px) => px < 11)) problems.push(`${path} ตัวหนังสือในแผนภาพเล็ก ${Math.min(...text).toFixed(1)}px`);
+      const shift = await page.evaluate(() => window.shift);
+      if (shift > 0.1) problems.push(`${path} เนื้อหากระโดดตอนโหลด ${shift.toFixed(2)} เกิน 0.1`);
+    }
+  }));
+  assert.deepEqual(problems, []);
+
+  // ใช้ด้วยนิ้ว: เปิดเมนู ไปหน้าบท เปิดบทเรียน ติ๊กจบ
+  const page = await (await browser.newContext(size)).newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(`${origin}${BASE}/`);
+  await page.tap('#menu summary');
+  await page.tap('.menu-panel a[href$="/chapters/docker/"]');
+  await page.waitForURL('**/chapters/docker/');
+  await page.tap('.parts a');
+  await page.waitForURL('**/lessons/docker/1-run/');
+  assert.equal(await page.getAttribute('.side-box', 'open'), null);
+  await page.tap('.mark');
+  assert.ok(await page.isChecked('.mark input'));
+  return `มือถือ: ตัวหนังสือในแผนภาพเล็กสุด ${smallest.toFixed(1)}px${engine === 'chromium' ? ', เนื้อหาไม่กระโดด' : ''}, แตะใช้งานได้`;
+}
+
+async function weight() {
+  // หน้าแรกต้องเบาพอสำหรับมือถือ นับขนาดจริงของทุกไฟล์ที่โหลด ก่อนบีบอัด
+  const page = await (await browser.newContext()).newPage();
+  const sizes = [];
+  page.on('response', (r) => sizes.push(r.body().then((b) => b.length)));
+  await page.goto(`${origin}${BASE}/`, { waitUntil: 'networkidle' });
+  const kb = Math.round((await Promise.all(sizes)).reduce((a, b) => a + b, 0) / 1024);
+  assert.ok(kb < 300, `หน้าแรกหนัก ${kb} KB เกิน 300 KB`);
+  return `หน้าแรกโหลด ${sizes.length} ไฟล์ ${kb} KB ก่อนบีบอัด`;
+}
+
+console.log(`${engine} ${browser.version()}`);
+const results = await Promise.allSettled([everyPage(), journey(), practice(), overview(), phone(), weight()]);
 await browser.close();
 server.close();
 for (const r of results) {

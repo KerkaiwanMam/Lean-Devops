@@ -32,7 +32,6 @@ if (form) {
     count.textContent = !n ? `ไม่พบ “${input.value.trim()}” ในพจนานุกรม` : `แสดง ${n} คำ`;
     history.replaceState(null, '', (input.value.trim() ? `?q=${encodeURIComponent(input.value.trim())}` : location.pathname) + location.hash);
   };
-  form.hidden = false;
   form.addEventListener('submit', (e) => e.preventDefault());
   input.addEventListener('input', apply);
   // กดสารบัญไปหมวดที่ถูกกรองออก ให้กลับมาแสดงครบก่อน

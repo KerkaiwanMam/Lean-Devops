@@ -33,7 +33,8 @@ const items = all
           <form class="filters" id="term-filter" hidden>
             <label class="wide-field">ค้นศัพท์<input class="field" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="คำ หรือความหมาย" /></label>
           </form>
-          <p class="sub" role="status" id="term-count"></p>
+          <p class="sub" role="status" id="term-count">แสดง {termCount} คำ</p>
+          <script is:inline>document.getElementById('term-filter').hidden = false;</script>
         </>
       )}
       <div class="prose"><Content /></div>

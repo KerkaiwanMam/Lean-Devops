@@ -8,12 +8,12 @@ const { modules } = await getCourse();
 const { deploy, request, gaps } = architecture;
 const diagram = `flowchart LR
   dev([คนเขียนโค้ด]) --> ci[CI]
-  ci -->|image| reg[(ที่เก็บ image)]
+  ci --> reg[(ที่เก็บ image)]
   ci -->|เลขเวอร์ชัน| cfg[(repo config)]
   subgraph k[cluster]
     argo[Argo CD] --> pod[Pod ของ demo]
     gw[Gateway] --> svc[Service] --> pod --> redis[(Redis)]
-    pod -->|ตัวเลข| prom[Prometheus]
+    pod --> prom[Prometheus]
   end
   cfg --> argo
   reg --> pod

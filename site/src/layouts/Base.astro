@@ -4,6 +4,9 @@ import '@fontsource/trirong/600.css';
 import '@fontsource/ibm-plex-sans-thai-looped/400.css';
 import '@fontsource/ibm-plex-sans-thai-looped/600.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
+import textLatin from '@fontsource/ibm-plex-sans-thai-looped/files/ibm-plex-sans-thai-looped-latin-400-normal.woff2?url';
+import textThai from '@fontsource/ibm-plex-sans-thai-looped/files/ibm-plex-sans-thai-looped-thai-400-normal.woff2?url';
+import titleThai from '@fontsource/trirong/files/trirong-thai-600-normal.woff2?url';
 import '../styles/site.css';
 import Prefs from '../components/Prefs.astro';
 import { getCourse } from '../lib/course';
@@ -35,6 +38,7 @@ const more = [
     <title>{title === 'Lean DevOps' ? title : `${title} | Lean DevOps`}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
+    {[textThai, textLatin, titleThai].map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <script is:inline>
       // ใส่ค่าที่เลือกไว้ก่อนวาดหน้า กันจอกะพริบ
       try {

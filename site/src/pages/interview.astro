@@ -18,7 +18,7 @@ const scores = ['ตอบไม่ได้', 'รู้คำจำกัด�
       <label class="tick-field"><input type="checkbox" name="weak" />เฉพาะข้อที่ยังไม่ได้ 2 คะแนน</label>
       <label class="tick-field"><input type="checkbox" name="shuffle" />สุ่มลำดับ</label>
     </form>
-    <p class="sub" id="tally" role="status"></p>
+    <p class="sub" id="tally" role="status">ให้คะแนนแล้ว 0 จาก {questions.length} ข้อ ได้ 2 คะแนนขึ้นไป 0 ข้อ</p>
     <ol class="cards" id="cards">
       {questions.map((q) => (
         <li class="card" id={q.id} data-round={q.round} tabindex="-1">
@@ -28,7 +28,6 @@ const scores = ['ตอบไม่ได้', 'รู้คำจำกัด�
         </li>
       ))}
     </ol>
-    <script is:inline>document.getElementById('cards').classList.add('deck');</script>
     <div id="controls" hidden>
       <fieldset class="scores" id="scores" disabled>
         <legend>ให้คะแนนตัวเอง <span class="sub">หลังเปิดโครงคำตอบ</span></legend>
@@ -37,6 +36,15 @@ const scores = ['ตอบไม่ได้', 'รู้คำจำกัด�
       <div class="actions"><button type="button" class="btn quiet" id="prev">ข้อก่อนหน้า</button><button type="button" class="btn quiet" id="next">ข้ามข้อนี้</button></div>
     </div>
     <div id="end" class="card" tabindex="-1" hidden><p id="end-text"></p><div class="actions"><button type="button" class="btn" id="again">เริ่มชุดใหม่</button></div></div>
+    <script is:inline>
+      // จัดหน้าให้เหมือนตอนพร้อมใช้ก่อนวาดครั้งแรก เนื้อหาจะได้ไม่กระโดด
+      (() => {
+        const deck = document.getElementById('cards');
+        deck.classList.add('deck');
+        (deck.querySelector(`[id="${CSS.escape(location.hash.slice(1))}"]`) ?? deck.firstElementChild).classList.add('now');
+        document.getElementById('setup').hidden = document.getElementById('controls').hidden = false;
+      })();
+    </script>
     <AnkiLink deck="interview" count={questions.length} />
     <p class="source">อ่านเป็นหน้ายาว: {rounds.map(([no]) => <><a href={docUrl(`interview-${no}`)}>รอบ {no}</a>{' '}</>)}</p>
   </div>
@@ -111,6 +119,5 @@ const scores = ['ตอบไม่ได้', 'รู้คำจำกัด�
   // มาจากหน้าค้นหา เปิดตรงข้อนั้น
   const fromHash = () => cards.find((c) => c.id === location.hash.slice(1));
   addEventListener('hashchange', () => { const c = fromHash(); if (c) { form.reset(); start(c); } });
-  form.hidden = false;
   start(fromHash());
 </script>

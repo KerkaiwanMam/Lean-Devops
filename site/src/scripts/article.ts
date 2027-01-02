@@ -41,6 +41,16 @@ if (figures.length) {
     while (el && !/^H[2-4]$/.test(el.tagName)) el = el.previousElementSibling;
     return `แผนภาพ: ${el?.textContent ?? document.querySelector('h1')!.textContent}`;
   });
+  // ตัวหนังสือในแผนภาพสูง 16px ย่อได้ไม่ต่ำกว่านี้ (ราว 11px) เล็กกว่านี้อ่านไม่ออก
+  const MIN_SCALE = 0.7;
+  const widthOf = (svg: string) => Number(svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 0);
+  // แผนภาพที่ยังกว้างกว่าจอเลื่อนดูได้ จึงต้องใช้คีย์บอร์ดเลื่อนได้ด้วย
+  const scrolls = new ResizeObserver((entries) => {
+    for (const { target: f } of entries) {
+      if (f.scrollWidth > f.clientWidth) f.setAttribute('tabindex', '0');
+      else f.removeAttribute('tabindex');
+    }
+  });
   const draw = async () => {
     const { default: mermaid } = await import('mermaid');
     await document.fonts.load('16px "IBM Plex Sans Thai Looped"', 'กa').catch(() => {});
@@ -60,9 +70,19 @@ if (figures.length) {
     });
     for (const [i, f] of figures.entries()) {
       try {
-        const { svg } = await mermaid.render(`diagram-${i}`, sources[i]);
+        let { svg } = await mermaid.render(`diagram-${i}`, sources[i]);
+        const style = getComputedStyle(f);
+        const room = f.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // แนวนอนยาวเกินที่มี ลองวาดแนวตั้ง แคบกว่าจึงใช้
+        if (widthOf(svg) * MIN_SCALE > room && /^\s*(flowchart|graph) LR/m.test(sources[i])) {
+          const tall = await mermaid.render(`diagram-${i}`, sources[i].replace(/^(\s*(?:flowchart|graph)) LR/m, '$1 TB'));
+          if (widthOf(tall.svg) < widthOf(svg)) svg = tall.svg;
+        }
         f.innerHTML = svg;
-        f.querySelector('svg')!.setAttribute('aria-label', names[i]);
+        const el = f.querySelector('svg')!;
+        el.setAttribute('aria-label', names[i]);
+        el.style.minWidth = `${widthOf(svg) * MIN_SCALE}px`;
+        scrolls.observe(f);
         f.dataset.drawn = '';
       } catch (err) {
         console.error('วาดแผนภาพไม่ได้', err);

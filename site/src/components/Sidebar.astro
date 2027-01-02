@@ -19,10 +19,8 @@ const { title, href, home = 'ภาพรวมบท', current, items } = Astro
       ))}
     </ol>
   </details>
+  <script is:inline>
+    // จอแคบเริ่มแบบพับ จะได้เห็นเนื้อหาก่อน ทำทันทีก่อนวาดหน้า ไม่อย่างนั้นเนื้อหาจะกระโดด
+    if (matchMedia('(max-width: 899px)').matches) document.currentScript.previousElementSibling.open = false;
+  </script>
 </aside>
-<script>
-  // จอแคบเริ่มแบบพับ จะได้เห็นเนื้อหาก่อน
-  if (matchMedia('(max-width: 899px)').matches) {
-    document.querySelectorAll<HTMLDetailsElement>('.side-box').forEach((d) => (d.open = false));
-  }
-</script>
