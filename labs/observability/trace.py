@@ -1,7 +1,10 @@
 """วาด trace จาก JSON ของ Tempo เป็นแผนภาพใน terminal"""
 
 import json
+import signal
 import sys
+
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # ใช้กับ | head ได้
 
 spans = []
 for batch in json.load(sys.stdin).get("trace", {}).get("resourceSpans", []):

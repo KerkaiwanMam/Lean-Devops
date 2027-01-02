@@ -42,6 +42,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Download and build the images
+        # Docker Hub ตอบ 502 เป็นบางครั้ง ลองซ้ำเฉพาะขั้นนี้ ไม่ลองซ้ำ test
+        run: |
+          for try in 1 2 3; do
+            docker compose pull --quiet --ignore-buildable && docker compose build --quiet && exit 0
+            sleep $((try * 15))
+          done
+          exit 1
       - run: ./up.sh
       - name: Run the lesson examples
         env:
