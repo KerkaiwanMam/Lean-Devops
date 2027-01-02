@@ -518,13 +518,90 @@ gitops/10-operate:
   why: Git เก็บแค่คำสั่ง ไม่ได้เก็บข้อมูลกับกุญแจ จะรู้ว่าอะไรไม่กลับมาก็ต่อเมื่อลองลบ cluster จริง
   proof: runbook กู้ทั้งระบบที่เรียงลำดับ cluster, กุญแจ, Argo CD และข้อมูล จากการลองจริง
   read: [argocd-ha, secure-reliable-systems, sre-workbook]
-10-observability-sre:
-  requires: [k8s/4-release]
-  hours: 16
+observability/1-start:
+  requires: [docker/5-compose]
+  hours: 2
+  skills: [reliability, system]
+  why: ผู้ใช้แจ้งว่าพังแล้วเราตอบไม่ได้ว่าเกิดอะไร แปลว่าเรามองไม่เห็นระบบของตัวเอง
+  proof: request หนึ่งครั้งที่ตามเจอทั้งใน metric, log และ trace ด้วยเลขเดียวกัน
+  read: [observability-engineering, sre-book]
+observability/2-metrics:
+  requires: [observability/1-start]
+  hours: 3
   skills: [reliability]
-  why: ถ้าผู้ใช้เป็นคนแจ้งก่อนเสมอ แปลว่าเราไม่เห็นระบบของตัวเอง ส่วน alert ที่ดังทั้งวันก็ไม่มีใครอ่าน
-  proof: เวลาตั้งแต่เริ่มพังจน alert ดัง และ postmortem จริงหนึ่งฉบับ
-  read: [prometheus-alerting, sre-book, sre-workbook, opentelemetry-docs, observability-engineering]
+  why: label ที่ใส่ผิดตัวเดียวทำให้ Prometheus ล้ม แล้วเราจะตาบอดในวันที่ต้องใช้มันที่สุด
+  proof: metric ใหม่หนึ่งตัวในแอป พร้อมจำนวนเส้นก่อนและหลังเพิ่ม
+  read: [sre-book, opentelemetry-docs]
+observability/3-promql:
+  requires: [observability/2-metrics]
+  hours: 3
+  skills: [reliability]
+  why: ค่าเฉลี่ยบอกว่าปกติทั้งที่ผู้ใช้หนึ่งในยี่สิบรอเป็นวินาที ถามผิดก็ได้คำตอบที่ผิดโดยไม่มีใครเตือน
+  proof: query ของ golden signals ทั้งสี่ พร้อมเหตุผลว่าทำไมไม่ใช้ค่าเฉลี่ย
+  read: [sre-book, use-method]
+observability/4-dashboard:
+  requires: [observability/3-promql]
+  hours: 3
+  skills: [reliability]
+  why: ตอนระบบพังไม่มีใครมีเวลาดู 60 ช่อง และหน้าที่แก้ด้วยมือจะหายไปกับเครื่อง
+  proof: dashboard หน้าเดียวเป็นไฟล์ใน Git ที่คนอื่นดูแล้วบอกได้ใน 30 วินาทีว่าผู้ใช้เดือดร้อนไหม
+  read: [sre-book, use-method]
+observability/5-logs:
+  requires: [observability/3-promql]
+  hours: 2.5
+  skills: [reliability, security]
+  why: log ที่ค้นไม่ได้ก็เหมือนไม่มี ส่วน log ที่มีรหัสผ่านอยู่คือข้อมูลรั่ว
+  proof: log ของ request เดียวจากทุก service ที่ดึงมาด้วยคำสั่งเดียว
+  read: [observability-engineering, opentelemetry-docs]
+observability/6-traces:
+  requires: [observability/5-logs]
+  hours: 3
+  skills: [reliability]
+  why: ระบบหลาย service ช้า แต่ละทีมเปิดกราฟของตัวเองแล้วบอกว่าปกติ ต้องมีหลักฐานว่าเวลาหายไปที่ใคร
+  proof: trace ก่อนและหลังแก้ N+1 และสัดส่วนที่เก็บหลังเปิด tail sampling
+  read: [opentelemetry-docs, observability-engineering]
+observability/7-slo:
+  requires: [observability/3-promql]
+  hours: 2.5
+  skills: [reliability, delivery]
+  why: ไม่มีตัวเลขที่ตกลงกันไว้ การจะปล่อยหรือหยุดจึงขึ้นกับว่าใครเสียงดังกว่า
+  proof: SLO หนึ่งข้อ กับข้อตกลงหนึ่งหน้าว่างบหมดแล้วทำอะไร ใครตัดสิน
+  read: [sre-workbook, sre-book]
+observability/8-alerts:
+  requires: [observability/7-slo]
+  hours: 4
+  skills: [reliability]
+  why: alert ที่ดังทุกวันสอนให้คนกดปิดโดยไม่อ่าน ส่วนระบบที่ล่มสนิทอาจเงียบเพราะ metric หายไปด้วย
+  proof: alert ที่ผ่าน unit test ทั้งตอนพัง ตอนสะดุด และตอนไม่มีข้อมูล
+  read: [prometheus-alerting, sre-workbook]
+observability/9-kubernetes:
+  requires: [observability/8-alerts, k8s/9-packaging]
+  hours: 3
+  skills: [reliability, infrastructure]
+  why: ติดตั้งชุดสำเร็จแล้วเงียบ ไม่ได้แปลว่าปกติ ชื่อ port ผิดตัวเดียวก็ไม่มีข้อมูล และไม่มี error บอก
+  proof: alert จาก PrometheusRule ของคุณที่ส่งถึงปลายทาง พร้อมเวลาที่ใช้
+  read: [prometheus-alerting, sre-workbook]
+observability/10-operate:
+  requires: [observability/8-alerts]
+  hours: 2.5
+  skills: [reliability, system]
+  why: ระบบเฝ้าที่ตายกับระบบที่ปกติดีเงียบเหมือนกัน และค่าเก็บข้อมูลโตตามจำนวนผู้ใช้
+  proof: ตารางโหลดที่บอกว่าแอปหนึ่งตัวรับได้เท่าไร และต้องมีกี่ตัว
+  read: [sre-book, use-method]
+observability/11-debug:
+  requires: [observability/8-alerts, observability/6-traces]
+  hours: 4
+  skills: [reliability, system]
+  why: ตอนระบบพังทุกคนมีสมมติฐาน คนที่แก้ได้คือคนที่มีหลักฐาน
+  proof: บันทึกสี่บรรทัดของโจทย์ครบ 10 ข้อ พร้อมเวลาที่ใช้
+  read: [use-method, sre-book, observability-engineering]
+observability/12-incident:
+  requires: [observability/11-debug]
+  hours: 3
+  skills: [reliability]
+  why: เหตุการณ์ที่แก้จบแล้วไม่เขียนอะไรไว้ จะกลับมาอีกครั้งกับคนที่ไม่รู้ว่าเคยเกิด
+  proof: postmortem หนึ่งฉบับจากเหตุการณ์ที่จับเวลาเอง มีงานป้องกันที่มีเจ้าของและวันที่
+  read: [sre-workbook, sre-book, secure-reliable-systems]
 11-devsecops:
   requires: [cicd/7-security, k8s/8-security]
   hours: 9

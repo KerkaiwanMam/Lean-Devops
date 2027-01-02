@@ -31,6 +31,7 @@ export const docs = {
   'interview/round-4.md': 'interview-4',
   'interview/round-5.md': 'interview-5',
   'interview/round-6.md': 'interview-6',
+  'interview/round-7.md': 'interview-7',
   'GLOSSARY.md': 'glossary',
   'CAREER.md': 'career',
   'RESOURCES.md': 'resources',

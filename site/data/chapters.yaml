@@ -127,5 +127,22 @@ chapters:
       - gitops/8-progressive
       - gitops/9-debug
       - gitops/10-operate
-  - { no: 10, id: observability, stage: operate, title: Observability และ SRE, modules: [10-observability-sre] }
+  - no: 10
+    id: observability
+    stage: operate
+    title: Observability และ SRE
+    overview: 10-observability-sre
+    modules:
+      - observability/1-start
+      - observability/2-metrics
+      - observability/3-promql
+      - observability/4-dashboard
+      - observability/5-logs
+      - observability/6-traces
+      - observability/7-slo
+      - observability/8-alerts
+      - observability/9-kubernetes
+      - observability/10-operate
+      - observability/11-debug
+      - observability/12-incident
   - { no: 11, id: devsecops, stage: operate, title: DevSecOps, modules: [11-devsecops] }
