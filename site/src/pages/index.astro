@@ -16,8 +16,9 @@ const groups = stages.map((s: any) => ({
 }));
 const edges = chapters.flatMap((c) => c.requires.map((no) => [chapters[no].id, c.id] as [string, string]));
 const extras = [
-  { href: docUrl('interview-1'), title: 'ซ้อมสัมภาษณ์', text: 'คำถาม 5 รอบ พร้อมโครงคำตอบและคำถามที่มักตามมา' },
+  { href: `${BASE}/interview/`, title: 'ซ้อมสัมภาษณ์', text: 'ทีละข้อแบบการ์ด พร้อมโครงคำตอบ ให้คะแนนตัวเองแล้วกลับมาทำเฉพาะข้อที่ยังไม่คล่อง' },
   { href: docUrl('glossary'), title: 'พจนานุกรมศัพท์', text: 'คำที่เจอทั้งหลักสูตร อธิบายสั้น ๆ พร้อมสิ่งเปรียบเทียบ' },
+  { href: `${BASE}/library/`, title: 'คลังแหล่งเรียน', text: 'หนังสือ งานวิจัย เอกสาร และ lab กรองตามบทและระดับได้' },
   { href: docUrl('career'), title: 'ย้ายสายมา DevOps', text: 'ควรเริ่มสมัครเมื่อไร ทำ portfolio อย่างไร' },
   { href: docUrl('resources'), title: 'แหล่งอ้างอิง', text: 'ที่มาของข้อมูล และอะไรทดสอบแล้วหรือยัง' },
 ];
@@ -123,10 +124,13 @@ const extras = [
       const p = read();
       const added = Object.entries(incoming.done).filter(([id, at]) => lessons[id] && typeof at === 'string' && !p.done[id]);
       for (const [id, at] of added) p.done[id] = at as string;
+      const scores = Object.entries(incoming.scores ?? {}).filter(([id, n]) => /^q-\w+$/.test(id) && [0, 1, 2, 3].includes(n as number) && p.scores?.[id] === undefined);
+      if (scores.length) p.scores = { ...p.scores, ...(Object.fromEntries(scores) as Record<string, number>) };
       const last = incoming.last?.id;
       if (!p.last && lessons[last]) p.last = { id: last, ...lessons[last] };
       write(p);
-      status.textContent = added.length ? `นำเข้าแล้ว เพิ่ม ${added.length} บทเรียน` : 'นำเข้าแล้ว ไม่มีบทเรียนใหม่เพิ่ม';
+      const news = [added.length && `${added.length} บทเรียน`, scores.length && `คะแนนสัมภาษณ์ ${scores.length} ข้อ`].filter(Boolean);
+      status.textContent = news.length ? `นำเข้าแล้ว เพิ่ม ${news.join(' และ')}` : 'นำเข้าแล้ว ไม่มีข้อมูลใหม่เพิ่ม';
     } catch {
       status.textContent = 'ไฟล์นี้ไม่ใช่ความคืบหน้าจากเว็บนี้ ให้เลือกไฟล์ lean-devops-progress.json';
     }

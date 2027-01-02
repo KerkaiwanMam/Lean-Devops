@@ -1,9 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
+import AnkiLink from '../../components/AnkiLink.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
-import { docUrl } from '../../lib/data.mjs';
+import { getTerms } from '../../lib/cards';
+import { BASE, docUrl } from '../../lib/data.mjs';
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs');
@@ -14,6 +16,8 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const title = titleOf(entry.body);
 const interview = entry.id.startsWith('interview');
+const glossary = entry.id === 'glossary';
+const termCount = glossary ? (await getTerms()).length : 0;
 const all = (await getCollection('docs')).sort((a, b) => a.id.localeCompare(b.id));
 const items = all
   .filter((e) => e.id.startsWith('interview') === interview)
@@ -21,14 +25,24 @@ const items = all
 ---
 <Base title={title} section={interview ? 'interview' : entry.id}>
   <div class="wrap read">
-    <Sidebar title={interview ? 'ซ้อมสัมภาษณ์' : 'เอกสารประกอบ'} current={entry.id} items={items} />
+    <Sidebar title={interview ? 'ซ้อมสัมภาษณ์' : 'เอกสารประกอบ'} href={interview ? `${BASE}/interview/` : undefined} home="ซ้อมแบบการ์ด" current={entry.id} items={items} />
     <article class="article">
       <header class="article-head"><h1>{title}</h1></header>
+      {glossary && (
+        <>
+          <form class="filters" id="term-filter" hidden>
+            <label class="wide-field">ค้นศัพท์<input class="field" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="คำ หรือความหมาย" /></label>
+          </form>
+          <p class="sub" role="status" id="term-count"></p>
+        </>
+      )}
       <div class="prose"><Content /></div>
+      {glossary && <AnkiLink deck="glossary" count={termCount} />}
     </article>
     <Toc headings={headings} />
   </div>
 </Base>
 <script>
   import '../../scripts/article';
+  import '../../scripts/glossary';
 </script>

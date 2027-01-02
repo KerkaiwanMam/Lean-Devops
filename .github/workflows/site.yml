@@ -44,6 +44,11 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
       - name: Test every page in a browser
         run: npm test
+      - name: Import the decks into Anki
+        run: |
+          python3 -m venv "$RUNNER_TEMP/anki"
+          "$RUNNER_TEMP/anki/bin/pip" install --quiet anki==26.11
+          "$RUNNER_TEMP/anki/bin/python" test/anki_import.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref_name == github.event.repository.default_branch
         with:

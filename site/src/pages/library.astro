@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import ResourceItem from '../components/ResourceItem.astro';
+import Base from '../layouts/Base.astro';
+import { getCourse, type Module, type Resource } from '../lib/course';
+import { docUrl, GITHUB, labs, moduleData, resources } from '../lib/data.mjs';
+
+const { chapters, order } = await getCourse();
+const usedBy = (id: string) => order.filter((m) => moduleData[m.id].read.includes(id));
+const items = Object.entries<Resource>(resources)
+  .map(([id, r]) => ({ r, used: usedBy(id) }))
+  .sort((a, b) => order.indexOf(a.used[0]) - order.indexOf(b.used[0]));
+
+const bodies = new Map((await getCollection('lessons')).map((e) => [e.id, e.body ?? '']));
+const labItems = Object.entries<{ title: string; note: string }>(labs).map(([id, lab]) => ({
+  id, ...lab, used: order.filter((m) => new RegExp(`labs/${id}(?![\\w-])`).test(bodies.get(m.id)!)),
+}));
+const kinds = { book: 'หนังสือ', paper: 'งานวิจัย', docs: 'เอกสารทางการ', article: 'บทความ', course: 'คอร์ส' };
+const levels = { start: 'เริ่มต้น', core: 'มาตรฐาน', deep: 'เชิงลึก' };
+const nos = (used: Module[]) => [...new Set(used.map((m) => m.chapter.no))].join(' ');
+---
+<Base title="คลังแหล่งเรียน" section="library">
+  <div class="wrap page">
+    <h1>คลังแหล่งเรียน</h1>
+    <p class="lead">หนังสือ งานวิจัย และเอกสาร {items.length} รายการที่บทเรียนแนะนำให้อ่านต่อ กับ <a href="#labs">lab {labItems.length} ชุด</a></p>
+    <form class="filters" id="filters">
+      <label class="wide-field">ค้นในคลัง<input class="field" type="search" name="q" autocomplete="off" placeholder="ชื่อ ผู้เขียน หรือเรื่อง" /></label>
+      <label>ชนิด<select class="field" name="kind"><option value="">ทุกชนิด</option>{Object.entries(kinds).map(([v, t]) => <option value={v}>{t}</option>)}</select></label>
+      <label>ระดับ<select class="field" name="level"><option value="">ทุกระดับ</option>{Object.entries(levels).map(([v, t]) => <option value={v}>{t}</option>)}</select></label>
+      <label>บท<select class="field" name="chapter"><option value="">ทุกบท</option>{chapters.map((c) => <option value={c.no}>{c.no} {c.title}</option>)}</select></label>
+      <label class="tick-field"><input type="checkbox" name="free" value="1" />เฉพาะที่อ่านฟรี</label>
+    </form>
+    <p class="sub" role="status" id="shown">แสดง {items.length} รายการ</p>
+    <ul class="results" id="library">
+      {items.map(({ r, used }) => (
+        <li data-kind={r.kind} data-level={r.level} data-chapter={nos(used)} data-free={r.free ? '1' : ''}>
+          <ResourceItem r={r}>
+            <p class="by">ใช้ใน {used.map((m, i) => <>{i > 0 && ', '}<a href={m.url} title={m.label}>{m.code === 'เริ่ม' ? m.title : m.code}</a></>)}</p>
+          </ResourceItem>
+        </li>
+      ))}
+    </ul>
+    <section class="block" id="labs">
+      <h2>Lab</h2>
+      <p class="sub">รันในเครื่องได้ เกือบทั้งหมดไม่มีค่าใช้จ่าย</p>
+      <ul class="results plain">
+        {labItems.map((l) => (
+          <li>
+            <a class="item-title" href={`${GITHUB}/tree/HEAD/labs/${l.id}`}>{l.title}</a>
+            <p>{l.note}</p>
+            <p class="by">ใช้ใน {l.used.map((m, i) => <>{i > 0 && ', '}<a href={m.url} title={m.label}>{m.code}</a></>)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <p class="source">ที่มาของข้อมูลในบทเรียน และอะไรทดสอบแล้วหรือยัง อยู่ใน<a href={docUrl('resources')}>แหล่งอ้างอิง</a></p>
+  </div>
+</Base>
+<script>
+  import { find, normalize, termsOf } from '../lib/search';
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const shown = document.querySelector<HTMLElement>('#shown')!;
+  const items = [...document.querySelectorAll<HTMLElement>('#library > li')].map((el) => ({ el, text: normalize(el.textContent!).toLowerCase() }));
+
+  function apply() {
+    const data = new FormData(form);
+    const v = (k: string) => String(data.get(k) ?? '');
+    const terms = termsOf(v('q'));
+    let n = 0;
+    for (const { el, text } of items) {
+      const d = el.dataset;
+      const ok =
+        (!v('kind') || d.kind === v('kind')) && (!v('level') || d.level === v('level')) && (!v('free') || d.free === '1') &&
+        (!v('chapter') || d.chapter!.split(' ').includes(v('chapter'))) && terms.every((t) => find(text, t) >= 0);
+      el.hidden = !ok;
+      if (ok) n++;
+    }
+    shown.textContent = n ? `แสดง ${n} รายการ` : 'ไม่มีรายการที่ตรงทุกตัวกรอง ลองเอาตัวกรองออกบางตัว';
+    const active = new URLSearchParams([...data].map(([k, x]) => [k, String(x)]).filter(([, x]) => x));
+    history.replaceState(null, '', (active.size ? `?${active}` : location.pathname) + location.hash);
+  }
+  for (const [k, value] of new URLSearchParams(location.search)) {
+    const f = form.elements.namedItem(k);
+    if (f instanceof HTMLInputElement && f.type === 'checkbox') f.checked = value === '1';
+    else if (f instanceof HTMLInputElement || f instanceof HTMLSelectElement) f.value = value;
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  apply();
+</script>

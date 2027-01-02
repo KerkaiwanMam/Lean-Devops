@@ -1,0 +1,8 @@
+---
+import { BASE } from '../lib/data.mjs';
+const { deck, count } = Astro.props as { deck: 'glossary' | 'interview'; count: number };
+---
+<div class="anki">
+  <p><strong>ทบทวนใน Anki</strong> {count} การ์ด เปิดไฟล์ด้วยโปรแกรม <a href="https://apps.ankiweb.net/">Anki</a> ได้เลย โหลดรุ่นใหม่มาเปิดซ้ำได้ การ์ดเดิมถูกปรับและประวัติทบทวนยังอยู่</p>
+  <a class="btn quiet" href={`${BASE}/anki/lean-devops-${deck}.apkg`} download>ดาวน์โหลดการ์ด</a>
+</div>

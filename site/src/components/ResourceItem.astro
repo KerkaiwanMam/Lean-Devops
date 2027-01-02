@@ -1,0 +1,15 @@
+---
+import type { Resource } from '../lib/course';
+const { r } = Astro.props as { r: Resource };
+const levels = { start: 'เริ่มต้น', core: 'มาตรฐาน', deep: 'เชิงลึก' };
+const kinds = { book: 'หนังสือ', paper: 'งานวิจัย', docs: 'เอกสารทางการ', article: 'บทความ', course: 'คอร์ส' };
+// บอกเรื่องฟรีเฉพาะหนังสือกับงานวิจัย อย่างอื่นเปิดอ่านได้อยู่แล้ว
+const access = r.kind === 'book' ? (r.free ? 'อ่านฟรี' : 'ต้องซื้อ') : r.kind === 'paper' && !r.free ? 'ลิงก์นี้มีบทคัดย่อ' : '';
+---
+<span class="level">{levels[r.level]}</span>
+<div>
+  <a class="item-title" href={r.url} lang="en">{r.title}</a>
+  <p>{r.note}</p>
+  <p class="by">{[kinds[r.kind], r.by, r.year, access].filter(Boolean).join(', ')}</p>
+  <slot />
+</div>

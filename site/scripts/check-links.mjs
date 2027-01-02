@@ -28,7 +28,7 @@ for (const [url, page] of pages) {
     }
     if (/^[a-z]+:/i.test(href)) continue;
     count++;
-    const [path, hash] = href.split('#');
+    const [path, hash] = href.replace(/\?[^#]*/, '').split('#');
     const target = path || url;
     const found = pages.get(target);
     if (!found) {

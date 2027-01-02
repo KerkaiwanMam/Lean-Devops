@@ -1,0 +1,14 @@
+# lab ทุกโฟลเดอร์ใน labs/ บทเรียนที่ใช้หาเองจากลิงก์ในบทเรียน
+demo: { title: แอปย่อ URL, note: แอปตัวเดียวที่ใช้ตั้งแต่ Docker จนถึง GitOps }
+git: { title: Repo ฝึก Git 5 โจทย์, note: script สร้าง repo ที่มีปัญหาไว้ให้แก้ }
+docker: { title: Docker, note: "multi-stage ของ Go กับ Node.js และ container พัง 6 แบบให้ซ่อม" }
+cicd: { title: CI/CD, note: "server จำลองไว้ฝึก deploy, pipeline ของ GitLab และ workflow พัง 6 ข้อ" }
+jenkins: { title: Jenkins, note: Jenkins ทั้งชุดที่ตั้งค่าจากไฟล์ เปิดในเครื่องได้ }
+aws: { title: AWS ด้วย CLI, note: script สร้างและลบ network กับเครื่องบน AWS ใช้บัญชีจริง มีค่าใช้จ่าย }
+database: { title: กู้ database, note: PostgreSQL ที่มี replica ซ้อมเหตุลบตารางผิดแล้วกู้กลับ }
+ha: { title: Load balancing, note: ทำเครื่องล่มระหว่างมีคนใช้ แล้วนับ request ที่เสีย }
+terraform: { title: Terraform, note: ระบบ AWS ทั้งชุดเป็นโค้ด รันกับ AWS จำลอง ไม่มีค่าใช้จ่าย }
+cloudformation: { title: CloudFormation, note: network เดียวกันในแบบ CloudFormation รันกับ AWS จำลอง }
+ansible: { title: Ansible, note: ตั้งค่า Ubuntu สองเครื่องที่รันใน Docker }
+k8s: { title: Kubernetes, note: cluster 3 เครื่องด้วย kind พร้อมโจทย์ซ่อม 12 ข้อ }
+gitops: { title: GitOps, note: "Argo CD, canary และ secret บน cluster ในเครื่อง พร้อมโจทย์ซ่อม 10 ข้อ" }

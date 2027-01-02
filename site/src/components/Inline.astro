@@ -1,0 +1,5 @@
+---
+// ข้อความสั้นจากไฟล์ข้อมูล ใช้ `โค้ด` ได้อย่างเดียว
+const { text } = Astro.props as { text: string };
+---
+{text.split('`').map((part, i) => (i % 2 ? <code>{part}</code> : part))}

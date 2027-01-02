@@ -1,0 +1,116 @@
+---
+import AnkiLink from '../components/AnkiLink.astro';
+import Base from '../layouts/Base.astro';
+import { getQuestions } from '../lib/cards';
+import { docUrl } from '../lib/data.mjs';
+
+const questions = await getQuestions();
+const rounds = [...new Map(questions.map((q) => [q.round, q.roundTitle]))];
+// เกณฑ์เดียวกับท้ายไฟล์ interview/round-1.md
+const scores = ['ตอบไม่ได้', 'รู้คำจำกัดความ', 'อธิบายเหตุผลได้', 'มีตัวอย่างที่ทำเอง'];
+---
+<Base title="ซ้อมสัมภาษณ์" section="interview">
+  <div class="wrap page narrow-page">
+    <h1>ซ้อมสัมภาษณ์</h1>
+    <p class="lead">{questions.length} คำถามจาก {rounds.length} รอบ ตอบออกเสียงก่อนเปิดดู ข้อละไม่เกิน 2 นาที แล้วให้คะแนนตัวเอง ข้อที่ได้ 0–1 ให้กลับไปทำ lab</p>
+    <form class="filters" id="setup" hidden>
+      <label>รอบ<select class="field" name="round"><option value="">ทุกรอบ</option>{rounds.map(([no, title]) => <option value={no}>{no} {title}</option>)}</select></label>
+      <label class="tick-field"><input type="checkbox" name="weak" />เฉพาะข้อที่ยังไม่ได้ 2 คะแนน</label>
+      <label class="tick-field"><input type="checkbox" name="shuffle" />สุ่มลำดับ</label>
+    </form>
+    <p class="sub" id="tally" role="status"></p>
+    <ol class="cards" id="cards">
+      {questions.map((q) => (
+        <li class="card" id={q.id} data-round={q.round} tabindex="-1">
+          <p class="card-meta"><span class="card-at"></span>รอบ {q.round}, {q.group}</p>
+          <div class="card-q" set:html={q.question} />
+          <details><summary>โครงคำตอบ</summary><div class="prose" set:html={q.answer} /></details>
+        </li>
+      ))}
+    </ol>
+    <script is:inline>document.getElementById('cards').classList.add('deck');</script>
+    <div id="controls" hidden>
+      <fieldset class="scores" id="scores" disabled>
+        <legend>ให้คะแนนตัวเอง <span class="sub">หลังเปิดโครงคำตอบ</span></legend>
+        {scores.map((s, i) => <button type="button" data-score={i}><span class="num">{i}</span>{s}</button>)}
+      </fieldset>
+      <div class="actions"><button type="button" class="btn quiet" id="prev">ข้อก่อนหน้า</button><button type="button" class="btn quiet" id="next">ข้ามข้อนี้</button></div>
+    </div>
+    <div id="end" class="card" tabindex="-1" hidden><p id="end-text"></p><div class="actions"><button type="button" class="btn" id="again">เริ่มชุดใหม่</button></div></div>
+    <AnkiLink deck="interview" count={questions.length} />
+    <p class="source">อ่านเป็นหน้ายาว: {rounds.map(([no]) => <><a href={docUrl(`interview-${no}`)}>รอบ {no}</a>{' '}</>)}</p>
+  </div>
+</Base>
+<script>
+  import { read, write } from '../scripts/progress';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const cards = [...document.querySelectorAll<HTMLElement>('#cards > .card')];
+  const form = $<HTMLFormElement>('setup');
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const scoreOf = (id: string) => read().scores?.[id];
+  const good = (id: string) => (scoreOf(id) ?? 0) >= 2;
+  let queue: HTMLElement[] = [];
+  let at = 0;
+
+  const pool = () => cards.filter((c) => !field('round').value || c.dataset.round === field('round').value);
+
+  function start(first?: HTMLElement) {
+    queue = pool().filter((c) => c === first || !field('weak').checked || !good(c.id));
+    if (field('shuffle').checked) {
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+    }
+    at = first ? Math.max(0, queue.indexOf(first)) : 0;
+    show(false);
+  }
+  function show(focus = true) {
+    const card = queue[at];
+    cards.forEach((c) => c.classList.toggle('now', c === card));
+    $('controls').hidden = !card;
+    $('end').hidden = !!card;
+    tally();
+    if (!card) {
+      $('end-text').textContent = queue.length ? 'ครบทุกข้อในชุดนี้แล้ว' : 'ทุกข้อในชุดนี้ได้ 2 คะแนนขึ้นไปแล้ว';
+      if (focus) $('end').focus();
+      return;
+    }
+    const details = card.querySelector('details')!;
+    details.open = false;
+    card.querySelector('.card-at')!.textContent = `ข้อ ${at + 1} จาก ${queue.length} · `;
+    $<HTMLFieldSetElement>('scores').disabled = true;
+    $<HTMLButtonElement>('prev').disabled = at === 0;
+    document.querySelectorAll<HTMLElement>('[data-score]').forEach((b) => b.setAttribute('aria-pressed', String(scoreOf(card.id) === Number(b.dataset.score))));
+    if (focus) card.focus();
+  }
+  function tally() {
+    const list = pool();
+    const done = list.filter((c) => scoreOf(c.id) !== undefined).length;
+    $('tally').textContent = `ให้คะแนนแล้ว ${done} จาก ${list.length} ข้อ ได้ 2 คะแนนขึ้นไป ${list.filter((c) => good(c.id)).length} ข้อ`;
+  }
+
+  cards.forEach((c) => c.querySelector('details')!.addEventListener('toggle', (e) => {
+    if (c === queue[at]) $<HTMLFieldSetElement>('scores').disabled = !(e.target as HTMLDetailsElement).open;
+  }));
+  $('scores').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-score]');
+    if (!b) return;
+    const p = read();
+    p.scores = { ...p.scores, [queue[at].id]: Number(b.dataset.score) };
+    write(p);
+    at++;
+    show();
+  });
+  $('next').addEventListener('click', () => { at++; show(); });
+  $('prev').addEventListener('click', () => { at--; show(); });
+  $('again').addEventListener('click', () => { start(); (queue[0] ?? $('end')).focus(); });
+  form.addEventListener('change', () => start());
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  // มาจากหน้าค้นหา เปิดตรงข้อนั้น
+  const fromHash = () => cards.find((c) => c.id === location.hash.slice(1));
+  addEventListener('hashchange', () => { const c = fromHash(); if (c) { form.reset(); start(c); } });
+  form.hidden = false;
+  start(fromHash());
+</script>

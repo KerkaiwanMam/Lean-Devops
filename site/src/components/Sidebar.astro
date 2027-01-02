@@ -1,14 +1,14 @@
 ---
 interface Props {
-  title: string; href?: string; current: string;
+  title: string; href?: string; home?: string; current: string;
   items: { id: string; code?: string; title: string; url: string; track?: boolean }[];
 }
-const { title, href, current, items } = Astro.props;
+const { title, href, home = 'ภาพรวมบท', current, items } = Astro.props;
 ---
 <aside class="side">
   <details class="side-box" open>
     <summary>{title}</summary>
-    {href && <a class="side-home" href={href}>ภาพรวมบท</a>}
+    {href && <a class="side-home" href={href}>{home}</a>}
     <ol>
       {items.map((i) => (
         <li>
