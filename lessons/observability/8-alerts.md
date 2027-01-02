@@ -120,7 +120,7 @@ Processing test file: prometheus/tests/slo_test.yml
   for: 1m
 ```
 
-ทำใหม่แล้วได้ข้อความใน **70 วินาที**
+ทำใหม่สามรอบ ได้ข้อความใน **70, 85 และ 93 วินาที**
 
 ```console
 07:13:01 [page] FIRING   UsersFailing: วัดจากฝั่งผู้ใช้: ล้มเหลว 65.59%

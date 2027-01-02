@@ -94,15 +94,32 @@ POST /links                    links       30.6ms |█████████�
 ตัวอย่าง N+1 จากโจทย์ข้อ 5
 
 ```console
-GET /recent                    links      550.1ms |██████████████████████████████|
-  LRANGE                       links        0.9ms |█                             |
-  GET                          links        0.4ms |█                             |
-  GET                          links        0.4ms |█                             |
-  GET                          links        0.5ms | █                            |
+GET /recent                    links      547.0ms |██████████████████████████████|
+  LRANGE                       links        0.3ms |█                             |
+  GET                          links        0.2ms |█                             |
+  GET                          links        0.3ms |█                             |
+  GET                          links        1.4ms | █                            |
   ... GET รวม 50 ครั้ง
+  GET                          links        0.5ms |                             █|
 ```
 
-Redis ตอบใน 0.4 ms ทุกครั้ง ดู metric ของ Redis จะบอกว่าเร็วมาก ซึ่งจริง ปัญหาคือถาม 50 รอบ รอบละราว 11 ms รวมการเดินทาง ระบบปกติใช้ `MGET` ครั้งเดียว
+Redis ตอบในราว 0.4 ms แทบทุกครั้ง ดู metric ของ Redis จะบอกว่าเร็วมาก ซึ่งจริง ปัญหาคือถาม 50 รอบ รอบละราว 11 ms รวมการเดินทาง ระบบปกติใช้ `MGET` ครั้งเดียว
+
+หาแบบนี้ทั้งระบบได้ด้วยการนับ span ใน trace
+
+```bash
+traces '{ name="GET /recent" } >> { name="GET" } | count() > 20' 3
+```
+
+ส่วนช่องว่างหน้าตาเป็นแบบนี้ มาจากโจทย์ข้อ 7 ที่ request ต้องรอ lock ก่อน
+
+```console
+GET /recent                    links      488.0ms |██████████████████████████████|
+  LRANGE                       links        1.6ms |                             █|
+  MGET                         links        0.5ms |                             █|
+```
+
+485 ms แรกไม่มี span ไหนอธิบาย แปลว่าเวลาหายในโค้ดเราเอง ไม่ใช่ใน Redis
 
 ## 5. เชื่อมสามสัญญาณ
 
