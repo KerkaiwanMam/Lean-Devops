@@ -35,6 +35,7 @@
 | CloudFormation (บท 7.9) | สร้าง แก้ และลบ กับ AWS จำลอง ส่วน rollback, รายละเอียด change set และ drift มาจากเอกสาร |
 | Ansible (บท 7.10) | รันจริงกับ Ubuntu 24.04 สองเครื่องใน Docker ในเครื่องและบน GitHub ยังไม่ได้รันกับ EC2 |
 | Kubernetes (บท 8) | รันจริงด้วย kind v1.37 ทั้ง 3 เครื่อง เมื่อ 1 มกราคม 2027 บน GitHub มี 6 ชุด: อัปเดตระหว่างมี traffic, NetworkPolicy กับ Gateway, HPA, Kustomize กับ Helm, กู้ etcd และโจทย์ซ่อม 12 ข้อ **ยังไม่ได้รัน:** load balancer และ disk ของ cloud, HTTPS ที่ Gateway, encryption at rest, `kubeadm upgrade`, Cluster Autoscaler |
+| GitOps (บท 9) | รันจริงบน kind เมื่อ 1 มกราคม 2027 ด้วย Argo CD 3.6.7, Argo Rollouts 1.11.0, Sealed Secrets 0.41.2, External Secrets 3.0.0 บน GitHub มี 7 ชุดที่ใช้ image ทางการ: sync, PR ไป prod, เปลี่ยน database, ขอบเขตของ project, secret, canary กับ blue-green และโจทย์ซ่อม 10 ข้อ ตัวเลขเวลาในบทวัดในเครื่องทดสอบ ซึ่งใช้ Argo CD, Rollouts และ External Secrets ที่ build จากโค้ดทางการรุ่นเดียวกัน **รันในเครื่องเท่านั้น:** กู้ทั้ง cluster, กุญแจ Sealed Secrets หาย, policy ของ RBAC **ยังไม่ได้รัน:** SSO, TLS, HA, อัปเกรด, หลาย cluster, การแจ้งเตือน, Secrets Manager จริง, traffic routing, workflow ตัวอย่าง `ci/config-repo.yml` |
 | systemd unit, PromQL (บท 1, 10) | ยังไม่ได้รัน |
 
 ## ภาพรวมและงานวิจัย
@@ -66,6 +67,8 @@
 - [Docker: Building best practices](https://docs.docker.com/build/building/best-practices/) · [Lab ของ Docker](https://docs.docker.com/guides/?tags=labs)
 - [GitHub Actions: Secure use](https://docs.github.com/en/actions/reference/security/secure-use) · [OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect) · [Artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
 - [OpenGitOps](https://opengitops.dev/) · [Argo CD: Automated sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/) · [Argo Rollouts](https://argo-rollouts.readthedocs.io/en/stable/concepts/)
+- Argo CD: [Sync options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/) · [Sync waves](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/) · [Diffing](https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/) · [Best practices](https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/) · [ApplicationSet](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/) · [Secret management](https://argo-cd.readthedocs.io/en/stable/operator-manual/secret-management/) · [Disaster recovery](https://argo-cd.readthedocs.io/en/stable/operator-manual/disaster_recovery/) (อ่านจากเอกสารใน repo ของ v3.6.7)
+- [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) · [External Secrets](https://external-secrets.io/latest/) · [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html) † · [Flux](https://fluxcd.io/flux/get-started/) †
 
 ## Cloud และ IaC
 

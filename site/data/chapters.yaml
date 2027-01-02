@@ -111,6 +111,21 @@ chapters:
       - k8s/9-packaging
       - k8s/10-debug
       - k8s/11-operate
-  - { no: 9, id: gitops, stage: operate, title: GitOps และการปล่อยเวอร์ชัน, modules: [09-gitops] }
+  - no: 9
+    id: gitops
+    stage: operate
+    title: GitOps และการปล่อยเวอร์ชัน
+    overview: 09-gitops
+    modules:
+      - gitops/1-start
+      - gitops/2-sync
+      - gitops/3-repo
+      - gitops/4-rollback
+      - gitops/5-database
+      - gitops/6-platform
+      - gitops/7-secrets
+      - gitops/8-progressive
+      - gitops/9-debug
+      - gitops/10-operate
   - { no: 10, id: observability, stage: operate, title: Observability และ SRE, modules: [10-observability-sre] }
   - { no: 11, id: devsecops, stage: operate, title: DevSecOps, modules: [11-devsecops] }

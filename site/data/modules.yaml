@@ -448,13 +448,76 @@ k8s/11-operate:
   proof: cluster ที่กู้จาก etcd backup และคะแนนโจทย์จับเวลา 60 นาที
   read: [etcd-backup, k8s-version-skew, cka-curriculum, paper-borg]
 
-09-gitops:
+gitops/1-start:
   requires: [k8s/9-packaging, cicd/6-deploy]
-  hours: 9
+  hours: 2.5
+  skills: [delivery, infrastructure]
+  why: เมื่อใครก็แก้ cluster ตรง ๆ ได้ จะไม่มีใครรู้ว่าของจริงควรเป็นอย่างไร และ CI ต้องถือกุญแจ production ไว้ตลอด
+  proof: สองย่อหน้าบอกหัวหน้าว่าทีมที่มี 2 แอปควรใช้ GitOps หรือไม่ พร้อมข้อเสียอย่างน้อยสองข้อ
+  read: [opengitops, argocd-start, argocd-up-running]
+gitops/2-sync:
+  requires: [gitops/1-start]
+  hours: 3
   skills: [delivery, reliability]
-  why: เมื่อใครก็แก้ cluster ตรง ๆ ได้ จะไม่มีใครรู้ว่าของจริงควรเป็นอย่างไร จนถึงวันที่ต้องสร้างใหม่
-  proof: เวลาที่ใช้ย้อนเวอร์ชันด้วย `git revert` อย่างเดียว
-  read: [opengitops, argocd-sync, argo-rollouts, argocd-up-running, paper-canary]
+  why: '`Synced` ไม่ได้แปลว่าใช้ได้ และการลบไฟล์ผิดครั้งเดียวขณะเปิด `prune` ลบของจริงทั้งชุดได้'
+  proof: แอปที่ `OutOfSync` สามแบบ พร้อมบอกว่าแต่ละแบบต้องแก้ที่ไหน
+  read: [argocd-sync, k8s-ssa, argocd-up-running]
+gitops/3-repo:
+  requires: [gitops/2-sync, cicd/5-build-publish]
+  hours: 3
+  skills: [delivery, security]
+  why: โครง repo ที่วางผิดตอนเริ่มทำให้ dev กับ prod ต่างกันโดยไม่มีใครเห็น และแก้ทีหลังยากกว่ามาก
+  proof: PR ไป prod หนึ่งอัน พร้อมรายการที่ผู้อนุมัติต้องตรวจ
+  read: [kustomize-ref, trunk-based, config-fb-summary]
+gitops/4-rollback:
+  requires: [gitops/3-repo]
+  hours: 2
+  skills: [reliability, delivery]
+  why: ย้อนผิดทางตอนระบบล่ม Argo CD จะเอาเวอร์ชันเสียกลับมาให้เองในไม่กี่วินาที
+  proof: runbook ย้อนเวอร์ชัน prod ไม่เกิน 10 บรรทัด ที่คนไม่เคยทำลองทำตามแล้วสำเร็จ
+  read: [dora-metrics, bl-rollback, sre-book]
+gitops/5-database:
+  requires: [gitops/4-rollback, k8s/6-storage-jobs]
+  hours: 4
+  skills: [reliability, delivery]
+  why: ย้อนแอปใช้ไม่กี่วินาที แต่ column ที่ลบไปแล้วไม่กลับมา งานนี้จึงพลาดแล้วแพงที่สุดในการ deploy
+  proof: แผน expand/contract ที่แยก `name` เป็นสอง column โดยทุกขั้นถอยกลับได้
+  read: [parallel-change, evodb, ddia, paper-f1-schema]
+gitops/6-platform:
+  requires: [gitops/5-database, k8s/8-security]
+  hours: 3
+  skills: [infrastructure, security]
+  why: เมื่อมีหลายทีมใน cluster เดียว การสร้าง Application ทีละตัวด้วยมือจะตามไม่ทัน และทีมหนึ่งทำของอีกทีมพังได้
+  proof: '`staging` ที่เพิ่มเป็นสอง PR พร้อมเหตุผลว่าอันไหนต้องไปก่อน'
+  read: [argocd-up-running, k8s-rbac, k8s-multi-tenancy]
+gitops/7-secrets:
+  requires: [gitops/6-platform]
+  hours: 3
+  skills: [security, infrastructure]
+  why: รหัสผ่านที่เคย commit แล้วอยู่ในประวัติ Git ตลอด ลบไฟล์ทีหลังไม่ช่วย
+  proof: runbook กู้กุญแจ Sealed Secrets ที่ลองทำหายแล้วกู้คืนมาจริง
+  read: [github-sensitive-data, k8s-secrets, paper-secret-leak]
+gitops/8-progressive:
+  requires: [gitops/4-rollback]
+  hours: 4
+  skills: [reliability, delivery]
+  why: บั๊กส่วนใหญ่ไม่ทำให้ Pod ล้ม Kubernetes จึงบอกว่าปกติ ทั้งที่ผู้ใช้เจอ error สามในสิบครั้ง
+  proof: เวลาที่ canary ใช้หยุดเวอร์ชัน `flaky` เทียบกับ rolling update
+  read: [argo-rollouts, bl-hands-off, paper-canary]
+gitops/9-debug:
+  requires: [gitops/5-database, k8s/10-debug]
+  hours: 3
+  skills: [reliability, infrastructure]
+  why: เมื่อของใหม่ไม่ขึ้น คนมักเริ่มที่ Pod ทั้งที่สาเหตุอาจอยู่ที่ Git, การ render หรือสิทธิ์ของ project
+  proof: โจทย์ซ่อมครบ 10 ข้อ พร้อมจดว่าแต่ละข้อหยุดที่ด่านไหน
+  read: [argocd-troubleshooting, argocd-up-running, paper-simple-testing]
+gitops/10-operate:
+  requires: [gitops/7-secrets]
+  hours: 3
+  skills: [reliability, security]
+  why: Git เก็บแค่คำสั่ง ไม่ได้เก็บข้อมูลกับกุญแจ จะรู้ว่าอะไรไม่กลับมาก็ต่อเมื่อลองลบ cluster จริง
+  proof: runbook กู้ทั้งระบบที่เรียงลำดับ cluster, กุญแจ, Argo CD และข้อมูล จากการลองจริง
+  read: [argocd-ha, secure-reliable-systems, sre-workbook]
 10-observability-sre:
   requires: [k8s/4-release]
   hours: 16
