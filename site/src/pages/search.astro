@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import { BASE, docUrl } from '../lib/data.mjs';
+const examples = ['rollback', 'ลบผิดแล้วกู้', 'CrashLoopBackOff', '502'];
+---
+<Base title="ค้นหา" section="search">
+  <div class="wrap page">
+    <h1>ค้นหา</h1>
+    <form id="search" role="search" class="search-box" action={`${BASE}/search/`}>
+      <label class="sr" for="q">คำที่จะค้นหา</label>
+      <input class="field" id="q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="คำ คำสั่ง หรือข้อความ error" />
+    </form>
+    <div class="chips" id="kinds" role="group" aria-label="ชนิด" hidden></div>
+    <p id="found" class="sub" role="status"></p>
+    <p id="hint" class="sub">
+      ค้นได้ทั้งบทเรียน ศัพท์ คำถามสัมภาษณ์ และแหล่งเรียน ใส่หลายคำได้โดยเว้นวรรค ตัวอย่าง{' '}
+      {examples.map((e, i) => <>{i > 0 && ', '}<a href={`${BASE}/search/?q=${encodeURIComponent(e)}`}>{e}</a></>)}
+    </p>
+    <ol id="results" class="results"></ol>
+    <button type="button" class="btn quiet" id="more" hidden>แสดงเพิ่ม</button>
+    <noscript><p>ช่องค้นหาต้องเปิด JavaScript ดูตามบทได้ที่<a href={`${BASE}/`}>หน้าแรก</a> หรือเปิด<a href={docUrl('glossary')}>พจนานุกรมศัพท์</a></p></noscript>
+  </div>
+</Base>
+<script>
+  import { excerpt, marks, normalize, search, type Entry, type Hit, type Kind } from '../lib/search';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const input = $<HTMLInputElement>('q');
+  const names: [Kind, string][] = [['lesson', 'บทเรียน'], ['term', 'ศัพท์'], ['question', 'สัมภาษณ์'], ['resource', 'แหล่งเรียน'], ['doc', 'เอกสาร']];
+  const PAGE = 20;
+  let index: Promise<Entry[]> | undefined;
+  let kind: Kind | '' = '';
+  let limit = PAGE;
+  let hits: Hit[] = [];
+  let shown = '';
+
+  const load = () =>
+    (index ??= fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/search.json`).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }));
+  const el = (tag: string, cls = '', ...children: (Node | string)[]) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    n.append(...children);
+    return n;
+  };
+  const marked = (parts: [string, boolean][]) => parts.map(([text, on]) => (on ? el('mark', '', text) : text));
+  const link = (href: string, cls: string, ...children: (Node | string)[]) => {
+    const a = el('a', cls, ...children) as HTMLAnchorElement;
+    a.href = href;
+    return a;
+  };
+
+  function item({ entry, sections }: Hit, q: string) {
+    const li = el('li', '', el('span', 'level', names.find(([k]) => k === entry.k)![1]));
+    const body = el('div', '', link(entry.u, 'item-title', ...marked(marks(entry.t, q))));
+    const long = entry.k === 'lesson' || entry.k === 'doc';
+    // คำที่เจอแค่ในชื่อ แสดงข้อความต้นเรื่องให้รู้ว่าเกี่ยวกับอะไร
+    for (const i of (sections.length ? sections : [0]).slice(0, long ? 3 : 1)) {
+      const [head, slug, text] = entry.s[i] ?? ['', '', ''];
+      if (long && slug) body.append(link(`${entry.u}#${slug}`, 'hit-head', ...marked(marks(head, q))));
+      if (text) body.append(el('p', 'hit-text', ...marked(excerpt(text, q))));
+      if (!long) body.append(el('p', 'by', head));
+    }
+    li.append(body);
+    return li;
+  }
+
+  function paint() {
+    const list = kind ? hits.filter((h) => h.entry.k === kind) : hits;
+    $('results').replaceChildren(...list.slice(0, limit).map((h) => item(h, shown)));
+    $('more').hidden = list.length <= limit;
+    const chips = $('kinds');
+    chips.hidden = !hits.length;
+    chips.replaceChildren(
+      ...([['', 'ทั้งหมด'], ...names] as [Kind | '', string][]).flatMap(([k, label]) => {
+        const n = k ? hits.filter((h) => h.entry.k === k).length : hits.length;
+        if (!n) return [];
+        const b = el('button', '', label, ' ', el('span', 'num', String(n))) as HTMLButtonElement;
+        b.type = 'button';
+        b.dataset.kind = k;
+        b.setAttribute('aria-pressed', String(k === kind));
+        return [b];
+      }),
+    );
+  }
+
+  async function run() {
+    const q = normalize(input.value).trim();
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    document.title = q ? `${q} | ค้นหา | Lean DevOps` : 'ค้นหา | Lean DevOps';
+    $('hint').hidden = !!q;
+    if (!q) {
+      hits = [];
+      shown = '';
+      $('found').textContent = '';
+      return paint();
+    }
+    try {
+      if (!index) $('found').textContent = 'กำลังโหลด';
+      const entries = await load();
+      if (q !== normalize(input.value).trim()) return;
+      hits = search(entries, q);
+      shown = q;
+      kind = '';
+      limit = PAGE;
+      $('found').textContent = hits.length
+        ? `พบ ${hits.length} รายการ`
+        : `ไม่พบ “${q}” ลองใช้คำที่สั้นลง หรือคำภาษาอังกฤษของเรื่องนั้น`;
+      paint();
+    } catch {
+      index = undefined;
+      $('found').textContent = 'โหลดข้อมูลค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วพิมพ์อีกครั้ง';
+    }
+  }
+
+  let timer = 0;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 150); });
+  $('search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); run(); });
+  $('kinds').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    kind = b.dataset.kind as Kind | '';
+    limit = PAGE;
+    paint();
+    document.querySelector<HTMLElement>('#kinds [aria-pressed=true]')?.focus();
+  });
+  $('more').addEventListener('click', () => {
+    const from = limit;
+    limit += PAGE;
+    paint();
+    document.querySelectorAll<HTMLElement>('#results .item-title')[from]?.focus();
+  });
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  input.focus();
+  if (input.value) run();
+</script>

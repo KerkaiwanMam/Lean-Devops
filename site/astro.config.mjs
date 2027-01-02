@@ -1,6 +1,6 @@
 import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
-import { BASE } from './src/lib/data.mjs';
+import { BASE, SITE } from './src/lib/data.mjs';
 import { rehypeChecklist, remarkLesson } from './src/lib/remark-lesson.mjs';
 
 // สองสีของธีม GitHub จางเกินเกณฑ์ contrast 4.5:1 บนพื้นของเว็บ
@@ -13,7 +13,7 @@ const readableColors = {
 };
 
 export default defineConfig({
-  site: 'https://kerkaiwanmam.github.io',
+  site: SITE,
   base: BASE,
   trailingSlash: 'always',
   markdown: {

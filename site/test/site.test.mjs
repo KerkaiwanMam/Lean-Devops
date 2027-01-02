@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { BASE, chapters, siteDir } from '../src/lib/data.mjs';
+import { BASE, chapters, moduleData, readingFor, repoDir, siteDir } from '../src/lib/data.mjs';
 
 const dist = resolve(siteDir, 'dist');
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -47,6 +47,17 @@ async function everyPage() {
       await page
         .waitForFunction((n) => document.querySelectorAll('.diagram[data-drawn] svg').length === n, count, { timeout: 15000 })
         .catch(() => problems.push(`${path} วาดแผนภาพไม่ครบ ${count} รูป`));
+      const id = path.match(/^\/lessons\/(.+)\/$/)?.[1];
+      const lesson = moduleData[id];
+      if (lesson) {
+        const plain = (s) => s.replace(/[`\s]+/g, '');
+        if (plain(await page.textContent('.article-head .lead')) !== plain(lesson.why)) problems.push(`${path} เหตุผลไม่ตรงกับข้อมูล`);
+        if (!plain(await page.textContent('.proof')).endsWith(plain(lesson.proof))) problems.push(`${path} ผลงานไม่ตรงกับข้อมูล`);
+        const links = await page.locator('.reading li a').count();
+        const { items } = readingFor(id, readFileSync(resolve(repoDir, 'lessons', `${id}.md`), 'utf8'));
+        if (links !== items.length) problems.push(`${path} มีแหล่งเรียน ${links} จาก ${items.length} รายการ`);
+        if ((await page.locator('h2:text-is("อ่านต่อ")').count()) !== 1) problems.push(`${path} ต้องมีหัวข้ออ่านต่ออันเดียว`);
+      }
       for (const width of [1000, 390, 320]) {
         await page.setViewportSize({ width, height: 800 });
         const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -114,7 +125,80 @@ async function journey() {
   return 'แผนที่, ติ๊กเรียนจบ, เรียนต่อ, ธีม, ย้ายเครื่อง';
 }
 
-const results = await Promise.allSettled([everyPage(), journey()]);
+async function practice() {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const home = `${origin}${BASE}/`;
+  const index = JSON.parse(readFileSync(join(dist, 'search.json'), 'utf8'));
+  const of = (k) => index.filter((e) => e.k === k).length;
+
+  // ค้นหา: คำไทยต้องตรงกับจำนวนหน้าที่มีคำนั้นจริง ไม่ขาดไม่เกิน
+  await page.goto(`${home}search/`);
+  await page.fill('#q', 'เครื่องดับ');
+  const real = index.filter((e) => e.t.includes('เครื่องดับ') || e.s.some(([h, , text]) => h.includes('เครื่องดับ') || text.includes('เครื่องดับ'))).length;
+  assert.ok(real > 0);
+  await page.getByText(`พบ ${real} รายการ`).waitFor();
+  assert.equal(await page.locator('#results > li').count(), Math.min(real, 20));
+  // ลิงก์ไปหัวข้อต้องมีหัวข้อนั้นจริง
+  const ids = new Map();
+  for (const e of index.filter((x) => x.u.startsWith(BASE))) {
+    const path = e.u.split(/[?#]/)[0];
+    if (!ids.has(path)) ids.set(path, new Set([...readFileSync(join(dist, path.slice(BASE.length), 'index.html'), 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1].replace(/&#x26;|&amp;/g, '&').replace(/&#x27;|&#39;/g, "'"))));
+    for (const slug of [e.u.split('#')[1], ...e.s.map(([, s]) => s)].filter(Boolean)) assert.ok(ids.get(path).has(slug), `ค้นหาลิงก์ไป ${path}#${slug} ที่ไม่มี`);
+  }
+  await page.fill('#q', 'rollback');
+  await page.click('#kinds [data-kind=term]');
+  assert.equal(await page.textContent('#results .item-title'), 'Rollback');
+  await page.click('#results .item-title');
+  await page.getByText('แสดง 1 คำ').waitFor();
+  await page.goto(`${home}search/?q=zzzz`);
+  await page.getByText('ไม่พบ “zzzz”').waitFor();
+
+  // คลัง: กรองซ้อนกัน และค่าติดไปกับลิงก์
+  await page.goto(`${home}library/`);
+  await page.getByText(`แสดง ${of('resource')} รายการ`).waitFor();
+  await page.selectOption('[name=kind]', 'paper');
+  await page.selectOption('[name=chapter]', '8');
+  const papers = await page.locator('#library > li:visible').count();
+  assert.ok(papers > 0 && papers < of('resource'));
+  await page.reload();
+  assert.equal(await page.locator('#library > li:visible').count(), papers);
+
+  // ซ้อมสัมภาษณ์: ต้องเปิดเฉลยก่อนให้คะแนน คะแนนจำไว้ และข้อที่คล่องแล้วถูกข้าม
+  await page.goto(`${home}interview/`);
+  assert.equal(await page.locator('.card.now').count(), 1);
+  const first = await page.getAttribute('.card.now', 'id');
+  assert.ok(await page.isDisabled('[data-score="2"]'));
+  await page.click('.card.now summary');
+  await page.click('[data-score="2"]');
+  assert.notEqual(await page.getAttribute('.card.now', 'id'), first);
+  await page.reload();
+  await page.getByText(`ให้คะแนนแล้ว 1 จาก ${of('question')} ข้อ`).waitFor();
+  await page.check('[name=weak]');
+  await page.getByText(`ข้อ 1 จาก ${of('question') - 1}`).waitFor();
+  const target = index.filter((e) => e.k === 'question').at(-1).u.split('#')[1];
+  await page.goto(`${home}interview/#${target}`);
+  await page.reload();
+  assert.equal(await page.getAttribute('.card.now', 'id'), target);
+
+  for (const name of ['glossary', 'interview']) {
+    await page.goto(home + (name === 'glossary' ? 'docs/glossary/' : 'interview/'));
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('.anki .btn')]);
+    assert.equal(file.suggestedFilename(), `lean-devops-${name}.apkg`);
+  }
+
+  // คะแนนย้ายเครื่องไปพร้อมความคืบหน้า
+  await page.goto(home);
+  const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(home);
+  await other.setInputFiles('#import', await saved.path());
+  await other.getByText('เพิ่ม คะแนนสัมภาษณ์ 1 ข้อ').waitFor({ timeout: 8000 });
+  return 'ค้นหา, ศัพท์, คลัง, ซ้อมสัมภาษณ์, ดาวน์โหลด Anki, ย้ายคะแนน';
+}
+
+const results = await Promise.allSettled([everyPage(), journey(), practice()]);
 await browser.close();
 server.close();
 for (const r of results) {

@@ -1,0 +1,12 @@
+---
+// แหล่งเรียนต่อท้ายบทเรียน เรียงจากง่ายไปลึก
+import type { Resource } from '../lib/course';
+import ResourceItem from './ResourceItem.astro';
+const { items, heading } = Astro.props as { items: Resource[]; heading: boolean };
+const order = ['start', 'core', 'deep'];
+const sorted = [...items].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+---
+<section class:list={['reading', { headed: heading }]} aria-labelledby="อ่านต่อ">
+  {heading && <h2 id="อ่านต่อ">อ่านต่อ</h2>}
+  <ul>{sorted.map((r) => <li><ResourceItem r={r} /></li>)}</ul>
+</section>
