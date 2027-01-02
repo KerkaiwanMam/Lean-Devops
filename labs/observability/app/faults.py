@@ -51,7 +51,7 @@ def install(app):
         if request.path in ("/healthz", "/metrics"):
             return None
         if active("f6"):
-            _leak.append(b"x" * 200_000)
+            _leak.append(b"x" * 300_000)
         if active("f7"):
             with _lock:
                 time.sleep(0.06)

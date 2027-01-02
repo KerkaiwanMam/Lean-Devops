@@ -682,8 +682,8 @@
   {
    "id": 9,
    "type": "timeseries",
-   "title": "Saturation: request ที่กำลังทำ (เต็มที่ 8)",
-   "description": "gunicorn มี 8 thread ถึงเส้นประ = ตัวต่อไปต้องรอคิว",
+   "title": "Saturation: request ที่กำลังทำ (เต็มที่ 7)",
+   "description": "gunicorn มี 8 thread ใช้ตอบ /metrics ไปหนึ่ง จึงเห็นได้สูงสุด 7 ถึงเส้นประ = ตัวต่อไปต้องรอคิว",
    "gridPos": {
     "x": 12,
     "y": 12,
@@ -734,7 +734,7 @@
        },
        {
         "color": "#dc3c3d",
-        "value": 8
+        "value": 7
        }
       ]
      }

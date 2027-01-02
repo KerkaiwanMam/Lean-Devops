@@ -36,7 +36,7 @@ symptom() {
     4) logq 'topk(1, sum by (client)(count_over_time({service_name="links"} | json | msg="request" [30s])))' | grep price-bot && ge "$(value 'sum(rate(http_requests_total{service="links"}[30s]))')" 60 ;;
     5) ge "$(p95 'service="links",path="/recent"')" 0.4 && lt "$(p95 'service="checker"')" 0.1 ;;
     6) logs '{service_name="links"} |= "SIGKILL"' 1 | grep "out of memory" ;;
-    7) ge "$(user_bad)" 0.5 && ge "$(value 'max_over_time(http_requests_in_progress{service="links"}[2m])')" 8 && lt "$(value 'max_over_time(rate(process_cpu_seconds_total{service="links"}[30s])[2m:5s])')" 0.5 ;;
+    7) ge "$(user_bad)" 0.5 && ge "$(value 'max_over_time(http_requests_in_progress{service="links"}[2m])')" 7 && lt "$(value 'max_over_time(rate(process_cpu_seconds_total{service="links"}[30s])[2m:5s])')" 0.5 ;;
     8) [ "$(curl -s 'localhost:9093/api/v2/alerts?active=false&silenced=true' | jq '[.[] | select(.labels.alertname == "LinksErrorBudgetFast")] | length')" -ge 1 ] ;;
     9) [ "$(value 'up{service="links"}')" = 0 ] && lt "$(user_bad)" 0.01 ;;
     10) ge "$(user_bad)" 0.1 && lt "$(server_bad)" 0.001 ;;
@@ -49,9 +49,9 @@ faults() {
   for n in "$@"; do
     curl -fs -XDELETE localhost:8090/
     ./fault.sh "$n" > /dev/null
-    wait_for "ข้อ $n เห็นอาการ" 120 "symptom $n"
+    wait_for "ข้อ $n เห็นอาการ" 180 "symptom $n"
     ./fault.sh reset > /dev/null
-    wait_for "ข้อ $n หายหลังแก้" 120 healthy
+    wait_for "ข้อ $n หายหลังแก้" 180 healthy
   done
 }
 

@@ -10,12 +10,12 @@ groups:
           summary: 'ดึง metric จาก {{ $labels.job }} {{ $labels.instance }} ไม่ได้'
           runbook: labs/observability/runbooks/target-down.md
       - alert: LinksMetricsMissing
-        # ไม่มีข้อมูล ≠ ไม่มี error  ถ้า metric หาย alert ข้างบนจะเงียบทั้งหมด
-        expr: absent(rate(http_requests_total{service="links"}[5m]))
+        # ไม่มีข้อมูล ≠ ไม่มี error  ถ้า metric หาย alert ที่คำนวณจากมันจะเงียบทั้งหมด
+        expr: absent(up{service="links"} == 1)
         for: 1m
-        labels: { severity: page, service: links }
+        labels: { severity: ticket, service: links }
         annotations:
-          summary: 'ไม่มี metric ของ links เลย มองไม่เห็นว่าผู้ใช้เป็นอย่างไร'
+          summary: 'ไม่มี metric ของ links มองไม่เห็นว่าผู้ใช้เป็นอย่างไร'
           runbook: labs/observability/runbooks/target-down.md
       - alert: AppRestarting
         expr: changes(process_start_time_seconds{job="app"}[10m]) >= 3

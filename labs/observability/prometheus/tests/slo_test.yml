@@ -29,16 +29,26 @@ tests:
       - { eval_time: 362m, alertname: LinksErrorBudgetFast, exp_alerts: [] }
       - { eval_time: 375m, alertname: LinksErrorBudgetFast, exp_alerts: [] }
 
-  - name: ไม่มี metric เลย ต้องมีเสียง
+  - name: แอปล่มจน metric หาย ยังต้องปลุกคนจากฝั่งผู้ใช้
     interval: 1m
     input_series:
       - { series: 'http_requests_total{service="links",code="200"}', values: "0+100x10 _x20" }
+      - { series: 'up{service="links"}', values: "1x10 0x20" }
+      - { series: 'user_requests_total{result="ok"}', values: "0+100x10 1000x20" }
+      - { series: 'user_requests_total{result="bad"}', values: "0x10 100+100x20" }
     alert_rule_test:
       - { eval_time: 20m, alertname: LinksErrorBudgetFast, exp_alerts: [] }
       - eval_time: 20m
         alertname: LinksMetricsMissing
         exp_alerts:
+          - exp_labels: { severity: ticket, service: links }
+            exp_annotations:
+              summary: "ไม่มี metric ของ links มองไม่เห็นว่าผู้ใช้เป็นอย่างไร"
+              runbook: labs/observability/runbooks/target-down.md
+      - eval_time: 20m
+        alertname: UsersFailing
+        exp_alerts:
           - exp_labels: { severity: page, service: links }
             exp_annotations:
-              summary: "ไม่มี metric ของ links เลย มองไม่เห็นว่าผู้ใช้เป็นอย่างไร"
-              runbook: labs/observability/runbooks/target-down.md
+              summary: "วัดจากฝั่งผู้ใช้: ล้มเหลว 100%"
+              runbook: labs/observability/runbooks/error-budget.md

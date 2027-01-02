@@ -1,6 +1,6 @@
 # TargetDown / LinksMetricsMissing
 
-**หมายความว่า:** Prometheus ดึง metric ไม่ได้ **ยังไม่รู้ว่าผู้ใช้เดือดร้อนไหม** และ alert อื่นของ service นี้จะเงียบ
+**หมายความว่า:** Prometheus ดึง metric ไม่ได้ alert ที่คำนวณจาก metric ของ service นี้จะเงียบ เหลือแต่ `UsersFailing`
 
 1. ผู้ใช้ยังใช้ได้ไหม `curl -i localhost:8080/recent` และดูเส้น "ผู้ใช้เจอ" บน dashboard
 2. ใช้ไม่ได้ → แอปล่มจริง ไปที่ [error-budget.md](error-budget.md)

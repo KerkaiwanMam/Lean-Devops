@@ -62,7 +62,7 @@ Redis เต็มตาม `maxmemory` อ่านได้ เขียนไ
 
 <details><summary>ข้อ 6</summary>
 
-`links` เวอร์ชัน 2 memory รั่วราว 4 MB/วินาที ถูกฆ่าเมื่อถึง 256 MiB แล้วเริ่มใหม่ กราฟเป็นฟันเลื่อย log มี `SIGKILL! Perhaps out of memory?` ส่วน `docker ps` บอกว่า container ไม่เคยเปิดใหม่ เพราะที่ตายคือ worker ข้างใน **หยุดก่อน:** ย้อน `links`
+`links` เวอร์ชัน 2 memory รั่วราว 6 MB/วินาที ถูกฆ่าเมื่อถึง 256 MiB แล้วเริ่มใหม่ กราฟเป็นฟันเลื่อย log มี `SIGKILL! Perhaps out of memory?` ส่วน `docker ps` บอกว่า container ไม่เคยเปิดใหม่ เพราะที่ตายคือ worker ข้างใน **หยุดก่อน:** ย้อน `links`
 </details>
 
 <details><summary>ข้อ 7</summary>

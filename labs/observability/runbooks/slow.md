@@ -18,4 +18,4 @@ traces '{ name=~"(GET|POST) /.*" && duration > 300ms }' 3
 trace <เลข trace>
 ```
 
-4. ทุก span สั้น แต่รวมแล้วนาน และ Saturation แตะ 8 → รอคิวหรือรอ lock อยู่ในแอปเอง เพิ่มจำนวน instance ชั่วคราว
+4. ทุก span สั้น แต่รวมแล้วนาน และ Saturation แตะ 7 → รอคิวหรือรอ lock อยู่ในแอปเอง เพิ่มจำนวน instance ชั่วคราว

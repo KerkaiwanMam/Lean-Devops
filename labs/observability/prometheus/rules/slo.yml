@@ -35,3 +35,12 @@ groups:
         annotations:
           summary: 'ตอบเร็วกว่า 0.3 วินาทีแค่ {{ $value | humanizePercentage }} (เป้า 95%)'
           runbook: labs/observability/runbooks/slow.md
+      - alert: UsersFailing
+        # นับจากฝั่งผู้ใช้ จึงยังดังแม้แอปล่มจนส่ง metric ไม่ได้ หรือแอปนับผิดเอง
+        expr: |
+          sum(rate(user_requests_total{result="bad"}[2m])) / sum(rate(user_requests_total[2m])) > 0.1
+        for: 1m
+        labels: { severity: page, service: links }
+        annotations:
+          summary: 'วัดจากฝั่งผู้ใช้: ล้มเหลว {{ $value | humanizePercentage }}'
+          runbook: labs/observability/runbooks/error-budget.md
