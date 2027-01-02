@@ -318,6 +318,46 @@ button:disabled { opacity: .5; cursor: default; }
 .anki { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
 .anki p { flex: 1 1 20rem; }
 
+/* ทักษะ สถาปัตยกรรม สถานะ */
+.skill-sum { margin-top: 1.5rem; border-block: 1px solid var(--line-strong); }
+.skill-sum li { display: grid; grid-template-columns: 11rem 1fr 13rem; gap: 0 1.5rem; align-items: center; padding-block: .75rem; }
+.skill-sum li + li { border-top: 1px solid var(--line); }
+.skill-sum .bar { height: 8px; border-radius: 4px; }
+.skill-sum a { font-weight: 600; }
+.skill-sum [data-count] { color: var(--muted); font-size: .9375rem; text-align: right; }
+.skill { margin-top: 3.5rem; }
+.skill h2 { font-size: 1.5rem; }
+.skill-lessons { columns: 2; column-gap: 2.5rem; margin-top: 1rem; }
+.skill-lessons li { break-inside: avoid; }
+.skill-lessons a { display: flex; gap: .75rem; align-items: baseline; padding-block: .35rem; color: var(--ink); text-decoration-color: var(--line-strong); }
+.skill-lessons a:hover { color: var(--accent); }
+.skill-lessons .num { min-width: 2.6rem; }
+.skill-lessons [data-state='all'] .num { color: var(--done); }
+.skill-lessons [data-state='all'] .num::after { content: ''; display: inline-block; width: .3rem; height: .55rem; margin-left: .3rem; border: solid var(--done); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.proofs { margin-top: 1rem; }
+.proofs li { padding-block: .75rem; border-top: 1px solid var(--line); max-width: 48rem; }
+.steps { margin-top: 1.5rem; }
+.step { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 1.25rem; padding-bottom: 2.5rem; position: relative; }
+.step:not(:last-child)::before { content: ''; position: absolute; left: 1.25rem; top: 2.75rem; bottom: .25rem; border-left: 1.5px solid var(--line-strong); }
+.step-no { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1.5px solid var(--line-strong); border-radius: 6px; font-family: var(--mono); color: var(--accent); background: var(--panel); }
+.step h3 { font-size: 1.25rem; line-height: 2.5rem; }
+.step-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem 2rem; margin-top: .25rem; }
+.step-body p + p { margin-top: .6rem; }
+.step-code .prose { font-size: 1rem; }
+.data { width: 100%; border-collapse: collapse; margin-top: 1rem; line-height: 1.6; }
+.data th, .data td { text-align: left; vertical-align: top; padding: .7rem 1.25rem .7rem 0; border-bottom: 1px solid var(--line); }
+.data thead th { border-bottom-color: var(--line-strong); color: var(--muted); font-weight: 400; font-size: .9375rem; }
+.data tbody th { font-weight: 600; }
+.ok::before, .bad::before, .none::before { display: inline-block; width: 1.4em; font-weight: 600; }
+.ok { color: var(--done); } .ok::before { content: '✓'; }
+.bad { color: var(--accent); font-weight: 600; } .bad::before { content: '!'; }
+.none { color: var(--muted); } .none::before { content: '–'; }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.25rem 1.5rem; margin: 1.25rem 0 0; }
+.facts-grid div { display: flex; flex-direction: column-reverse; }
+.facts-grid dt { color: var(--muted); font-size: .9375rem; }
+.facts-grid dd { margin: 0; font: 600 1.75rem/1.3 var(--display); font-variant-numeric: tabular-nums; }
+.foot-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: .5rem; }
+
 .missing { padding-block: 5rem; }
 .foot { margin-top: 5rem; border-top: 1px solid var(--line); color: var(--muted); padding-block: 1.5rem; font-size: .9375rem; }
 
@@ -343,6 +383,7 @@ button:disabled { opacity: .5; cursor: default; }
   .harbor { position: static; display: block; height: 20rem; }
   .hero { display: flex; flex-direction: column-reverse; }
   .split { grid-template-columns: 1fr; }
+  .step-body { grid-template-columns: minmax(0, 1fr); }
   .stage { grid-template-columns: 1fr; }
   .graph-columns .graph-field { grid-template-columns: 1fr; gap: 2rem; }
   .graph-columns .graph-nodes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.75rem 1rem; height: auto; }
@@ -365,6 +406,17 @@ button:disabled { opacity: .5; cursor: default; }
   .graph-rows .node { width: calc(50% - .625rem); }
   .pager { grid-template-columns: 1fr; }
   .pager > span { display: none; }
+  .skill-sum li { grid-template-columns: 1fr; gap: .35rem; }
+  .skill-sum [data-count] { text-align: left; }
+  .skill-lessons { columns: 1; }
+  .step { grid-template-columns: minmax(0, 1fr); padding-bottom: 2rem; }
+  .step:not(:last-child)::before { display: none; }
+  .step h3 { line-height: 1.5; margin-top: .5rem; }
+  .data, .data tbody, .data tr, .data td, .data tbody th { display: block; }
+  .data thead { display: none; }
+  .data tr { padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .data td, .data tbody th { border: 0; padding: .1rem 0; }
+  .data td[data-label]::before { content: attr(data-label) ' '; color: var(--muted); }
   .reading li, .results li { grid-template-columns: minmax(0, 1fr); }
   .filters label { flex: 1 1 9rem; }
   .scores { grid-template-columns: 1fr 1fr; }

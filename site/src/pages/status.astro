@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { getQuestions, getTerms } from '../lib/cards';
+import { getCourse } from '../lib/course';
+import { docUrl, GITHUB, labs, resources, status } from '../lib/data.mjs';
+
+const { order } = await getCourse();
+const lessons = await getCollection('lessons');
+const when = (iso: string) =>
+  `${new Intl.DateTimeFormat('th-TH-u-ca-gregory', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long' }).format(new Date(iso))} ${new Intl.DateTimeFormat('en', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(new Date(iso))}`;
+
+const facts = [
+  ['บทเรียน', order.length],
+  ['ชั่วโมงรวมแบบฝึก', Math.round(order.reduce((n, m) => n + m.hours, 0))],
+  ['แผนภาพ', lessons.reduce((n, e) => n + (e.body?.match(/^\s*```mermaid/gm)?.length ?? 0), 0)],
+  ['ชุด lab', Object.keys(labs).length],
+  ['คำศัพท์', (await getTerms()).length],
+  ['คำถามสัมภาษณ์', (await getQuestions()).length],
+  ['แหล่งเรียนต่อ', Object.keys(resources).length],
+];
+
+// รวมเฉพาะ job ของ lab นั้น เพราะบาง workflow ตรวจหลาย lab
+const rows = Object.entries<any>(labs).map(([id, lab]) => {
+  const runs = (lab.ci ?? []).flatMap((ci: string) => {
+    const [name, job] = ci.split('/');
+    const run = status?.runs[name];
+    return run ? [{ name, url: run.url, at: run.at, jobs: run.jobs.filter((j: any) => !job || j.name === job || j.name.startsWith(`${job} (`)) }] : [];
+  });
+  const jobs = runs.flatMap((r: any) => r.jobs);
+  const state = !lab.ci ? 'none' : !jobs.length ? 'unknown' : jobs.every((j: any) => j.ok) ? 'ok' : 'bad';
+  return { id, lab, state, passed: jobs.filter((j: any) => j.ok).length, total: jobs.length, at: runs.map((r: any) => r.at).sort()[0], runs: [...new Map(runs.map((r: any) => [r.name, r])).values()] as any[] };
+});
+const tested = rows.filter((r) => r.lab.ci);
+const passing = rows.filter((r) => r.state === 'ok').length;
+const refs = status?.refs;
+const broken = refs?.items.filter((i: any) => i.broken) ?? [];
+const blocked = refs?.items.filter((i: any) => !i.broken) ?? [];
+---
+<Base title="สถานะ" section="status">
+  <div class="wrap page">
+    <h1>สถานะ</h1>
+    <p class="lead">
+      {status
+        ? <>lab {passing} จาก {tested.length} ชุดที่มีการทดสอบอัตโนมัติผ่านในรอบล่าสุด ข้อมูล ณ {when(status.at)}</>
+        : <>เว็บรุ่นนี้สร้างโดยไม่มีผลทดสอบล่าสุด ดูผลสดได้ที่ <a href={`${GITHUB}/actions`}>GitHub Actions</a></>}
+    </p>
+
+    <section class="block">
+      <h2>Lab</h2>
+      <p class="sub">ทดสอบใหม่ทุกครั้งที่ไฟล์ของ lab เปลี่ยน ผ่านแปลว่าคำสั่งใน lab ยังรันได้จริง ส่วนที่ยังไม่ได้ทดสอบจดไว้ใน<a href={docUrl('resources')}>แหล่งอ้างอิง</a></p>
+      <table class="data">
+        <thead><tr><th scope="col">Lab</th><th scope="col">ผล</th><th scope="col">ทดสอบเมื่อ</th><th scope="col">รายละเอียด</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr data-lab={r.id} data-result={r.state}>
+              <th scope="row"><a href={`${GITHUB}/tree/HEAD/labs/${r.id}`}>{r.lab.title}</a></th>
+              <td>
+                {r.state === 'ok' && <span class="ok">ผ่าน {r.passed} งาน</span>}
+                {r.state === 'bad' && <span class="bad">ไม่ผ่าน {r.total - r.passed} จาก {r.total} งาน</span>}
+                {r.state === 'unknown' && <span class="none">ไม่มีข้อมูล</span>}
+                {r.state === 'none' && <span class="none">ไม่มีการทดสอบอัตโนมัติ</span>}
+              </td>
+              <td data-label={r.at && 'เมื่อ'}>{r.at ? when(r.at) : ''}</td>
+              <td>{r.runs.map((run, i) => <>{i > 0 && ', '}<a href={run.url}>{run.name}</a></>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block">
+      <h2>ลิงก์ภายนอก</h2>
+      {refs ? (
+        <>
+          <p>ตรวจ {refs.total} ลิงก์เมื่อ <a href={refs.url}>{when(refs.at)}</a> {broken.length ? <span class="bad">เสีย {broken.length} ลิงก์</span> : <span class="ok">ไม่พบลิงก์เสีย</span>}</p>
+          {broken.length > 0 && <ul class="proofs">{broken.map((i: any) => <li><a href={i.url}>{i.title ?? i.url}</a><p class="by">{i.why}</p></li>)}</ul>}
+          {blocked.length > 0 && (
+            <div class="prose" style="margin-top:1rem">
+              <details>
+                <summary>{blocked.length} ลิงก์ที่เว็บไม่ให้โปรแกรมเปิด ต้องกดดูเอง</summary>
+                <ul>{blocked.map((i: any) => <li><a href={i.url}>{i.title ?? i.url}</a></li>)}</ul>
+              </details>
+            </div>
+          )}
+        </>
+      ) : <p>ยังไม่มีผลให้แสดงในเว็บรุ่นนี้ ระบบตรวจทุกสัปดาห์ ดูที่ <a href={`${GITHUB}/actions/workflows/refs.yml`}>GitHub Actions</a></p>}
+    </section>
+
+    <section class="block">
+      <h2>เนื้อหาในเว็บ</h2>
+      <dl class="facts-grid">{facts.map(([name, n]) => <div><dt>{name}</dt><dd>{n}</dd></div>)}</dl>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,52 @@
+---
+import Steps from '../components/Steps.astro';
+import Base from '../layouts/Base.astro';
+import { getCourse } from '../lib/course';
+import { architecture, BASE, GITHUB } from '../lib/data.mjs';
+
+const { modules } = await getCourse();
+const { deploy, request, gaps } = architecture;
+const diagram = `flowchart LR
+  dev([คนเขียนโค้ด]) --> ci[CI]
+  ci -->|image| reg[(ที่เก็บ image)]
+  ci -->|เลขเวอร์ชัน| cfg[(repo config)]
+  subgraph k[cluster]
+    argo[Argo CD] --> pod[Pod ของ demo]
+    gw[Gateway] --> svc[Service] --> pod --> redis[(Redis)]
+    pod -->|ตัวเลข| prom[Prometheus]
+  end
+  cfg --> argo
+  reg --> pod
+  user([ผู้ใช้]) --> gw`;
+---
+<Base title="สถาปัตยกรรม" section="architecture">
+  <div class="wrap page">
+    <h1>สถาปัตยกรรม</h1>
+    <p class="lead">หลายบทใช้แอปเดียวกัน คือ <a href={`${GITHUB}/tree/HEAD/labs/demo`}>demo</a> แอปย่อ URL ขนาดเล็ก หน้านี้ไล่ว่าโค้ดหนึ่งบรรทัดผ่านอะไรบ้างกว่าจะถึงผู้ใช้ โค้ดที่เห็นดึงจากไฟล์ที่ใช้ใน lab โดยตรง</p>
+    <figure class="diagram"><pre class="diagram-source" tabindex="0">{diagram}</pre></figure>
+
+    <section class="block">
+      <h2>จากแก้โค้ดถึงผู้ใช้</h2>
+      <Steps steps={deploy} modules={modules} />
+    </section>
+    <section class="block">
+      <h2>เมื่อผู้ใช้เปิดลิงก์หนึ่งครั้ง</h2>
+      <Steps steps={request} modules={modules} />
+    </section>
+    <section class="block">
+      <h2>lab ต่างจากระบบจริงตรงไหน</h2>
+      <p class="sub">หลักการเดียวกัน แต่ส่วนเหล่านี้ย่อไว้ให้รันในเครื่องได้โดยไม่เสียเงิน</p>
+      <table class="data">
+        <thead><tr><th scope="col">ส่วน</th><th scope="col">ใน lab</th><th scope="col">ระบบจริงควรเป็น</th></tr></thead>
+        <tbody>{gaps.map(([part, lab, real]: string[]) => <tr><th scope="row">{part}</th><td data-label="ใน lab:">{lab}</td><td data-label="ระบบจริง:">{real}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section class="block">
+      <h2>เว็บนี้ก็ส่งแบบเดียวกัน</h2>
+      <p class="lead">บทเรียนเป็นไฟล์ Markdown ใน Git ทุกครั้งที่แก้ <a href={`${GITHUB}/blob/HEAD/.github/workflows/site.yml`}>CI</a> ตรวจลิงก์ เปิดทุกหน้าใน browser แล้วจึงเผยแพร่ ไม่ผ่านข้อไหน เว็บเดิมยังอยู่ ผลล่าสุดของแต่ละ lab ดูได้ที่<a href={`${BASE}/status/`}>หน้าสถานะ</a></p>
+    </section>
+  </div>
+</Base>
+<script>
+  import '../scripts/article';
+</script>

@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { BASE, chapters, moduleData, readingFor, repoDir, siteDir } from '../src/lib/data.mjs';
+import { BASE, chapters, labs, moduleData, readingFor, repoDir, siteDir, skills, status } from '../src/lib/data.mjs';
 
 const dist = resolve(siteDir, 'dist');
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -198,7 +198,41 @@ async function practice() {
   return 'ค้นหา, ศัพท์, คลัง, ซ้อมสัมภาษณ์, ดาวน์โหลด Anki, ย้ายคะแนน';
 }
 
-const results = await Promise.allSettled([everyPage(), journey(), practice()]);
+async function overview() {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  page.setDefaultTimeout(8000);
+  const home = `${origin}${BASE}/`;
+
+  // ทักษะ: ติ๊กจบหนึ่งบทแล้ว ตัวเลขกับผลงานขึ้นตามข้อมูล
+  await page.goto(`${home}skills/`);
+  assert.equal(await page.locator('.proofs li:visible').count(), 0);
+  assert.ok(await page.isVisible('#no-proof'));
+  const id = chapters.flatMap((c) => c.modules).find((m) => moduleData[m].skills.length > 1);
+  await page.goto(`${home}lessons/${id}/`);
+  await page.check('.mark input');
+  await page.goto(`${home}skills/`);
+  assert.equal(await page.locator('.proofs li:visible').count(), 1);
+  for (const s of Object.keys(skills)) {
+    const of = Object.values(moduleData).filter((m) => m.skills.includes(s)).length;
+    const row = page.locator(`.skill-sum li:has(a[href="#${s}"])`);
+    assert.equal((await row.locator('[data-count]').textContent()).trim(), `จบแล้ว ${moduleData[id].skills.includes(s) ? 1 : 0} จาก ${of} บทเรียน`);
+    assert.equal(await page.locator(`#${s} .skill-lessons li`).count(), of);
+  }
+
+  // สถานะ: ทุก lab มีแถว และไม่บอกว่าผ่านเมื่อไม่มีข้อมูลหรือมีงานที่ไม่ผ่าน
+  await page.goto(`${home}status/`);
+  for (const [lab, { ci = [] }] of Object.entries(labs)) {
+    const jobs = ci.flatMap((c) => {
+      const [name, job] = c.split('/');
+      return (status?.runs[name]?.jobs ?? []).filter((j) => !job || j.name === job || j.name.startsWith(`${job} (`));
+    });
+    const want = !ci.length ? 'none' : !jobs.length ? 'unknown' : jobs.every((j) => j.ok) ? 'ok' : 'bad';
+    assert.equal(await page.getAttribute(`[data-lab="${lab}"]`, 'data-result'), want, `สถานะของ ${lab}`);
+  }
+  return `ทักษะ, สถานะ ${status ? 'จากผล CI จริง' : 'แบบไม่มีข้อมูล'}`;
+}
+
+const results = await Promise.allSettled([everyPage(), journey(), practice(), overview()]);
 await browser.close();
 server.close();
 for (const r of results) {

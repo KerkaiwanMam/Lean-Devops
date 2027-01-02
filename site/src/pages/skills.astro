@@ -1,0 +1,64 @@
+---
+import Inline from '../components/Inline.astro';
+import Base from '../layouts/Base.astro';
+import { getCourse } from '../lib/course';
+import { BASE, docUrl, moduleData, skillGroups } from '../lib/data.mjs';
+
+const { order } = await getCourse();
+const groups = skillGroups.map((g) => {
+  const of = order.filter((m) => moduleData[m.id].skills.includes(g.id));
+  return { ...g, all: of, main: of.filter((m) => moduleData[m.id].skills[0] === g.id), side: of.filter((m) => moduleData[m.id].skills[0] !== g.id) };
+});
+const ids = (list: { id: string }[]) => list.map((m) => m.id).join(' ');
+---
+<Base title="ทักษะ" section="skills">
+  <div class="wrap page">
+    <h1>ทักษะ</h1>
+    <p class="lead">งาน DevOps ต้องใช้ห้ากลุ่มนี้พร้อมกัน แถบขึ้นตามบทเรียนที่คุณติ๊กว่าจบแล้ว บทเรียนหนึ่งนับได้หลายกลุ่ม</p>
+    <ul class="skill-sum">
+      {groups.map((g) => (
+        <li data-track={ids(g.all)}>
+          <a href={`#${g.id}`}>{g.title}</a>
+          <span class="bar" aria-hidden="true"></span>
+          <span data-count={ids(g.all)}>{g.all.length} บทเรียน</span>
+        </li>
+      ))}
+    </ul>
+
+    <section class="block" aria-labelledby="proofs">
+      <h2 id="proofs">ผลงานที่คุณมีแล้ว</h2>
+      <p class="sub">สิ่งที่ทำไว้ตอนจบแต่ละบทเรียน หยิบไปเล่าตอนสัมภาษณ์หรือใส่ portfolio ได้ ดูวิธีใช้ใน<a href={docUrl('career')}>เส้นทางย้ายสาย</a></p>
+      <p id="no-proof">ยังไม่มี ติ๊ก “เรียนจบบทเรียนนี้แล้ว” ท้ายบทเรียน แล้วผลงานของบทนั้นจะมาอยู่ที่นี่ <a href={`${BASE}/#map`}>ดูแผนที่บทเรียน</a></p>
+      <ul class="proofs">
+        {order.map((m) => <li data-proof={m.id} hidden><Inline text={m.proof} /><p class="by">จาก <a href={m.url}>{m.label}</a></p></li>)}
+      </ul>
+    </section>
+
+    {groups.map((g) => (
+      <section class="skill" id={g.id}>
+        <h2>{g.title}</h2>
+        <p>{g.can}</p>
+        <p class="sub">เครื่องมือหลัก: {g.tools}</p>
+        {[['บทเรียนหลัก', g.main], ['บทเรียนที่ได้ฝึกด้วย', g.side]].map(([title, list]: any) => list.length > 0 && (
+          <>
+            <h3 class="by" style="margin-top:1.25rem">{title}</h3>
+            <ul class="skill-lessons">
+              {list.map((m: any) => <li><a href={m.url} data-track={m.id}><span class="num">{m.code}</span><span>{m.title}<span class="sr" data-done-label={m.id}></span></span></a></li>)}
+            </ul>
+          </>
+        ))}
+      </section>
+    ))}
+  </div>
+</Base>
+<script>
+  import { read } from '../scripts/progress';
+  const items = [...document.querySelectorAll<HTMLElement>('[data-proof]')];
+  const paint = () => {
+    const { done } = read();
+    items.forEach((li) => (li.hidden = !done[li.dataset.proof!]));
+    document.getElementById('no-proof')!.hidden = items.some((li) => !li.hidden);
+  };
+  paint();
+  document.addEventListener('progresschange', paint);
+</script>

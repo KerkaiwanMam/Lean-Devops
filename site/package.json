@@ -10,6 +10,7 @@
     "build": "node scripts/check-data.mjs && astro build && node scripts/check-links.mjs",
     "preview": "astro preview",
     "test": "node test/site.test.mjs",
+    "fetch-status": "node scripts/fetch-status.mjs",
     "check-refs": "node scripts/check-refs.mjs"
   },
   "dependencies": {

@@ -1,0 +1,105 @@
+# หน้าสถาปัตยกรรม: เส้นทางของแอป demo
+# file กับ from/to ชี้ไปโค้ดจริงใน repo ตอน build ดึงมาแสดงเอง แก้โค้ดแล้วหน้าเว็บเปลี่ยนตาม หาไม่เจอ build จะหยุด
+# from และ to คือข้อความที่อยู่ในบรรทัดแรกและบรรทัดสุดท้าย
+deploy:
+  - id: code
+    title: แก้โค้ดและเปิด pull request
+    text: แอปเป็นไฟล์เดียว แต่มีทางให้คนอื่นถามสถานะไว้ตั้งแต่แรก คือแอปยังตอบไหม รันเวอร์ชันอะไร และมีคนใช้เท่าไร ทุกขั้นหลังจากนี้ใช้สามทางนี้
+    guard: คนตรวจอ่านเฉพาะส่วนที่เปลี่ยน ก่อนรวมเข้า branch หลัก
+    file: labs/demo/app.py
+    from: '@app.get("/healthz")'
+    to: 'return generate_latest()'
+    lessons: [03-git-python, git/2-branch-merge]
+  - id: test
+    title: CI ตรวจโค้ด
+    text: GitHub Actions เปิดเครื่องใหม่ทุกครั้ง ติดตั้ง dependency ตามเวอร์ชันที่ล็อกไว้ แล้วตรวจรูปแบบโค้ดและรัน test
+    guard: test ไม่ผ่าน งานสร้าง image จะไม่เริ่ม
+    file: .github/workflows/demo-ci.yml
+    from: 'pip install -r requirements-dev.txt'
+    to: 'pytest -q'
+    lessons: [cicd/2-first-workflow, cicd/4-testing]
+  - id: image
+    title: สร้าง image แล้วลองเปิดจริง
+    text: image สุดท้ายมีแค่ Python, dependency และไฟล์แอป รันด้วยผู้ใช้ที่ไม่ใช่ root จากนั้นเปิดคู่กับ Redis แล้วยิง request ใส่
+    guard: image ที่เปิดไม่ขึ้นหรือตอบผิดไม่ถูกส่งต่อ
+    file: labs/demo/Dockerfile
+    from: 'COPY --from=build'
+    to: 'EXPOSE 8080'
+    lessons: [docker/2-build, cicd/5-build-publish]
+  - id: config
+    title: แก้เลขเวอร์ชันใน repo config
+    text: CI ไม่สั่ง cluster เอง แค่เปลี่ยนเลขเวอร์ชันใน Git ไป dev ได้ทันที ส่วน prod ต้องเปิด pull request
+    guard: CI ไม่มีกุญแจของ cluster และ config ที่แปลงเป็น manifest ไม่ได้ไม่ถูก push
+    file: labs/gitops/release.sh
+    from: 'if [[ "$env" == prod ]]; then'
+    to: 'kubectl kustomize "shop/$env"'
+    lessons: [gitops/3-repo, cicd/7-security]
+  - id: sync
+    title: Argo CD ทำให้ cluster ตรงกับ Git
+    text: Argo CD อยู่ใน cluster และเป็นฝ่ายอ่าน Git เอง แต่ละโฟลเดอร์กลายเป็นหนึ่ง environment เพิ่มโฟลเดอร์ก็ได้ environment ใหม่
+    guard: มีคนแก้ cluster ด้วยมือ ค่าจาก Git กลับมาเอง
+    file: labs/gitops/platform/shop.yaml
+    from: 'destination:'
+    to: 'retry:'
+    lessons: [gitops/2-sync, gitops/6-platform]
+  - id: rollout
+    title: Kubernetes เปลี่ยน Pod ทีละตัว
+    text: ตัวใหม่ต้องตอบ /healthz ได้ก่อนจึงรับงาน ตัวเก่ารอให้งานค้างจบก่อนปิด
+    guard: เวอร์ชันใหม่ไม่พร้อม ตัวเก่ายังรับงานต่อครบจำนวน
+    file: labs/k8s/kustomize/base/demo.yaml
+    from: 'readinessProbe:'
+    to: 'sleep: { seconds: 5 }'
+    lessons: [k8s/2-workloads, k8s/4-release]
+  - id: canary
+    title: ให้ตัวเลขตัดสินว่าไปต่อหรือถอย
+    text: เวอร์ชันที่เปิดขึ้นแต่ตอบผิดบางครั้ง Kubernetes มองไม่เห็น จึงปล่อยให้ผู้ใช้ส่วนน้อยก่อน แล้วถาม Prometheus ว่า request สำเร็จกี่เปอร์เซ็นต์ ใน lab ใช้กับแอปชื่อ web ซึ่งเป็น image เดียวกัน
+    guard: สำเร็จต่ำกว่า 95% เกินหนึ่งครั้ง ถอยกลับเองโดยไม่ต้องรอคน
+    file: labs/gitops/rollouts/canary/web.yaml
+    from: '- name: success-rate'
+    to: 'successCondition:'
+    lessons: [gitops/8-progressive, 10-observability-sre]
+
+request:
+  - id: gateway
+    title: Gateway รับ request จากข้างนอก
+    text: ดูชื่อเว็บที่ขอมา แล้วเลือกว่าส่งให้ Service ไหน ทางเข้าเดียวใช้ได้หลายแอป
+    file: labs/k8s/examples/gateway.yaml
+    from: 'parentRefs:'
+    to: '- { name: demo, port: 80 }'
+    lessons: [k8s/3-network, 02-networking]
+  - id: service
+    title: Service เลือก Pod ที่พร้อม
+    text: Pod เปลี่ยน IP ทุกครั้งที่ deploy แต่ชื่อ demo อยู่ที่เดิม Pod ที่ readiness ไม่ผ่านจะไม่ถูกเลือก
+    file: labs/k8s/kustomize/base/demo.yaml
+    from: 'selector: { app: demo }'
+    to: 'targetPort: http'
+    lessons: [k8s/3-network, k8s/4-release]
+  - id: pod
+    title: แอปทำงานใน Pod ที่ถูกจำกัดสิทธิ์
+    text: เขียนไฟล์ใน image ไม่ได้ และขอสิทธิ์เพิ่มไม่ได้ ถึงแอปมีช่องโหว่ คนที่เข้ามาก็ทำอะไรได้น้อย
+    file: labs/k8s/kustomize/base/demo.yaml
+    from: 'allowPrivilegeEscalation: false'
+    to: 'capabilities:'
+    lessons: [k8s/8-security, docker/7-registry-security]
+  - id: redis
+    title: Redis เก็บลิงก์
+    text: ข้อมูลอยู่บนพื้นที่ที่แยกจาก Pod สร้าง Pod ใหม่แล้วลิงก์เดิมยังอยู่ แต่มีตัวเดียว ถ้ามันหยุด การสร้างและเปิดลิงก์จะใช้ไม่ได้จนกว่าจะกลับมา
+    file: labs/k8s/kustomize/base/redis.yaml
+    from: 'volumeClaimTemplates:'
+    to: 'requests: { storage: 100Mi }'
+    lessons: [k8s/6-storage-jobs, docker/3-data]
+  - id: metric
+    title: นับทุกคำตอบไว้ให้ Prometheus
+    text: แอปนับว่าตอบรหัสอะไรไปกี่ครั้งต่อเส้นทาง เป็นตัวเลขชุดเดียวกับที่ใช้ตัดสินว่าจะปล่อยเวอร์ชันใหม่ต่อหรือไม่
+    file: labs/demo/app.py
+    from: 'def count(response):'
+    to: 'return response'
+    lessons: [10-observability-sre, gitops/8-progressive]
+
+# สิ่งที่ lab ต่างจากระบบจริง
+gaps:
+  - [Cluster, 3 เครื่องจำลองใน Docker ด้วย kind, บริการอย่าง EKS ที่เครื่องอยู่คนละอาคาร]
+  - [ที่เก็บ image, ใส่เข้า cluster ตรง ๆ ขั้น push ขึ้น GHCR ยังไม่ได้รันจริง, registry ที่จำกัดสิทธิ์ และตรวจลายเซ็นก่อนใช้]
+  - [Git ของ config, Gitea ในเครื่อง, GitHub หรือ GitLab ที่บังคับให้มีคนอนุมัติ]
+  - [ทางเข้า, เปิดจากในเครื่อง ไม่มี HTTPS, load balancer ของ cloud พร้อมใบรับรอง]
+  - [Redis, ตัวเดียว, มีตัวสำรองและ backup ที่เคยลองกู้]

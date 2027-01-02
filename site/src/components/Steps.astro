@@ -1,0 +1,33 @@
+---
+import { Code } from 'astro:components';
+import type { Module } from '../lib/course';
+import { excerpt, GITHUB } from '../lib/data.mjs';
+import { shikiOptions } from '../lib/shiki.mjs';
+interface Step { id: string; title: string; text: string; guard?: string; file: string; from: string; to: string; lessons: string[] }
+const { steps, modules } = Astro.props as { steps: Step[]; modules: Map<string, Module> };
+const langs: Record<string, string> = { py: 'python', yml: 'yaml', yaml: 'yaml', sh: 'bash', Dockerfile: 'dockerfile' };
+---
+<ol class="steps">
+  {steps.map((s, i) => {
+    const { code, start, end } = excerpt(s);
+    return (
+      <li class="step" id={s.id}>
+        <span class="step-no" aria-hidden="true">{i + 1}</span>
+        <div>
+          <h3>{s.title}</h3>
+          <div class="step-body">
+            <div>
+              <p>{s.text}</p>
+              {s.guard && <p><strong>กันพลาด:</strong> {s.guard}</p>}
+              <p class="by">เรียนใน {s.lessons.map((id, n) => <>{n > 0 && ', '}<a href={modules.get(id)!.url}>{modules.get(id)!.label}</a></>)}</p>
+            </div>
+            <div class="step-code">
+              <div class="prose"><Code code={code} lang={langs[s.file.split(/[./]/).at(-1)!] as any} {...(shikiOptions as any)} /></div>
+              <p class="by"><a href={`${GITHUB}/blob/HEAD/${s.file}#L${start}-L${end}`}>{s.file}</a></p>
+            </div>
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ol>

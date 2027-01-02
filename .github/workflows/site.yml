@@ -13,6 +13,10 @@ on:
       - "RESOURCES.md"
       - "labs/**" # บทเรียนลิงก์ไปไฟล์ใน labs ย้ายไฟล์แล้วลิงก์อาจเสีย
       - ".github/workflows/site.yml"
+  # lab หรือลิงก์ตรวจเสร็จ สร้างเว็บใหม่ให้หน้าสถานะตรงกับผลล่าสุด
+  workflow_run:
+    workflows: [demo-ci, docker-lab, actions-lab, cd-lab, jenkins-lab, aws-lab, ha-lab, iac-lab, k8s-lab, gitops-lab, refs]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -20,11 +24,19 @@ permissions:
 
 jobs:
   build:
+    # fork ตั้งชื่อ branch ซ้ำกับ branch หลักได้ จึงเช็ค repo ต้นทางด้วย
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    permissions:
+      contents: read
+      actions: read # อ่านผลของ workflow อื่น
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
       group: site-build-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     defaults:
       run:
         working-directory: site
@@ -38,6 +50,10 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - name: Get the latest lab results
+        run: npm run fetch-status
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Build and check links
         run: npm run build
       - name: Install Chromium

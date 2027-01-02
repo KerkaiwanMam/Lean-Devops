@@ -1,7 +1,7 @@
 // เปิดทุกลิงก์ใน resources.yaml แล้วเทียบว่าเป็นเรื่องที่อ้างจริง ส่วนลิงก์อื่นใน RESOURCES.md ตรวจแค่ว่าเปิดได้
 //   เสีย      เปิดไม่ได้ (404, 410, ไม่มีโดเมน) หรือหน้าไม่มีชื่อเรื่อง → จบด้วย exit 1
 //   ดูเอง     เว็บไม่ให้โปรแกรมเปิด (403, 429) หรือช้าเกินไป บอกไม่ได้ว่าเสีย
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { repoDir, resources } from '../src/lib/data.mjs';
@@ -36,6 +36,10 @@ async function check([id, r]) {
       }
       if (!r.title) return { id, r, state: 'เปิดได้', why: '' };
       const html = await res.text();
+      // หน้ากันโปรแกรมที่ตอบ 200 เช่น Cloudflare
+      if (/<title[^>]*>\s*(one moment|just a moment|attention required|checking your browser|access denied)/i.test(html)) {
+        return { id, r, state: 'ดูเอง', why: 'เว็บขึ้นหน้ากันโปรแกรม' };
+      }
       const page = new Set(fold(html).split(' '));
       const want = words(r.title);
       const missing = want.filter((w) => !page.has(w));
@@ -71,6 +75,8 @@ for (const { id, r, state, why } of results) console.log(`${state}\t${id}\t${why
 const count = (s) => results.filter((x) => x.state === s).length;
 const summary = `ตรวจ ${results.length} ลิงก์: ${states.map((s) => `${s} ${count(s)}`).join(', ')}`;
 console.log(`\n${summary}`);
+// หน้าสถานะของเว็บอ่านไฟล์นี้จาก artifact ของ workflow refs
+writeFileSync('refs.json', JSON.stringify({ total: results.length, items: results.filter((x) => x.state !== 'เปิดได้').map(({ id, r, state, why }) => ({ id, url: r.url, title: r.title, broken: state === 'เสีย', why })) }));
 if (process.env.GITHUB_STEP_SUMMARY) {
   const rows = results.filter((x) => x.state !== 'เปิดได้').map((x) => `| ${x.state} | [${x.id}](${x.r.url}) | ${x.why.replaceAll('|', '/')} |`);
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n\n${rows.length ? `| ผล | แหล่ง | เหตุผล |\n|---|---|---|\n${rows.join('\n')}\n` : ''}`);

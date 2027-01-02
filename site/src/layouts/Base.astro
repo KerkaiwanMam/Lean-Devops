@@ -14,10 +14,17 @@ const { title, description = 'บทเรียน DevOps ภาษาไทย
 const { stages, chapters } = await getCourse();
 const nav = [
   { id: 'map', label: 'แผนที่', href: `${BASE}/#map` },
+  { id: 'skills', label: 'ทักษะ', href: `${BASE}/skills/` },
   { id: 'interview', label: 'ซ้อมสัมภาษณ์', href: `${BASE}/interview/` },
   { id: 'glossary', label: 'ศัพท์', href: docUrl('glossary') },
   { id: 'library', label: 'คลัง', href: `${BASE}/library/` },
-  { id: 'career', label: 'หางาน', href: docUrl('career') },
+];
+// แถบบนมีที่จำกัด หน้าเหล่านี้อยู่ในเมนูมือถือและท้ายหน้า
+const more = [
+  { label: 'หางาน', href: docUrl('career') },
+  { label: 'สถาปัตยกรรม', href: `${BASE}/architecture/` },
+  { label: 'สถานะ', href: `${BASE}/status/` },
+  { label: 'แหล่งอ้างอิง', href: docUrl('resources') },
 ];
 ---
 <!doctype html>
@@ -60,7 +67,7 @@ const nav = [
               ))}
               <div class="menu-more">
                 <p class="menu-title">อื่น ๆ</p>
-                <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+                <ul>{[...nav, ...more].map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
                 <Prefs />
               </div>
             </div>
@@ -74,6 +81,7 @@ const nav = [
     <main id="content" tabindex="-1"><slot /></main>
     <footer class="foot">
       <div class="wrap">
+        <ul class="foot-links">{more.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
         <p>เนื้อหาทั้งหมดมาจากไฟล์ใน <a href={GITHUB}>repo บน GitHub</a> พบจุดผิดแจ้งหรือแก้ที่นั่นได้</p>
       </div>
     </footer>
