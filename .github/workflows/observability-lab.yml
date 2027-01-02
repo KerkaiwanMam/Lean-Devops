@@ -1,0 +1,101 @@
+name: observability-lab
+
+# รันตัวอย่างของบท 10: metric, log, trace, alert และโจทย์พัง 10 แบบ
+on:
+  push:
+    paths: ["labs/observability/**", ".github/workflows/observability-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: observability-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: labs/observability/check.sh
+
+  lab:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: signals, args: signals }
+          - { name: alert ถึงเวร, args: detect }
+          - { name: โจทย์ 1–5, args: faults 1 2 3 4 5 }
+          - { name: โจทย์ 6–10, args: faults 6 7 8 9 10 }
+    defaults:
+      run:
+        working-directory: labs/observability
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download and build the images
+        # Docker Hub ตอบ 502 เป็นบางครั้ง ลองซ้ำเฉพาะขั้นนี้ ไม่ลองซ้ำ test
+        run: |
+          for try in 1 2 3; do
+            docker compose pull --quiet --ignore-buildable && docker compose build --quiet && exit 0
+            sleep $((try * 15))
+          done
+          exit 1
+      - run: ./up.sh
+      - name: Run the lesson examples
+        env:
+          ARGS: ${{ matrix.args }}
+        run: |
+          read -ra args <<< "$ARGS"
+          ./test.sh "${args[@]}"
+      - name: Show state
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 30
+          . ./lib.sh
+          alerts
+          pager
+
+  kubernetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: labs/observability/k8s
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the command line tools
+        env:
+          KIND_VERSION: v0.33.0
+          KUBECTL_VERSION: v1.37.4
+        run: |
+          cd "$(mktemp -d)"
+          get() { curl -fsSL --retry 3 "$@"; }
+          kind=https://github.com/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64
+          kubectl=https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl
+          get -o kind "$kind"
+          get -o kubectl "$kubectl"
+          {
+            echo "$(get "$kind.sha256sum" | cut -d' ' -f1)  kind"
+            echo "$(get "$kubectl.sha256")  kubectl"
+          } | sha256sum --check
+          sudo install -m 0755 kind kubectl /usr/local/bin/
+      - run: ./up.sh
+      - run: ./test.sh
+      - name: Show state
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces --output wide
+          kubectl get events --all-namespaces --sort-by=.lastTimestamp | tail -40

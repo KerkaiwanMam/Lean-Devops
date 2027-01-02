@@ -1,0 +1,46 @@
+# SLO ของ links: 99.9% ของ request ต้องไม่ตอบ 5xx ใน 30 วัน (ตอน 10.7, 10.8)
+groups:
+  - name: slo-record
+    rules:
+      - { record: "slo:errors:ratio_rate5m", expr: 'sum(rate(http_requests_total{service="links",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="links"}[5m])) or 0 * sum(rate(http_requests_total{service="links"}[5m]))' }
+      - { record: "slo:errors:ratio_rate30m", expr: 'sum(rate(http_requests_total{service="links",code=~"5.."}[30m])) / sum(rate(http_requests_total{service="links"}[30m])) or 0 * sum(rate(http_requests_total{service="links"}[30m]))' }
+      - { record: "slo:errors:ratio_rate1h", expr: 'sum(rate(http_requests_total{service="links",code=~"5.."}[1h])) / sum(rate(http_requests_total{service="links"}[1h])) or 0 * sum(rate(http_requests_total{service="links"}[1h]))' }
+      - { record: "slo:errors:ratio_rate6h", expr: 'sum(rate(http_requests_total{service="links",code=~"5.."}[6h])) / sum(rate(http_requests_total{service="links"}[6h])) or 0 * sum(rate(http_requests_total{service="links"}[6h]))' }
+      - { record: "slo:errors:ratio_rate3d", expr: 'sum(rate(http_requests_total{service="links",code=~"5.."}[3d])) / sum(rate(http_requests_total{service="links"}[3d])) or 0 * sum(rate(http_requests_total{service="links"}[3d]))' }
+
+  - name: slo-alerts
+    rules:
+      - alert: LinksErrorBudgetFast
+        expr: |
+          (slo:errors:ratio_rate1h > 14.4 * 0.001 and slo:errors:ratio_rate5m > 14.4 * 0.001)
+          or
+          (slo:errors:ratio_rate6h > 6 * 0.001 and slo:errors:ratio_rate30m > 6 * 0.001)
+        labels: { severity: page, service: links }
+        annotations:
+          summary: 'ผู้ใช้ได้ error {{ $value | humanizePercentage }} งบ 30 วันกำลังหมดเร็ว'
+          runbook: labs/observability/runbooks/error-budget.md
+      - alert: LinksErrorBudgetSlow
+        expr: slo:errors:ratio_rate3d > 0.001 and slo:errors:ratio_rate6h > 0.001
+        labels: { severity: ticket, service: links }
+        annotations:
+          summary: 'error {{ $value | humanizePercentage }} ใน 3 วัน เกินที่ตกลงไว้'
+          runbook: labs/observability/runbooks/error-budget.md
+      - alert: LinksSlow
+        # SLO ที่สอง: 95% ของ request ต้องเร็วกว่า 0.3 วินาที
+        expr: |
+          sum(rate(http_request_duration_seconds_bucket{service="links",le="0.3"}[5m]))
+            / sum(rate(http_request_duration_seconds_count{service="links"}[5m])) < 0.95
+        for: 2m
+        labels: { severity: page, service: links }
+        annotations:
+          summary: 'ตอบเร็วกว่า 0.3 วินาทีแค่ {{ $value | humanizePercentage }} (เป้า 95%)'
+          runbook: labs/observability/runbooks/slow.md
+      - alert: UsersFailing
+        # นับจากฝั่งผู้ใช้ จึงยังดังแม้แอปล่มจนส่ง metric ไม่ได้ หรือแอปนับผิดเอง
+        expr: |
+          sum(rate(user_requests_total{result="bad"}[2m])) / sum(rate(user_requests_total[2m])) > 0.1
+        for: 1m
+        labels: { severity: page, service: links }
+        annotations:
+          summary: 'วัดจากฝั่งผู้ใช้: ล้มเหลว {{ $value | humanizePercentage }}'
+          runbook: labs/observability/runbooks/error-budget.md
